@@ -9,26 +9,12 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const stars = (r) => r ? '★'.repeat(Math.floor(r)) + (r % 1 ? '½' : '') : '';
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const day = (d) => { const [y, m, dd] = (d || '').split('-').map(Number); return y ? `${dd} ${MONTHS[m - 1].slice(0, 3)}` : ''; };
-let A, ASK, RECENT = [], BANNERS = [];
+let A, ASK, RECENT = [];
 
 // ---------------------------------------------------------------- theme switch in the site bar
 const mode = $('#mode');
 const setMode = (m) => { document.documentElement.dataset.theme = m; if (mode) mode.textContent = m === 'dark' ? 'Light' : 'Dark'; };
 if (mode) { setMode(document.documentElement.dataset.theme || 'light'); mode.addEventListener('click', () => { const m = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('bm-theme-atlas', m); } catch (e) {} setMode(m); }); }
-
-// ---------------------------------------------------------------- the banner: Worm's Head first, then one a day
-function banner(step) {
-	if (!BANNERS.length) return;
-	let turn = null;
-	try { turn = localStorage.getItem('atlas-banner'); } catch (e) {}
-	const today = Math.floor(Date.now() / 864e5), n = BANNERS.length;
-	if (step) { const now = turn === null ? 0 : (today + Number(turn)) % n; turn = String((((now + 1 - today) % n) + n) % n); try { localStorage.setItem('atlas-banner', turn); } catch (e) {} }
-	const b = BANNERS[turn === null ? 0 : (((today + Number(turn)) % n) + n) % n];
-	$('#banner').src = `banners/${b.id}.png`;
-	$('#banner').alt = b.n;
-	$('#credit').textContent = `${b.n} · ${b.after}`;
-}
-$('#next').addEventListener('click', () => banner(true));
 
 // ---------------------------------------------------------------- small pieces
 const film = (i) => A.F[i];
@@ -278,15 +264,12 @@ addEventListener('hashchange', () => { route(); const top = main.getBoundingClie
 Promise.all([
 	fetch('atlas.json').then((r) => r.json()),
 	fetch('picks-by-mood.json').then((r) => r.json()).catch(() => null),
-	fetch('recent.json').then((r) => r.json()).catch(() => null),
-	fetch('banners/banners.json').then((r) => r.json()).catch(() => [])
-]).then(([a, p, rec, ban]) => {
+	fetch('recent.json').then((r) => r.json()).catch(() => null)
+]).then(([a, p, rec]) => {
 	A = a;
 	A.at = new Map(A.F.map((f, i) => [`${f.t}|${f.y ?? ''}`, i]));
 	if (p) { const c = Object.fromEntries(p.cols.map((k, i) => [k, i])); ASK = p.F.map((x) => { const i = A.at.get(`${x[c.t]}|${x[c.y]}`); return { t: x[c.t], y: x[c.y], rt: x[c.rt], r: x[c.r], liked: x[c.liked], dir: x[c.dir], c: x[c.c], g: x[c.g] ?? [], mv: x[c.mv] ?? [], surreal: x[c.surreal], dark: x[c.dark], hard: x[c.hard], tg: i != null ? A.F[i].tg : undefined }; }); }
 	RECENT = (rec?.films ?? []).map((f) => ({ ...f, y: Number(f.y) || f.y }));
-	BANNERS = ban;
-	banner(false);
 	$('#meta').innerHTML = `<span>${A.counts.films} films</span><span>${A.counts.year} in ${new Date().getFullYear()}</span><span>${A.counts.lists} lists</span><a href="https://letterboxd.com/${esc(A.user)}/" rel="noopener">${esc(A.user)} on Letterboxd ↗</a>`;
 	route();
 }).catch(() => { $('#meta').textContent = 'The films could not be loaded.'; });

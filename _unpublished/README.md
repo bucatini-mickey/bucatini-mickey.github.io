@@ -4,3 +4,4 @@ To publish one again: write the text, `git mv _unpublished/<page> <page>`, and p
 
 # 15 Dec 2026
 `films-2026-11/`: the old Film page (Lists, Diary, Reviews, Pick for me, hot-linked Letterboxd posters), replaced by the Film Atlas at `films/`.
+`films-banners-2026-12/`: the reeds at night, Kuroneko's bamboo and Faust's theatre (288 x 96, flat), retired when Worm's Head became the only banner.
