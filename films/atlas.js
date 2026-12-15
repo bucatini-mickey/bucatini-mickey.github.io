@@ -1,0 +1,293 @@
+/* Film Atlas: the public edition of the Library's film book. Data from atlas.json (made on Rosemary by the Library's
+   tools/make-site-atlas.mjs), picks-by-mood.json (my 3.5★+ films and their feel, from the film atlas) and recent.json
+   (the latest diary, refreshed daily by tools/letterboxd.py). Routes are the hash: #home #lists #shelf-N #list-ID
+   #tag-TAG #event-N #ask #diary #film-N. */
+{
+const $ = (s) => document.querySelector(s);
+const main = $('#main');
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const stars = (r) => r ? '★'.repeat(Math.floor(r)) + (r % 1 ? '½' : '') : '';
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const day = (d) => { const [y, m, dd] = (d || '').split('-').map(Number); return y ? `${dd} ${MONTHS[m - 1].slice(0, 3)}` : ''; };
+let A, ASK, RECENT = [], BANNERS = [];
+
+// ---------------------------------------------------------------- theme switch in the site bar
+const mode = $('#mode');
+const setMode = (m) => { document.documentElement.dataset.theme = m; if (mode) mode.textContent = m === 'dark' ? 'Light' : 'Dark'; };
+if (mode) { setMode(document.documentElement.dataset.theme || 'light'); mode.addEventListener('click', () => { const m = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('bm-theme-atlas', m); } catch (e) {} setMode(m); }); }
+
+// ---------------------------------------------------------------- the banner: Worm's Head first, then one a day
+function banner(step) {
+	if (!BANNERS.length) return;
+	let turn = null;
+	try { turn = localStorage.getItem('atlas-banner'); } catch (e) {}
+	const today = Math.floor(Date.now() / 864e5), n = BANNERS.length;
+	if (step) { const now = turn === null ? 0 : (today + Number(turn)) % n; turn = String((((now + 1 - today) % n) + n) % n); try { localStorage.setItem('atlas-banner', turn); } catch (e) {} }
+	const b = BANNERS[turn === null ? 0 : (((today + Number(turn)) % n) + n) % n];
+	$('#banner').src = `banners/${b.id}.png`;
+	$('#banner').alt = b.n;
+	$('#credit').textContent = `${b.n} · ${b.after}`;
+}
+$('#next').addEventListener('click', () => banner(true));
+
+// ---------------------------------------------------------------- small pieces
+const film = (i) => A.F[i];
+const fLink = (i) => `#film-${i}`;
+const lbUrl = (f) => f.u || (f.lb ? `https://letterboxd.com/film/${f.lb}/` : `https://letterboxd.com/search/${encodeURIComponent(f.t)}/`);
+const card = (i, big) => { const f = film(i); return `<a class="card${big ? ' big' : ''}" href="${fLink(i)}"><b>${esc(f.t)}</b><small>${esc(f.y ?? '')}${f.r ? ` <span class="st">${stars(f.r)}</span>` : ''}</small></a>`; };
+const row = (i, n, extra = '') => { const f = film(i); return `<li><a href="${fLink(i)}">${n != null ? `<span class="n">${n}</span>` : ''}<span class="t">${esc(f.t)}<i>${esc(f.y ?? '')}</i></span>${extra}<span class="r">${stars(f.r)}</span></a></li>`; };
+const TAGNAMES = { genre: 'Genre', culture: 'Culture', tone: 'Tone', feat: 'Features', style: 'Style', label: 'Label', format: 'Format', story: 'Story', opinion: 'Opinion', event: 'Events', challenge: 'Challenges' };
+const tagLabel = (t) => { const p = t.split(':'); return (p.length > 1 ? p.slice(1).join(' › ') : t).replace(/-/g, ' '); };
+// a challenge or event tag links to its page, under its own name (Discember, not 2026 › 12 › theme › discember)
+const tagChip = (t) => { const n = A.events.findIndex((e) => e.tag === t || e.also === t); return n >= 0 ? `<a href="#event-${n}">${esc(A.events[n].n)}</a>` : /^(event|challenge):/.test(t) ? '' : `<a href="#tag-${encodeURIComponent(t)}">${esc(tagLabel(t))}</a>`; };
+function sanitize(html) {
+	const doc = new DOMParser().parseFromString(`<div>${html}</div>`, 'text/html'), out = [];
+	const walk = (n) => {
+		for (const c of n.childNodes) {
+			if (c.nodeType === 3) out.push(esc(c.textContent).replace(/\r?\n/g, '<br>'));
+			else if (c.nodeType === 1) {
+				const tag = c.tagName.toLowerCase(), ok = ['i', 'em', 'b', 'strong', 'blockquote', 'br', 'p'].includes(tag);
+				if (tag === 'a' && /^https:\/\/(boxd\.it|letterboxd\.com)\//.test(c.getAttribute('href') || '')) { out.push(`<a href="${esc(c.getAttribute('href'))}" rel="noopener">`); walk(c); out.push('</a>'); }
+				else if (ok) { out.push(`<${tag}>`); if (tag !== 'br') { walk(c); out.push(`</${tag}>`); } }
+				else walk(c);
+			}
+		}
+	};
+	walk(doc.body.firstChild);
+	return out.join('');
+}
+const listsOf = (() => { let m; return (i) => { if (!m) { m = new Map(); A.lists.forEach((l, li) => l.f.forEach((fi) => { if (!m.has(fi)) m.set(fi, []); m.get(fi).push(li); })); } return m.get(i) ?? []; }; })();
+const shelfOf = (li) => { for (const [si, s] of A.shelves.entries()) { if (s.l?.includes(li)) return [si, s, null]; for (const k of s.k ?? []) if (k.l.includes(li)) return [si, s, k]; } return [-1, null, null]; };
+
+// ---------------------------------------------------------------- pages
+function home() {
+	const recent = RECENT.slice(0, 8);
+	return `<h2>Four favourites</h2><div class="grid">${A.fav.map((i) => card(i, true)).join('')}</div>
+	<div class="bar2"><a class="btn pri" href="#ask">Ask me for a film</a><a class="btn" href="#lists">Browse the lists</a></div>
+	${recent.length ? `<h2>Recently</h2><ul class="rows">${recent.map((r) => { const i = A.at.get(`${r.t}|${r.y}`); const inner = `<span class="d">${day(r.w)}</span><span class="t">${esc(r.t)}<i>${esc(r.y)}</i></span><span class="r">${stars(r.r)}</span>`; return `<li>${i != null ? `<a href="${fLink(i)}">${inner}</a>` : `<a href="${esc(r.link)}" rel="noopener">${inner}</a>`}</li>`; }).join('')}</ul>` : ''}
+	${A.events.length ? `<h2>Challenges and events</h2><div class="lists">${A.events.map((e, n) => `<a class="list" href="#event-${n}"><b>${esc(e.n)}</b><span>${esc(e.when ? e.when + ' · ' : '')}${e.f.length} films</span></a>`).join('')}</div>` : ''}
+	<h2>Lists</h2><div class="shelves">${A.shelves.map((s, n) => `<a class="chip" href="#shelf-${n}">${esc(s.t)}</a>`).join('')}<a class="chip" href="#tags">Tags</a></div>`;
+}
+
+function shelfChips(cur) {
+	return `<div class="shelves" role="list">${A.shelves.map((s, n) => `<a class="chip" role="listitem" href="#shelf-${n}" aria-current="${cur === n}">${esc(s.t)} <i>${(s.l?.length ?? 0) + (s.k ?? []).reduce((a, k) => a + k.l.length, 0)}</i></a>`).join('')}<a class="chip" href="#events" aria-current="${cur === 'events'}">Challenges <i>${A.events.length}</i></a><a class="chip" href="#tags" aria-current="${cur === 'tags'}">Tags</a></div>`;
+}
+const listCard = (li) => { const l = A.lists[li]; return `<a class="list" href="#list-${encodeURIComponent(l.id)}"><b>${esc(l.n)}</b><span>${l.f.length} films · ${esc(l.f.slice(0, 3).map((i) => film(i).t).join(', '))}</span></a>`; };
+function lists(cur = 0, q = '') {
+	const s = A.shelves[cur];
+	const body = q ? search(q) : `${(s.k ?? []).map((k) => `<h3>${esc(k.t)}</h3><div class="lists">${k.l.map(listCard).join('')}</div>`).join('')}${s.l?.length ? `<div class="lists" style="margin-top:14px">${s.l.map(listCard).join('')}</div>` : ''}`;
+	return `<input class="search" id="q" type="search" placeholder="Search lists, films and tags" value="${esc(q)}" autocomplete="off">
+	${q ? '' : shelfChips(cur)}<div id="res">${body}</div>`;
+}
+function search(q) {
+	const k = q.toLowerCase().trim();
+	if (!k) return '';
+	const ls = A.lists.map((l, i) => i).filter((i) => A.lists[i].n.toLowerCase().includes(k)).slice(0, 30);
+	const fs = A.F.map((f, i) => i).filter((i) => A.F[i].seen && A.F[i].t.toLowerCase().includes(k)).slice(0, 30);
+	const tags = [...new Set(A.F.flatMap((f) => f.tg ?? []))].filter((t) => tagLabel(t).toLowerCase().includes(k)).slice(0, 30);
+	if (!ls.length && !fs.length && !tags.length) return `<p class="sub">Nothing called “${esc(q)}”.</p>`;
+	return `${ls.length ? `<h3>Lists</h3><div class="lists">${ls.map(listCard).join('')}</div>` : ''}${fs.length ? `<h3>Films</h3><ul class="rows">${fs.map((i) => row(i)).join('')}</ul>` : ''}${tags.length ? `<h3>Tags</h3><div class="tags">${tags.map(tagChip).join('')}</div>` : ''}`;
+}
+let order = 'list';
+function list(id) {
+	const li = A.lists.findIndex((l) => l.id === id), l = A.lists[li];
+	if (!l) return `<p class="sub">No such list.</p>`;
+	const [si, s, k] = shelfOf(li);
+	const ranked = (l.tg ?? []).some((t) => t.startsWith('rank')) || /^ranking/i.test(l.n);
+	let f = l.f.map((i, n) => [i, n + 1]);
+	if (order === 'rating') f = [...f].sort((a, b) => (film(b[0]).r ?? 0) - (film(a[0]).r ?? 0));
+	if (order === 'year') f = [...f].sort((a, b) => (film(a[0]).y ?? 0) - (film(b[0]).y ?? 0));
+	return `<p class="crumbs"><a href="#lists">Lists</a>${s ? ` › <a href="#shelf-${si}">${esc(s.t)}</a>` : ''}${k ? ` › ${esc(k.t)}` : ''}</p>
+	<h2 style="margin-top:8px">${esc(l.n)}</h2><p class="sub">${l.f.length} films · <a href="${esc(l.u)}" rel="noopener">on Letterboxd ↗</a></p>
+	${l.a ? `<p class="about">${esc(l.a)}</p>` : ''}
+	<div class="shelves">${[['list', ranked ? 'Ranked' : 'List order'], ['rating', 'My rating'], ['year', 'Year']].map(([k2, t]) => `<button class="chip" data-order="${k2}" aria-current="${order === k2}">${t}</button>`).join('')}</div>
+	<ul class="rows">${f.map(([i, n]) => row(i, ranked && order === 'list' ? n : null)).join('')}</ul>`;
+}
+function tags() {
+	const count = new Map();
+	for (const f of A.F) for (const t of f.tg ?? []) if (!/^(event|challenge):/.test(t)) count.set(t, (count.get(t) ?? 0) + 1);
+	const groups = new Map();
+	for (const [t, n] of count) { const g = t.includes(':') ? t.split(':')[0] : 'other'; if (!groups.has(g)) groups.set(g, []); groups.get(g).push([t, n]); }
+	const orderG = ['genre', 'tone', 'culture', 'feat', 'style', 'story', 'label', 'format', 'opinion', 'other'];
+	return `${shelfChips('tags')}<div class="tree">${[...groups].sort((a, b) => orderG.indexOf(a[0]) - orderG.indexOf(b[0])).map(([g, ts]) => `<details${g === 'genre' ? ' open' : ''}><summary>${esc(TAGNAMES[g] ?? 'Other')} <span class="sub">${ts.length}</span></summary><div class="tags">${ts.sort((a, b) => b[1] - a[1]).map(([t, n]) => `<a href="#tag-${encodeURIComponent(t)}">${esc(tagLabel(t))} <i style="font-style:normal">${n}</i></a>`).join('')}</div></details>`).join('')}</div>`;
+}
+function tag(t) {
+	const fs = A.F.map((f, i) => i).filter((i) => A.F[i].tg?.includes(t)).sort((a, b) => (film(b).r ?? 0) - (film(a).r ?? 0));
+	const g = t.split(':')[0];
+	return `<p class="crumbs"><a href="#tags">Tags</a> › ${esc(TAGNAMES[g] ?? 'Other')}</p><h2 style="margin-top:8px">${esc(tagLabel(t))}</h2><p class="sub">${fs.length} films</p><ul class="rows">${fs.map((i) => row(i)).join('')}</ul>`;
+}
+function events() {
+	return `${shelfChips('events')}<div class="lists">${A.events.map((e, n) => `<a class="list" href="#event-${n}"><b>${esc(e.n)}</b><span>${esc(e.when ? e.when + ' · ' : '')}${e.f.length} films</span></a>`).join('')}</div>`;
+}
+function event(n) {
+	const e = A.events[n];
+	if (!e) return '';
+	const watched = A.diary.filter((d) => e.f.includes(d.f) && (!e.on || d.d.startsWith(e.on))).sort((a, b) => a.d.localeCompare(b.d));
+	const seen = new Set();
+	return `<p class="crumbs"><a href="#events">Challenges and events</a></p><h2 style="margin-top:8px">${esc(e.n)}</h2><p class="sub">${esc(e.when ? e.when + ' · ' : '')}${e.f.length} films</p>
+	<ul class="rows">${watched.filter((d) => !seen.has(d.f) && seen.add(d.f)).map((d) => row(d.f, null, `<span class="d">${day(d.d)}</span>`)).join('')}</ul>`;
+}
+function diary() {
+	const by = new Map();
+	for (const d of A.diary) { const k = d.d.slice(0, 7); if (!by.has(k)) by.set(k, []); by.get(k).push(d); }
+	return [...by].sort((a, b) => b[0].localeCompare(a[0])).map(([k, ds]) => `<div class="month">${MONTHS[Number(k.slice(5)) - 1]} ${k.slice(0, 4)}</div><ul class="rows">${ds.sort((a, b) => b.d.localeCompare(a.d)).map((d) => row(d.f, null, `<span class="d">${day(d.d)}</span>`)).join('')}</ul>`).join('');
+}
+function filmPage(i) {
+	const f = film(i);
+	if (!f) return '';
+	const ls = listsOf(i), m = [f.y, f.dir, f.rt && `${f.rt} min`, f.c].filter(Boolean);
+	return `<div class="film"><h1>${esc(f.t)}</h1><p class="m">${esc(m.join(' · '))}</p>${f.r ? `<div class="st">${stars(f.r)}${f.liked ? ' <span style="color:#d0503f">♥</span>' : ''}</div>` : f.seen ? '' : '<p class="m">Not seen yet</p>'}
+	${f.tg?.length ? `<div class="tags">${f.tg.map(tagChip).join('')}</div>` : ''}<p><a class="lb" href="${esc(lbUrl(f))}" rel="noopener">On Letterboxd ↗</a></p></div>
+	${(f.rv ?? []).map((r) => `<div class="review">${sanitize(r.x)}<br><small>${esc(day(r.d))} ${esc(r.d?.slice(0, 4) ?? '')}</small></div>`).join('')}
+	${ls.length ? `<h3>In ${ls.length} list${ls.length > 1 ? 's' : ''}</h3><div class="lists">${ls.map(listCard).join('')}</div>` : ''}`;
+}
+
+// ---------------------------------------------------------------- Ask: a few questions, then films I love
+// Every question splits the films still in the running; the one that splits them most evenly comes next. An answer
+// never throws a film out, it only weighs it down, so a slip can be outweighed. "Don't mind" skips the question.
+const EAST = ['Czechoslovakia', 'Czechia', 'Slovakia', 'Poland', 'Hungary', 'Soviet Union', 'Russia', 'Estonia', 'Ukraine', 'Yugoslavia', 'Serbia', 'Georgia', 'Romania', 'Bulgaria'];
+const EUROPE = [...EAST, 'France', 'Germany', 'West Germany', 'Italy', 'Spain', 'Sweden', 'Denmark', 'Norway', 'Finland', 'Belgium', 'Netherlands', 'Ireland', 'Austria', 'Switzerland', 'Greece', 'Portugal'];
+const has = (f, ...ts) => ts.some((t) => f.tg?.includes(t));
+const scale = (v, hi, lo) => v == null ? undefined : v >= hi ? true : v <= lo ? false : undefined;
+const QUESTIONS = [
+	{ q: 'Something strange and dreamlike?', why: 'strange', t: (f) => scale(f.surreal, 0.62, 0.45) },
+	{ q: 'Dark subject matter?', why: 'dark', t: (f) => scale(f.dark, 0.66, 0.45) },
+	{ q: 'Up for something slow or demanding?', why: 'demanding', t: (f) => scale(f.hard, 0.62, 0.4) },
+	{ q: 'Do you want to laugh?', why: 'funny', t: (f) => f.g.includes('Comedy') || f.g.includes('Dark comedy') || has(f, 'genre:comedy') },
+	{ q: 'Under 100 minutes?', why: 'short', t: (f) => f.rt ? f.rt < 100 : undefined },
+	{ q: 'A long one, over two hours?', why: 'long', t: (f) => f.rt ? f.rt >= 120 : undefined },
+	{ q: 'Made before 1970?', why: 'older', t: (f) => f.y < 1970 },
+	{ q: 'From the silent or early sound days?', why: 'early', t: (f) => f.y < 1940 },
+	{ q: 'From this century?', why: 'recent', t: (f) => f.y >= 2000 },
+	{ q: 'From Japan?', why: 'Japanese', t: (f) => f.c === 'Japan' || has(f, 'culture:japanese') },
+	{ q: 'From Central or Eastern Europe?', why: 'Eastern European', t: (f) => EAST.includes(f.c) || has(f, 'culture:czech', 'culture:polish', 'culture:hungarian', 'culture:russian', 'culture:slovak', 'culture:estonian') },
+	{ q: 'From Europe?', why: 'European', t: (f) => EUROPE.includes(f.c) || f.c === 'United Kingdom' },
+	{ q: 'American?', why: 'American', t: (f) => f.c === 'United States' },
+	{ q: 'Horror?', why: 'horror', t: (f) => f.g.includes('Horror') || has(f, 'genre:horror') },
+	{ q: 'Science fiction?', why: 'sci-fi', t: (f) => f.g.includes('Sci-Fi') || has(f, 'genre:sci-fi') },
+	{ q: 'Animated?', why: 'animated', t: (f) => f.g.includes('Animation') || has(f, 'feat:animation') },
+	{ q: 'Puppets or stop motion?', why: 'stop motion', t: (f) => f.mv.includes('Puppets & stop-motion') || has(f, 'feat:stop-motion', 'feat:puppets') },
+	{ q: 'Action?', why: 'action', t: (f) => f.g.includes('Action') },
+	{ q: 'Crime?', why: 'crime', t: (f) => f.g.includes('Crime') || f.mv.includes('Neo-noir') || f.mv.includes('Film noir') },
+	{ q: 'Fantasy or a fairy tale?', why: 'fantasy', t: (f) => f.g.includes('Fantasy') || f.g.includes('Fairy tale') || has(f, 'genre:fairy-tale') },
+	{ q: 'A drama?', why: 'drama', t: (f) => f.g.includes('Drama') },
+	{ q: 'A love story?', why: 'romance', t: (f) => f.g.includes('Romance') || has(f, 'genre:romance') },
+	{ q: 'War or history?', why: 'history', t: (f) => f.g.includes('War') || f.g.includes('History') || has(f, 'genre:war') },
+	{ q: 'Arthouse?', why: 'arthouse', t: (f) => has(f, 'style:arthouse', 'tone:artsy') || f.mv.includes('Experimental') },
+	{ q: 'Something to look at, a spectacle?', why: 'a spectacle', t: (f) => has(f, 'feat:spectacle') },
+	{ q: 'Dreamy?', why: 'dreamy', t: (f) => has(f, 'tone:dreamy') },
+	{ q: 'Poetic?', why: 'poetic', t: (f) => has(f, 'tone:poetic') },
+	{ q: 'Cheesy fun?', why: 'cheesy', t: (f) => has(f, 'tone:cheesy') },
+	{ q: 'A short film?', why: 'a short', t: (f) => f.rt ? f.rt < 45 : has(f, 'shortfilm') },
+	...['Samurai', 'Kaidan (Japanese ghost tales)', 'Japanese New Wave', 'Czechoslovak New Wave', 'Soviet', 'Eastern Bloc fairy tales', 'Body horror', 'Cyberpunk', 'Neo-noir', 'Kaiju & tokusatsu', 'Folk horror & folklore', 'Hong Kong action', 'Wuxia', 'German Expressionism', 'Experimental'].map((m) => ({ q: `${m.replace(/ \(.*\)/, '')}?`, why: m.replace(/ \(.*\)/, '').toLowerCase(), t: (f) => f.mv.includes(m), narrow: true }))
+];
+let S;
+function askReset() {
+	S = { pool: ASK.map((f) => ({ f, w: 0.4 + (f.r - 3) ** 1.6 + (f.liked ? 0.35 : 0) })), asked: [], path: [], log: [], done: false, more: 0 };
+}
+const total = () => S.pool.reduce((a, p) => a + p.w, 0);
+function nextQuestion() {
+	const T = total();
+	let best = null, score = 0;
+	QUESTIONS.forEach((q, qi) => {
+		if (S.asked.includes(qi)) return;
+		let yes = 0, no = 0;
+		for (const p of S.pool) { const v = q.t(p.f); if (v === true) yes += p.w; else if (v === false) no += p.w; }
+		const known = yes + no;
+		if (yes < T * 0.04 || no < T * 0.04) return;
+		// even splits first; narrow questions (a movement) only once the field is small enough for them to matter
+		const s = (Math.min(yes, no) / known) * (known / T) * (q.narrow ? 0.7 : 1);
+		if (s > score) { score = s; best = qi; }
+	});
+	return best;
+}
+function answer(qi, a) {
+	const q = QUESTIONS[qi];
+	S.asked.push(qi);
+	S.log.push([qi, a]);
+	if (a !== 'skip') {
+		for (const p of S.pool) { const v = q.t(p.f); p.w *= v === undefined ? 0.5 : v === (a === 'yes') ? 1 : 0.1; }
+		S.path.push((a === 'yes' ? '' : 'not ') + q.why);
+	}
+}
+const live = () => { const m = Math.max(...S.pool.map((p) => p.w)); return S.pool.filter((p) => p.w > m * 0.25).length; };
+function ask() {
+	if (!ASK?.length) return `<p class="sub">The picker's films are missing.</p>`;
+	if (!S) askReset();
+	const qi = S.done ? null : nextQuestion();
+	if (S.done || qi === null || live() <= 3) return results();
+	const n = live(), q = QUESTIONS[qi];
+	return `<div class="ask"><p class="k">Question ${S.asked.length + 1} · ${n} of my films still fit</p><div class="meter"><i style="width:${Math.max(4, 100 - (n / ASK.length) * 100)}%"></i></div>
+	<h2>${esc(q.q)}</h2><div class="answers"><button class="yes" data-a="yes" data-q="${qi}">Yes</button><button data-a="no" data-q="${qi}">No</button><button data-a="skip" data-q="${qi}">Don't mind</button></div>
+	<div class="bar2"><button class="btn pri small" data-a="show">Show me the films</button>${S.asked.length ? '<button class="btn small" data-a="back">Back a question</button><button class="btn small" data-a="again">Start again</button>' : ''}</div>
+	${S.path.length ? `<p class="left">So far: ${esc(S.path.join(' · '))}</p>` : ''}</div>`;
+}
+function results() {
+	S.done = true;
+	const ranked = [...S.pool].sort((a, b) => b.w - a.w), page = ranked.slice(S.more * 5, S.more * 5 + 5);
+	return `<div class="ask"><p class="k">${esc(S.path.join(' · ') || 'Anything')}</p><h2>Films for you</h2>
+	<div class="picks">${page.map(({ f }) => { const i = A.at.get(`${f.t}|${f.y}`); const fit = S.asked.map((qi) => QUESTIONS[qi]).filter((q) => q.t(f) === true && S.path.includes(q.why)).map((q) => q.why);
+		return `<a class="pick" href="${i != null ? fLink(i) : '#ask'}"><span class="card"><b style="font-size:18px">${esc(f.t)}</b><small class="st">${stars(f.r)}</small></span><span><b>${esc(f.t)}</b><p>${esc([f.y, f.dir, f.rt && f.rt + ' min', f.c].filter(Boolean).join(' · '))}</p><p class="why">${esc(fit.join(' · '))}</p></span></a>`; }).join('')}</div>
+	<div class="bar2">${ranked.length > (S.more + 1) * 5 ? '<button class="btn pri small" data-a="more">Five more</button>' : ''}<button class="btn small" data-a="unshow">Keep answering</button><button class="btn small" data-a="again">Start again</button></div></div>`;
+}
+main.addEventListener('click', (e) => {
+	const b = e.target.closest('button');
+	if (!b) return;
+	if (b.dataset.order) { order = b.dataset.order; route(); return; }
+	const a = b.dataset.a;
+	if (!a) return;
+	if (a === 'yes' || a === 'no' || a === 'skip') answer(Number(b.dataset.q), a);
+	else if (a === 'show') S.done = true;
+	else if (a === 'more') S.more++;
+	else if (a === 'unshow') { S.done = false; S.more = 0; }
+	else if (a === 'again') askReset();
+	else if (a === 'back') { const log = S.log.slice(0, -1); askReset(); log.forEach(([q, x]) => answer(q, x)); }
+	main.innerHTML = ask();
+});
+main.addEventListener('input', (e) => {
+	if (e.target.id !== 'q') return;
+	const q = e.target.value;
+	$('#res').innerHTML = q.trim() ? search(q) : '';
+	if (!q.trim()) route();
+});
+
+// ---------------------------------------------------------------- routing
+function route() {
+	const h = decodeURIComponent(location.hash.slice(1)) || 'home';
+	const tab = /^(lists|shelf|list|tag|tags|event|events)/.test(h) ? 'lists' : /^ask/.test(h) ? 'ask' : /^diary/.test(h) ? 'diary' : h.startsWith('film') ? '' : 'home';
+	document.querySelectorAll('nav.tabs a').forEach((a) => { if (a.getAttribute('href') === '#' + tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+	let html;
+	if (h === 'home') html = home();
+	else if (h === 'lists') html = lists(0);
+	else if (h.startsWith('shelf-')) html = lists(Number(h.slice(6)) || 0);
+	else if (h.startsWith('list-')) html = list(h.slice(5));
+	else if (h === 'tags') html = tags();
+	else if (h.startsWith('tag-')) html = tag(h.slice(4));
+	else if (h === 'events') html = events();
+	else if (h.startsWith('event-')) html = event(Number(h.slice(6)));
+	else if (h === 'ask') html = ask();
+	else if (h === 'diary') html = diary();
+	else if (h.startsWith('film-')) html = filmPage(Number(h.slice(5)));
+	else html = home();
+	main.innerHTML = html;
+	if (!h.startsWith('list-')) order = 'list';
+}
+// a new page starts at its top (under the title), wherever the last one was scrolled to
+addEventListener('hashchange', () => { route(); const top = main.getBoundingClientRect().top; if (top < 0 || top > innerHeight * 0.6) scrollTo(0, scrollY + top - 64); });
+
+Promise.all([
+	fetch('atlas.json').then((r) => r.json()),
+	fetch('picks-by-mood.json').then((r) => r.json()).catch(() => null),
+	fetch('recent.json').then((r) => r.json()).catch(() => null),
+	fetch('banners/banners.json').then((r) => r.json()).catch(() => [])
+]).then(([a, p, rec, ban]) => {
+	A = a;
+	A.at = new Map(A.F.map((f, i) => [`${f.t}|${f.y ?? ''}`, i]));
+	if (p) { const c = Object.fromEntries(p.cols.map((k, i) => [k, i])); ASK = p.F.map((x) => { const i = A.at.get(`${x[c.t]}|${x[c.y]}`); return { t: x[c.t], y: x[c.y], rt: x[c.rt], r: x[c.r], liked: x[c.liked], dir: x[c.dir], c: x[c.c], g: x[c.g] ?? [], mv: x[c.mv] ?? [], surreal: x[c.surreal], dark: x[c.dark], hard: x[c.hard], tg: i != null ? A.F[i].tg : undefined }; }); }
+	RECENT = (rec?.films ?? []).map((f) => ({ ...f, y: Number(f.y) || f.y }));
+	BANNERS = ban;
+	banner(false);
+	$('#meta').innerHTML = `<span>${A.counts.films} films</span><span>${A.counts.year} in ${new Date().getFullYear()}</span><span>${A.counts.lists} lists</span><a href="https://letterboxd.com/${esc(A.user)}/" rel="noopener">${esc(A.user)} on Letterboxd ↗</a>`;
+	route();
+}).catch(() => { $('#meta').textContent = 'The films could not be loaded.'; });
+}
