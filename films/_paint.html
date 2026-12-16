@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painterly banner · Film Atlas (not linked)</title>
+<style>
+/* Not part of the site: ways to soften the Worm's Head pixel art toward an impressionist painting, side by side. */
+body{margin:0;background:#121212;color:#ecebe7;font:400 15px/1.5 Inter,system-ui,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:24px clamp(16px,4vw,40px) 80px}
+.intro{color:#a19f98;max-width:76ch}
+figure{margin:22px 0 0}
+.frame{overflow:hidden;border-radius:6px}
+/* the wobble pulls the picture's own edge in too; a slight zoom inside a clipped frame hides that */
+.frame .paint-a,.frame .paint-b{transform:scale(1.025)}
+figure img,figure canvas{display:block;width:100%;height:auto;aspect-ratio:4/1;object-fit:cover;border-radius:6px;image-rendering:pixelated}
+figcaption{display:flex;gap:12px;align-items:baseline;margin-top:8px;color:#a19f98}
+figcaption b{color:#ecebe7;font-weight:500}
+figcaption .n{color:#d0503f;font-variant-numeric:tabular-nums}
+.paint-a{filter:url(#wobble)}
+.paint-b{filter:url(#wobble2)}
+.soft{image-rendering:auto}
+</style>
+</head>
+<body>
+<!-- A: the squares wobble a little, as if brushed, then soften. B: more of it. Both are drawn by the browser on the
+     picture, so they suit any pixel art on any page; the picture itself is not changed. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+	<filter id="wobble" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+		<feTurbulence type="fractalNoise" baseFrequency="0.035 0.09" numOctaves="2" seed="7" result="n"/>
+		<feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" result="d"/>
+		<feGaussianBlur in="d" stdDeviation="0.6"/>
+	</filter>
+	<filter id="wobble2" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+		<feTurbulence type="fractalNoise" baseFrequency="0.05 0.14" numOctaves="3" seed="11" result="n"/>
+		<feDisplacementMap in="SourceGraphic" in2="n" scale="11" xChannelSelector="R" yChannelSelector="G" result="d"/>
+		<feGaussianBlur in="d" stdDeviation="0.9" result="b"/>
+		<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="3" result="grain"/>
+		<feColorMatrix in="grain" type="matrix" values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .07 0" result="g"/>
+		<feBlend in="b" in2="g" mode="soft-light"/>
+	</filter>
+</svg>
+<div class="wrap">
+<h1 style="font:500 15px Inter;color:#a19f98;margin:0">Worm's Head, toward an impressionist painting (this page isn't linked from the site)</h1>
+<p class="intro">The same banner six ways. <b style="color:#ecebe7;font-weight:500">2 and 3</b> are a filter the browser lays over any picture: the squares wobble as if brushed, then soften. <b style="color:#ecebe7;font-weight:500">4 and 5</b> repaint every square as a few small brush dabs, each nudged, turned and tinted a little at random (the same random every time, so the picture never shifts between visits). <b style="color:#ecebe7;font-weight:500">6</b> is the dabs with the wobble on top.</p>
+<figure><img src="banners/wormshead.png" alt=""><figcaption><span class="n">1</span><b>Now</b> crisp squares</figcaption></figure>
+<figure><div class="frame"><img class="paint-a" src="banners/wormshead.png" alt=""></div><figcaption><span class="n">2</span><b>Light wobble</b> squares brushed slightly out of line, softened</figcaption></figure>
+<figure><div class="frame"><img class="paint-b" src="banners/wormshead.png" alt=""></div><figcaption><span class="n">3</span><b>Strong wobble</b> more drift, a little canvas grain</figcaption></figure>
+<figure><canvas id="d1"></canvas><figcaption><span class="n">4</span><b>Small dabs</b> each square a few short strokes, the squares still there underneath</figcaption></figure>
+<figure><canvas id="d2"></canvas><figcaption><span class="n">5</span><b>Broken colour</b> longer, looser dabs, tints mixed side by side as Monet did</figcaption></figure>
+<figure><div class="frame"><canvas id="d3" class="paint-a"></canvas></div><figcaption><span class="n">6</span><b>Dabs and wobble</b> 5 with the light wobble over it</figcaption></figure>
+<figure><img class="soft" src="banners/wormshead-paint.webp" alt=""><figcaption><span class="n">7</span><b>The middle ground</b> broken colour with a gentler drift, made once by the builder (the site now uses this)</figcaption></figure>
+</div>
+<script>
+// a small seeded random, so the dabs land in the same places every time
+const rng = (s) => () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const img = new Image();
+img.src = 'banners/wormshead.png';
+img.onload = () => {
+	const w = img.width, h = img.height, src = document.createElement('canvas');
+	src.width = w; src.height = h;
+	const sx = src.getContext('2d'); sx.drawImage(img, 0, 0);
+	const px = sx.getImageData(0, 0, w, h).data;
+	const at = (x, y) => { const i = (Math.min(h - 1, Math.max(0, y)) * w + Math.min(w - 1, Math.max(0, x))) * 4; return [px[i], px[i + 1], px[i + 2]]; };
+	// paint: every square becomes `per` dabs, `len` long and `wid` wide, turned up to `turn` from level, its colour
+	// tinted up to `tint`, and sometimes borrowed from a neighbour (`mix`), so edges break as brushwork does
+	const paint = (id, { k = 4, per = 3, len = 1.6, wid = 0.75, turn = 0.5, tint = 8, mix = 0.15, jit = 0.45, seed = 5 }) => {
+		const c = document.getElementById(id), r = rng(seed);
+		c.width = w * k; c.height = h * k;
+		const g = c.getContext('2d');
+		g.drawImage(img, 0, 0, c.width, c.height);          // the squares underneath, so no gaps show
+		const order = [];
+		for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let j = 0; j < per; j++) order.push([x, y]);
+		for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+		for (const [x, y] of order) {
+			let [R, G, B] = r() < mix ? at(x + Math.round(r() * 2 - 1), y + Math.round(r() * 2 - 1)) : at(x, y);
+			const t = (r() * 2 - 1) * tint, warm = (r() * 2 - 1) * tint * 0.5;
+			R = R + t + warm; G = G + t; B = B + t - warm;
+			g.save();
+			g.translate((x + 0.5 + (r() * 2 - 1) * jit) * k, (y + 0.5 + (r() * 2 - 1) * jit) * k);
+			g.rotate((r() * 2 - 1) * turn);
+			g.fillStyle = `rgb(${R | 0},${G | 0},${B | 0})`;
+			g.beginPath(); g.ellipse(0, 0, len * k * (0.7 + r() * 0.6) / 2, wid * k * (0.7 + r() * 0.6) / 2, 0, 0, Math.PI * 2); g.fill();
+			g.restore();
+		}
+	};
+	paint('d1', { per: 3, len: 1.5, wid: 0.8, turn: 0.35, tint: 6, mix: 0.1, jit: 0.3 });
+	paint('d2', { per: 4, len: 2.6, wid: 0.9, turn: 0.6, tint: 12, mix: 0.3, jit: 0.6, seed: 9 });
+	paint('d3', { per: 4, len: 2.6, wid: 0.9, turn: 0.6, tint: 12, mix: 0.3, jit: 0.6, seed: 9 });
+};
+</script>
+</body>
+</html>
