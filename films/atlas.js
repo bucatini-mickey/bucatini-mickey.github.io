@@ -30,6 +30,15 @@ const posterOf = (f, size = 'm') => {
 	const e = POSTERS[f.lb] ?? POSTERS[f.slug] ?? POSTERS[BYNAME.get(`${f.t}|${f.y ?? ''}`)];
 	return e ? 'https://a.ltrbxd.com/resized/' + e[1].replace('~', SIZES[size]) : '';
 };
+// stills: the wide still (Letterboxd's default backdrop) of each list's first film, from films/stills.json, the same shape
+const STILL_SIZES = { m: '-960-960-540-540-crop', l: '-1200-1200-675-675-crop' };
+let STILLS = {}, STILLNAME;
+const stillOf = (f, size = 'm') => {
+	if (!f) return '';
+	if (!STILLNAME) { STILLNAME = new Map(); for (const [slug, [k]] of Object.entries(STILLS)) STILLNAME.set(k, slug); }
+	const e = STILLS[f.lb] ?? STILLS[f.slug] ?? STILLS[STILLNAME.get(`${f.t}|${f.y ?? ''}`)];
+	return e ? 'https://a.ltrbxd.com/resized/' + e[1].replace('~', STILL_SIZES[size]) : '';
+};
 const img = (f, size, cls = '') => { const u = posterOf(f, size); return u ? `<img class="${cls}" src="${esc(u)}" alt="" loading="lazy" decoding="async">` : ''; };
 const card = (i, big) => { const f = film(i), p = img(f, big ? 'l' : 'm');
 	return p ? `<a class="poster${big ? ' big' : ''}" href="${fLink(i)}" title="${esc(f.t)} (${esc(f.y ?? '')})">${p}<span class="cap"><b>${esc(f.t)}</b>${f.r ? `<span class="st">${stars(f.r)}</span>` : ''}</span></a>`
@@ -73,7 +82,7 @@ function shelfChips(cur) {
 	return `<div class="shelves" role="list">${A.shelves.map((s, n) => `<a class="chip" role="listitem" href="#shelf-${n}" aria-current="${cur === n}">${esc(s.t)} <i>${(s.l?.length ?? 0) + (s.k ?? []).reduce((a, k) => a + k.l.length, 0)}</i></a>`).join('')}<a class="chip" href="#events" aria-current="${cur === 'events'}">Challenges <i>${A.events.length}</i></a><a class="chip" href="#tags" aria-current="${cur === 'tags'}">Tags</a></div>`;
 }
 const strip = (fs) => { const ps = fs.map((i) => posterOf(film(i), 's')).filter(Boolean).slice(0, 5); return ps.length ? `<span class="strip">${ps.map((u) => `<img src="${esc(u)}" alt="" loading="lazy" decoding="async">`).join('')}</span>` : ''; };
-const listCard = (li) => { const l = A.lists[li]; return `<a class="list" href="#list-${encodeURIComponent(l.id)}">${strip(l.f)}<b>${esc(l.n)}</b><span>${l.f.length} films · ${esc(l.f.slice(0, 3).map((i) => film(i).t).join(', '))}</span></a>`; };
+const listCard = (li) => { const l = A.lists[li], st = l.f.length ? stillOf(film(l.f[0])) : ''; return `<a class="list${st ? ' has' : ''}" href="#list-${encodeURIComponent(l.id)}">${st ? `<img class="still" src="${esc(st)}" alt="" loading="lazy" decoding="async">` : strip(l.f)}<b>${esc(l.n)}</b><span>${l.f.length} films · ${esc(l.f.slice(0, 3).map((i) => film(i).t).join(', '))}</span></a>`; };
 function lists(cur = 0, q = '') {
 	const s = A.shelves[cur];
 	const body = q ? search(q) : `${(s.k ?? []).map((k) => `<h3>${esc(k.t)}</h3><div class="lists">${k.l.map(listCard).join('')}</div>`).join('')}${s.l?.length ? `<div class="lists" style="margin-top:14px">${s.l.map(listCard).join('')}</div>` : ''}`;
@@ -98,8 +107,9 @@ function list(id) {
 	let f = l.f.map((i, n) => [i, n + 1]);
 	if (order === 'rating') f = [...f].sort((a, b) => (film(b[0]).r ?? 0) - (film(a[0]).r ?? 0));
 	if (order === 'year') f = [...f].sort((a, b) => (film(a[0]).y ?? 0) - (film(b[0]).y ?? 0));
+	const st = l.f.length ? stillOf(film(l.f[0]), 'l') : '';
 	return `<p class="crumbs"><a href="#lists">Lists</a>${s ? ` › <a href="#shelf-${si}">${esc(s.t)}</a>` : ''}${k ? ` › ${esc(k.t)}` : ''}</p>
-	<h2 style="margin-top:8px">${esc(l.n)}</h2><p class="sub">${l.f.length} films · <a href="${esc(l.u)}" rel="noopener">on Letterboxd ↗</a></p>
+	${st ? `<img class="lstill" src="${esc(st)}" alt="">` : ''}<h2 style="margin-top:8px">${esc(l.n)}</h2><p class="sub">${l.f.length} films · <a href="${esc(l.u)}" rel="noopener">on Letterboxd ↗</a></p>
 	${l.a ? `<p class="about">${esc(l.a)}</p>` : ''}
 	<div class="shelves">${[['list', ranked ? 'Ranked' : 'List order'], ['rating', 'My rating'], ['year', 'Year']].map(([k2, t]) => `<button class="chip" data-order="${k2}" aria-current="${order === k2}">${t}</button>`).join('')}</div>
 	<ul class="rows">${f.map(([i, n]) => row(i, ranked && order === 'list' ? n : null)).join('')}</ul>`;
@@ -281,10 +291,12 @@ Promise.all([
 	fetch('atlas.json').then((r) => r.json()),
 	fetch('picks-by-mood.json').then((r) => r.json()).catch(() => null),
 	fetch('recent.json').then((r) => r.json()).catch(() => null),
-	fetch('posters.json').then((r) => r.json()).catch(() => ({}))
-]).then(([a, p, rec, ps]) => {
+	fetch('posters.json').then((r) => r.json()).catch(() => ({})),
+	fetch('stills.json').then((r) => r.json()).catch(() => ({}))
+]).then(([a, p, rec, ps, sts]) => {
 	A = a;
 	POSTERS = ps ?? {};
+	STILLS = sts ?? {};
 	A.at = new Map(A.F.map((f, i) => [`${f.t}|${f.y ?? ''}`, i]));
 	if (p) { const c = Object.fromEntries(p.cols.map((k, i) => [k, i])); ASK = p.F.map((x) => { const i = A.at.get(`${x[c.t]}|${x[c.y]}`); return { t: x[c.t], y: x[c.y], rt: x[c.rt], r: x[c.r], liked: x[c.liked], dir: x[c.dir], c: x[c.c], g: x[c.g] ?? [], mv: x[c.mv] ?? [], surreal: x[c.surreal], dark: x[c.dark], hard: x[c.hard], tg: i != null ? A.F[i].tg : undefined }; }); }
 	RECENT = (rec?.films ?? []).map((f) => ({ ...f, y: Number(f.y) || f.y }));

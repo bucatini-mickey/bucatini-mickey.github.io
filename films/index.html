@@ -137,6 +137,12 @@ footer{color:var(--dim);font-size:13px;padding:30px 0}
 
 /* posters big enough to see take the inked look (not the small row and strip thumbnails, where lines would only muddy them) */
 .poster img,.fp,.pp{filter:url(#ink)}
+/* a list with its first film's still: the still across the top of the card, and of the list's page */
+.list.has{padding:0;overflow:hidden}
+.list.has .still{display:block;width:100%;aspect-ratio:16/7;object-fit:cover;border-bottom:1px solid var(--line)}
+.list.has b{padding:12px 16px 0}
+.list.has>span{padding:0 16px 14px}
+.lstill{display:block;width:100%;aspect-ratio:16/6;object-fit:cover;border-radius:8px;margin:10px 0 4px}
 </style>
 </head>
 <body>
