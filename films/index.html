@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Film Atlas · Bucatini Mickey</title>
 <meta name="description" content="Bucatini Mickey's films from Letterboxd: favourites, lists, tags, challenges, the diary, and a few questions that pick a film from the ones I love.">
-<script>try{document.documentElement.dataset.theme=localStorage.getItem('bm-theme-atlas')||'light'}catch(e){}</script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('bm-theme-film')||'dark'}catch(e){}</script>
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap">
@@ -112,7 +112,29 @@ footer{color:var(--dim);font-size:13px;padding:30px 0}
   nav.tabs a[aria-current=page]{border-color:var(--sun)}
   .pick{grid-template-columns:84px minmax(0,1fr)}
 }
-@media (prefers-reduced-motion:reduce){.meter i{transition:none}}
+@media (prefers-reduced-motion:reduce){.meter i,.poster img{transition:none}}
+/* posters */
+.poster{position:relative;display:block;border-radius:6px;overflow:hidden;background:var(--cloth);text-decoration:none;aspect-ratio:2/3;box-shadow:0 1px 0 rgba(0,0,0,.3),0 0 0 1px var(--line)}
+.poster img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s}
+.poster:hover img{transform:scale(1.03)}
+.poster .cap{position:absolute;inset:auto 0 0 0;padding:28px 10px 8px;background:linear-gradient(transparent,rgba(0,0,0,.85));color:#ecebe7;display:flex;flex-direction:column;gap:2px}
+.poster .cap b{font:400 17px/1.1 var(--f-t)}
+.poster .cap .st{color:#e0b84f;font-size:12px}
+.poster.big .cap b{font-size:22px}
+.grid:has(.poster){grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.rows .th{flex:none;width:28px;height:42px;align-self:center;border-radius:2px;overflow:hidden;background:var(--surface)}
+.rows .th img{width:100%;height:100%;object-fit:cover;display:block}
+.rows .th:empty{background:var(--line);opacity:.4}
+.rows a{align-items:center}
+.strip{display:flex;margin:-2px 0 10px}
+.strip img{width:38px;height:57px;object-fit:cover;border-radius:2px;box-shadow:2px 0 6px rgba(0,0,0,.45);margin-right:-10px}
+.film.has{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(110px,200px) minmax(0,1fr);gap:24px;align-items:start}
+.film.has::before{content:'';position:absolute;inset:-40px;background:var(--bd) center/cover;filter:blur(28px) brightness(.35) saturate(1.2);z-index:0}
+.film.has>*{position:relative;z-index:1}
+.film .fp{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.pick .pp{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:6px;display:block}
+@media (max-width:700px){.film.has{grid-template-columns:96px minmax(0,1fr);gap:16px}.film.has h1{font-size:30px}}
+
 </style>
 </head>
 <body>

@@ -43,6 +43,24 @@ def main():
         print(len(items), 'films written to films/recent.json')
     else:
         print('no change')
+    keep_posters(root, items)
+
+def keep_posters(root, items):
+    # every film that comes through the feed leaves its poster in films/posters.json (slug: ["Title|Year", path]),
+    # so the Film Atlas shows a poster for each film watched from now on; the path's size is left as ~
+    path = os.path.join(root, 'films', 'posters.json')
+    posters = json.load(open(path, encoding='utf-8')) if os.path.exists(path) else {}
+    added = 0
+    for f in items:
+        m = re.match(r'^https://a\.ltrbxd\.com/resized/(.+?)-0-\d+-0-\d+-crop\.jpg(\?.*)?$', f['p'] or '')
+        if not f['slug'] or not m or 'empty-poster' in f['p']: continue
+        p = m.group(1) + '~' + (m.group(2) or '')
+        if posters.get(f['slug'], [None, None])[1] != p:
+            posters[f['slug']] = [f"{f['t']}|{f['y']}", p]
+            added += 1
+    if added:
+        with open(path, 'w', encoding='utf-8') as fh: json.dump(dict(sorted(posters.items())), fh, ensure_ascii=False, separators=(',', ':'))
+        print(added, 'posters kept in films/posters.json')
 
 if __name__ == '__main__':
     main()

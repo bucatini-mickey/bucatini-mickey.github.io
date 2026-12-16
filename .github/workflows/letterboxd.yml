@@ -16,10 +16,10 @@ jobs:
           python-version: '3.12'
       - run: python tools/letterboxd.py
       - run: |
-          if ! git diff --quiet films/recent.json; then
+          if ! git diff --quiet films/recent.json films/posters.json; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add films/recent.json
+            git add films/recent.json films/posters.json
             git commit -m "Film: recent diary from Letterboxd"
             git push
           fi
