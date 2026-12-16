@@ -1,6 +1,6 @@
 /* Film Atlas: the public edition of the Library's film book. Data from atlas.json (made on Rosemary by the Library's
    tools/make-site-atlas.mjs), picks-by-mood.json (my 3.5★+ films and their feel, from the film atlas) and recent.json
-   (the latest diary, refreshed daily by tools/letterboxd.py). Routes are the hash: #home #lists #shelf-N #list-ID
+   (the latest diary, refreshed daily by tools/letterboxd.py). Routes are the hash: #home #lists #shelf-N(-K) #list-ID
    #tag-TAG #event-N #ask #diary #film-N. */
 {
 const $ = (s) => document.querySelector(s);
@@ -66,7 +66,7 @@ function sanitize(html) {
 	return out.join('');
 }
 const listsOf = (() => { let m; return (i) => { if (!m) { m = new Map(); A.lists.forEach((l, li) => l.f.forEach((fi) => { if (!m.has(fi)) m.set(fi, []); m.get(fi).push(li); })); } return m.get(i) ?? []; }; })();
-const shelfOf = (li) => { for (const [si, s] of A.shelves.entries()) { if (s.l?.includes(li)) return [si, s, null]; for (const k of s.k ?? []) if (k.l.includes(li)) return [si, s, k]; } return [-1, null, null]; };
+const shelfOf = (li) => { for (const [si, s] of A.shelves.entries()) { const gs = groupsOf(s); for (const [gi, g] of gs.entries()) if (g.l.includes(li)) return [si, s, gs.length > 1 ? gi : -1, g]; } return [-1, null, -1, null]; };
 
 // ---------------------------------------------------------------- pages
 function home() {
@@ -75,19 +75,30 @@ function home() {
 	<div class="bar2"><a class="btn pri" href="#ask">Ask me for a film</a><a class="btn" href="#lists">Browse the lists</a></div>
 	${recent.length ? `<h2>Recently</h2><ul class="rows">${recent.map((r) => { const i = A.at.get(`${r.t}|${r.y}`); const inner = `<span class="d">${day(r.w)}</span>${thumb(r)}<span class="t">${esc(r.t)}<i>${esc(r.y)}</i></span><span class="r">${stars(r.r)}</span>`; return `<li>${i != null ? `<a href="${fLink(i)}">${inner}</a>` : `<a href="${esc(r.link)}" rel="noopener">${inner}</a>`}</li>`; }).join('')}</ul>` : ''}
 	${A.events.length ? `<h2>Challenges and events</h2><div class="lists">${A.events.map((e, n) => `<a class="list" href="#event-${n}"><b>${esc(e.n)}</b><span>${esc(e.when ? e.when + ' · ' : '')}${e.f.length} films</span></a>`).join('')}</div>` : ''}
-	<h2>Lists</h2><div class="shelves">${A.shelves.map((s, n) => `<a class="chip" href="#shelf-${n}">${esc(s.t)}</a>`).join('')}<a class="chip" href="#tags">Tags</a></div>`;
+	<h2>Lists</h2><ul class="doors">${A.shelves.map((s, n) => `<li><a href="#shelf-${n}"><b>${esc(s.t)}</b><span>${esc(groupsOf(s).length > 1 ? groupsOf(s).map((g) => g.t).join(' · ') : groupsOf(s)[0]?.l.slice(0, 3).map((li) => A.lists[li].n).join(' · ') ?? '')}</span><i>${shelfCount(s)}</i></a></li>`).join('')}<li><a href="#events"><b>Challenges</b><span>${esc(A.events.map((e) => e.n).join(' · '))}</span><i>${A.events.length}</i></a></li><li><a href="#tags"><b>Tags</b><span>Genres, tones, cultures, styles</span><i></i></a></li></ul>`;
 }
 
-function shelfChips(cur) {
-	return `<div class="shelves" role="list">${A.shelves.map((s, n) => `<a class="chip" role="listitem" href="#shelf-${n}" aria-current="${cur === n}">${esc(s.t)} <i>${(s.l?.length ?? 0) + (s.k ?? []).reduce((a, k) => a + k.l.length, 0)}</i></a>`).join('')}<a class="chip" href="#events" aria-current="${cur === 'events'}">Challenges <i>${A.events.length}</i></a><a class="chip" href="#tags" aria-current="${cur === 'tags'}">Tags</a></div>`;
+// ---------------------------------------------------------------- the lists: shelves as tabs, each shelf's groups as tabs under them
+// #lists opens wherever you last were; #shelf-N opens that shelf's last group; #shelf-N-K one group. Arrow keys move along a row of tabs.
+const groupsOf = (s) => [...(s.k ?? []), ...(s.l?.length ? [{ t: s.k?.length ? 'Other' : s.t, l: s.l }] : [])];
+const shelfCount = (s) => groupsOf(s).reduce((a, g) => a + g.l.length, 0);
+const MEM = (() => { try { return JSON.parse(localStorage.getItem('bm-film-lists')) ?? {}; } catch (e) { return {}; } })();
+const remember = (s, k) => { MEM.s = s; (MEM.k ??= {})[s] = k; try { localStorage.setItem('bm-film-lists', JSON.stringify(MEM)); } catch (e) {} };
+function shelfTabs(cur, sub) {
+	const top = [...A.shelves.map((s, n) => [`#shelf-${n}`, s.t, shelfCount(s), cur === n]), ['#events', 'Challenges', A.events.length, cur === 'events'], ['#tags', 'Tags', '', cur === 'tags']];
+	const gs = typeof cur === 'number' ? groupsOf(A.shelves[cur]) : [];
+	const row = (cls, label, items) => `<div class="${cls}" role="tablist" aria-label="${label}">${items.map(([h, t, c, on]) => `<a role="tab" href="${h}" aria-selected="${on}" tabindex="${on ? 0 : -1}">${esc(t)}${c !== '' ? `<i>${c}</i>` : ''}</a>`).join('')}</div>`;
+	return `<div class="lhead">${row('ltabs', 'Shelves', top)}${gs.length > 1 ? row('gtabs', A.shelves[cur].t, gs.map((g, k) => [`#shelf-${cur}-${k}`, g.t, g.l.length, sub === k])) : ''}</div>`;
 }
 const strip = (fs) => { const ps = fs.map((i) => posterOf(film(i), 's')).filter(Boolean).slice(0, 5); return ps.length ? `<span class="strip">${ps.map((u) => `<img src="${esc(u)}" alt="" loading="lazy" decoding="async">`).join('')}</span>` : ''; };
 const listCard = (li) => { const l = A.lists[li], st = l.f.length ? stillOf(film(l.f[0])) : ''; return `<a class="list${st ? ' has' : ''}" href="#list-${encodeURIComponent(l.id)}">${st ? `<img class="still" src="${esc(st)}" alt="" loading="lazy" decoding="async">` : strip(l.f)}<b>${esc(l.n)}</b><span>${l.f.length} films · ${esc(l.f.slice(0, 3).map((i) => film(i).t).join(', '))}</span></a>`; };
-function lists(cur = 0, q = '') {
-	const s = A.shelves[cur];
-	const body = q ? search(q) : `${(s.k ?? []).map((k) => `<h3>${esc(k.t)}</h3><div class="lists">${k.l.map(listCard).join('')}</div>`).join('')}${s.l?.length ? `<div class="lists" style="margin-top:14px">${s.l.map(listCard).join('')}</div>` : ''}`;
-	return `<input class="search" id="q" type="search" placeholder="Search lists, films and tags" value="${esc(q)}" autocomplete="off">
-	${q ? '' : shelfChips(cur)}<div id="res">${body}</div>`;
+const searchBox = `<input class="search" id="q" type="search" placeholder="Search lists, films and tags  ( / )" autocomplete="off">`;
+function lists(cur, sub) {
+	if (!A.shelves[cur]) cur = 0;
+	const gs = groupsOf(A.shelves[cur]);
+	if (!(sub >= 0 && sub < gs.length)) sub = Math.min(MEM.k?.[cur] ?? 0, gs.length - 1);
+	remember(cur, sub);
+	return `${searchBox}${shelfTabs(cur, sub)}<div id="res"><div class="lists panel" role="tabpanel">${gs[sub].l.map(listCard).join('')}</div></div>`;
 }
 function search(q) {
 	const k = q.toLowerCase().trim();
@@ -102,16 +113,18 @@ let order = 'list';
 function list(id) {
 	const li = A.lists.findIndex((l) => l.id === id), l = A.lists[li];
 	if (!l) return `<p class="sub">No such list.</p>`;
-	const [si, s, k] = shelfOf(li);
+	const [si, s, gi, g] = shelfOf(li);
+	const at = g ? g.l.indexOf(li) : -1, prev = g?.l[at - 1], next = g?.l[at + 1];
+	const step = (x, t) => x != null ? `<a href="#list-${encodeURIComponent(A.lists[x].id)}" title="${esc(A.lists[x].n)}">${t}</a>` : `<span>${t}</span>`;
 	const ranked = (l.tg ?? []).some((t) => t.startsWith('rank')) || /^ranking/i.test(l.n);
 	let f = l.f.map((i, n) => [i, n + 1]);
 	if (order === 'rating') f = [...f].sort((a, b) => (film(b[0]).r ?? 0) - (film(a[0]).r ?? 0));
 	if (order === 'year') f = [...f].sort((a, b) => (film(a[0]).y ?? 0) - (film(b[0]).y ?? 0));
 	const st = l.f.length ? stillOf(film(l.f[0]), 'l') : '';
-	return `<p class="crumbs"><a href="#lists">Lists</a>${s ? ` › <a href="#shelf-${si}">${esc(s.t)}</a>` : ''}${k ? ` › ${esc(k.t)}` : ''}</p>
+	return `<div class="lnav"><p class="crumbs"><a href="#shelf-${si}">${esc(s?.t ?? 'Lists')}</a>${gi >= 0 ? ` › <a href="#shelf-${si}-${gi}">${esc(g.t)}</a>` : ''}</p>${g && g.l.length > 1 ? `<p class="step">${step(prev, '‹ Previous')}<b>${at + 1} of ${g.l.length}</b>${step(next, 'Next ›')}</p>` : ''}</div>
 	${st ? `<img class="lstill" src="${esc(st)}" alt="">` : ''}<h2 style="margin-top:8px">${esc(l.n)}</h2><p class="sub">${l.f.length} films · <a href="${esc(l.u)}" rel="noopener">on Letterboxd ↗</a></p>
 	${l.a ? `<p class="about">${esc(l.a)}</p>` : ''}
-	<div class="shelves">${[['list', ranked ? 'Ranked' : 'List order'], ['rating', 'My rating'], ['year', 'Year']].map(([k2, t]) => `<button class="chip" data-order="${k2}" aria-current="${order === k2}">${t}</button>`).join('')}</div>
+	<div class="seg" role="group" aria-label="Order">${[['list', ranked ? 'Ranked' : 'List order'], ['rating', 'My rating'], ['year', 'Year']].map(([k2, t]) => `<button data-order="${k2}" aria-pressed="${order === k2}">${t}</button>`).join('')}</div>
 	<ul class="rows">${f.map(([i, n]) => row(i, ranked && order === 'list' ? n : null)).join('')}</ul>`;
 }
 function tags() {
@@ -120,7 +133,7 @@ function tags() {
 	const groups = new Map();
 	for (const [t, n] of count) { const g = t.includes(':') ? t.split(':')[0] : 'other'; if (!groups.has(g)) groups.set(g, []); groups.get(g).push([t, n]); }
 	const orderG = ['genre', 'tone', 'culture', 'feat', 'style', 'story', 'label', 'format', 'opinion', 'other'];
-	return `${shelfChips('tags')}<div class="tree">${[...groups].sort((a, b) => orderG.indexOf(a[0]) - orderG.indexOf(b[0])).map(([g, ts]) => `<details${g === 'genre' ? ' open' : ''}><summary>${esc(TAGNAMES[g] ?? 'Other')} <span class="sub">${ts.length}</span></summary><div class="tags">${ts.sort((a, b) => b[1] - a[1]).map(([t, n]) => `<a href="#tag-${encodeURIComponent(t)}">${esc(tagLabel(t))} <i style="font-style:normal">${n}</i></a>`).join('')}</div></details>`).join('')}</div>`;
+	return `${searchBox}${shelfTabs('tags')}<div id="res"><div class="tree">${[...groups].sort((a, b) => orderG.indexOf(a[0]) - orderG.indexOf(b[0])).map(([g, ts]) => `<details${g === 'genre' ? ' open' : ''}><summary>${esc(TAGNAMES[g] ?? 'Other')} <span class="sub">${ts.length}</span></summary><div class="tags">${ts.sort((a, b) => b[1] - a[1]).map(([t, n]) => `<a href="#tag-${encodeURIComponent(t)}">${esc(tagLabel(t))} <i style="font-style:normal">${n}</i></a>`).join('')}</div></details>`).join('')}</div></div>`;
 }
 function tag(t) {
 	const fs = A.F.map((f, i) => i).filter((i) => A.F[i].tg?.includes(t)).sort((a, b) => (film(b).r ?? 0) - (film(a).r ?? 0));
@@ -128,7 +141,7 @@ function tag(t) {
 	return `<p class="crumbs"><a href="#tags">Tags</a> › ${esc(TAGNAMES[g] ?? 'Other')}</p><h2 style="margin-top:8px">${esc(tagLabel(t))}</h2><p class="sub">${fs.length} films</p><ul class="rows">${fs.map((i) => row(i)).join('')}</ul>`;
 }
 function events() {
-	return `${shelfChips('events')}<div class="lists">${A.events.map((e, n) => `<a class="list" href="#event-${n}"><b>${esc(e.n)}</b><span>${esc(e.when ? e.when + ' · ' : '')}${e.f.length} films</span></a>`).join('')}</div>`;
+	return `${searchBox}${shelfTabs('events')}<div id="res"><div class="lists panel">${A.events.map((e, n) => `<a class="list" href="#event-${n}"><b>${esc(e.n)}</b><span>${esc(e.when ? e.when + ' · ' : '')}${e.f.length} films</span></a>`).join('')}</div></div>`;
 }
 function event(n) {
 	const e = A.events[n];
@@ -259,8 +272,9 @@ main.addEventListener('click', (e) => {
 main.addEventListener('input', (e) => {
 	if (e.target.id !== 'q') return;
 	const q = e.target.value;
-	$('#res').innerHTML = q.trim() ? search(q) : '';
-	if (!q.trim()) route();
+	$('.lhead')?.toggleAttribute('hidden', !!q.trim());
+	if (q.trim()) $('#res').innerHTML = search(q);
+	else { route(); $('#q')?.focus(); }
 });
 
 // ---------------------------------------------------------------- routing
@@ -270,8 +284,8 @@ function route() {
 	document.querySelectorAll('nav.tabs a').forEach((a) => { if (a.getAttribute('href') === '#' + tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
 	let html;
 	if (h === 'home') html = home();
-	else if (h === 'lists') html = lists(0);
-	else if (h.startsWith('shelf-')) html = lists(Number(h.slice(6)) || 0);
+	else if (h === 'lists') html = lists(MEM.s ?? 0);
+	else if (h.startsWith('shelf-')) { const [n, k] = h.slice(6).split('-').map(Number); html = lists(n || 0, k); }
 	else if (h.startsWith('list-')) html = list(h.slice(5));
 	else if (h === 'tags') html = tags();
 	else if (h.startsWith('tag-')) html = tag(h.slice(4));
@@ -283,9 +297,34 @@ function route() {
 	else html = home();
 	main.innerHTML = html;
 	if (!h.startsWith('list-')) order = 'list';
+	// the chosen tab in view along its row, and keyboard focus back on it when arrows moved it
+	main.querySelectorAll('[role=tablist]').forEach((r) => { const t = r.querySelector('[aria-selected=true]'); if (t) r.scrollLeft = t.offsetLeft - r.offsetLeft - (r.clientWidth - t.offsetWidth) / 2; });
+	if (refocus) { main.querySelector(`.${refocus} [aria-selected=true]`)?.focus(); refocus = null; }
+	main.querySelectorAll('[role=tablist]').forEach(edges);
 }
+const edges = (r) => { r.classList.toggle('fl', r.scrollLeft > 2); r.classList.toggle('fr', r.scrollLeft + r.clientWidth < r.scrollWidth - 2); };
+main.addEventListener('scroll', (e) => { if (e.target.matches?.('[role=tablist]')) edges(e.target); }, true);
+addEventListener('resize', () => main.querySelectorAll('[role=tablist]').forEach(edges));
+let refocus = null;
+main.addEventListener('keydown', (e) => {
+	const r = e.target.closest('[role=tablist]');
+	if (!r || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+	const ts = [...r.querySelectorAll('[role=tab]')], i = ts.indexOf(e.target);
+	const j = e.key === 'Home' ? 0 : e.key === 'End' ? ts.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : -1) + ts.length) % ts.length;
+	e.preventDefault(); refocus = r.classList[0]; location.hash = ts[j].getAttribute('href');
+});
+// the lists' tabs stick just under the site's own tabs (on a phone those sit at the bottom, and the lists' tabs at the top)
+const navh = () => document.documentElement.style.setProperty('--navh', ($('nav.tabs')?.offsetHeight ?? 49) + 'px');
+navh(); addEventListener('resize', navh);
+// "/" jumps to the search on the lists pages
+addEventListener('keydown', (e) => { if (e.key === '/' && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName ?? '') && $('#q')) { e.preventDefault(); $('#q').focus(); } });
 // a new page starts at its top (under the title), wherever the last one was scrolled to
-addEventListener('hashchange', () => { route(); const top = main.getBoundingClientRect().top; if (top < 0 || top > innerHeight * 0.6) scrollTo(0, scrollY + top - 64); });
+// (moving between tabs of the lists keeps the tabs where they are; if they were stuck to the top, the new tab opens at its start, under them)
+addEventListener('hashchange', () => {
+	const keep = !!main.querySelector('.lhead') && /^#(shelf-|events$|tags$|lists$)/.test(location.hash);
+	route();
+	if (keep) { const hd = $('.lhead')?.getBoundingClientRect(), r = $('#res')?.getBoundingClientRect(); if (hd && r && r.top < hd.bottom) scrollBy(0, r.top - hd.bottom - 12); return; }
+	const top = main.getBoundingClientRect().top; if (top < 0 || top > innerHeight * 0.6) scrollTo(0, scrollY + top - 64); });
 
 Promise.all([
 	fetch('atlas.json').then((r) => r.json()),
