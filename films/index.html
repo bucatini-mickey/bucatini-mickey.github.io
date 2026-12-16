@@ -194,6 +194,33 @@ footer{color:var(--dim);font-size:13px;padding:30px 0}
 .list.has b{padding:12px 16px 0}
 .list.has>span{padding:0 16px 14px}
 .lstill{display:block;width:100%;aspect-ratio:16/6;object-fit:cover;border-radius:8px;margin:10px 0 4px}
+
+/* ---- grading, from the Worm's Head banner: an evening sky, a low sun up and to the right, a slate sea darkening toward
+   you. The page takes a faint glow where the sun sits and a faint sea toward the foot; surfaces lean to the sea;
+   headings get a horizon; the stills are graded alike, warm where the sun falls and sea-dark below. */
+:root{--sea:#3d4f5c;--peach:#f2c9a0;--glow:rgba(154,42,34,.07);--deep:rgba(61,79,92,.10);--surface:#f5f3ef;--line:#c5c5bf}
+:root[data-theme=dark]{--glow:rgba(208,80,63,.13);--deep:rgba(61,79,92,.26);--surface:#1a1c1e;--line:#2f3337}
+body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(70% 45% at 64% 0,var(--glow),transparent 70%),linear-gradient(180deg,transparent 35%,var(--deep))}
+main>h2::after,.ask h2::after{content:'';display:block;height:1px;margin-top:12px;max-width:520px;
+  background:linear-gradient(90deg,var(--sun),color-mix(in srgb,var(--sea) 70%,var(--line)) 22%,transparent)}
+.hero figcaption{background:linear-gradient(180deg,#151b1f,var(--cloth))}
+nav.tabs{background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px)}
+nav.tabs a[aria-current=page]{border-image:linear-gradient(90deg,var(--sun),color-mix(in srgb,var(--sun) 50%,var(--peach))) 1}
+.list{background:linear-gradient(180deg,var(--surface) 55%,color-mix(in srgb,var(--surface) 88%,var(--sea)))}
+.list:hover{border-color:color-mix(in srgb,var(--sun) 45%,var(--line))}
+.list.has{position:relative}
+.list.has::before{content:'';position:absolute;left:0;right:0;top:0;aspect-ratio:16/7;pointer-events:none;
+  background:linear-gradient(200deg,rgba(242,201,160,.16),transparent 45%),linear-gradient(0deg,rgba(14,20,25,.45),transparent 55%)}
+.still,.lstill{filter:saturate(.85) sepia(.06)}
+.rows a:hover{background:linear-gradient(90deg,color-mix(in srgb,var(--sea) 14%,transparent),transparent 70%)}
+.search{background:color-mix(in srgb,var(--surface) 90%,var(--sea))}
+.search:focus{outline:none;border-color:color-mix(in srgb,var(--sea) 60%,var(--ink))}
+.ltree a[aria-current=page]{background:linear-gradient(90deg,color-mix(in srgb,var(--sun) 16%,var(--surface)),var(--surface) 75%)}
+.fold[open]>summary{background:linear-gradient(90deg,color-mix(in srgb,var(--sea) 22%,var(--bg)),var(--bg) 70%)}
+.fold .fold[open]>summary{background:linear-gradient(90deg,color-mix(in srgb,var(--sea) 12%,var(--bg)),var(--bg) 70%)}
+.card,.film{background:linear-gradient(180deg,var(--cloth) 45%,#161d22)}
+.doors a:hover{background:linear-gradient(90deg,color-mix(in srgb,var(--sea) 14%,transparent),transparent 70%)}
 </style>
 </head>
 <body>
