@@ -78,17 +78,37 @@ function home() {
 	<h2>Lists</h2><ul class="doors">${A.shelves.map((s, n) => `<li><a href="#shelf-${n}"><b>${esc(s.t)}</b><span>${esc(groupsOf(s).length > 1 ? groupsOf(s).map((g) => g.t).join(' · ') : groupsOf(s)[0]?.l.slice(0, 3).map((li) => A.lists[li].n).join(' · ') ?? '')}</span><i>${shelfCount(s)}</i></a></li>`).join('')}<li><a href="#events"><b>Challenges</b><span>${esc(A.events.map((e) => e.n).join(' · '))}</span><i>${A.events.length}</i></a></li><li><a href="#tags"><b>Tags</b><span>Genres, tones, cultures, styles</span><i></i></a></li></ul>`;
 }
 
-// ---------------------------------------------------------------- the lists: shelves as tabs, each shelf's groups as tabs under them
-// #lists opens wherever you last were; #shelf-N opens that shelf's last group; #shelf-N-K one group. Arrow keys move along a row of tabs.
+// ---------------------------------------------------------------- the lists
+// On a laptop: a fold-out tree of the shelves and their groups beside the open group's lists. On a phone: one page of
+// folding sections, a shelf opening to its groups and a group to its lists. #lists opens where you last were, #shelf-N a
+// shelf, #shelf-N-K one group; folds you open or close by hand stay that way, and coming back lands on the list you left.
 const groupsOf = (s) => [...(s.k ?? []), ...(s.l?.length ? [{ t: s.k?.length ? 'Other' : s.t, l: s.l }] : [])];
 const shelfCount = (s) => groupsOf(s).reduce((a, g) => a + g.l.length, 0);
 const MEM = (() => { try { return JSON.parse(localStorage.getItem('bm-film-lists')) ?? {}; } catch (e) { return {}; } })();
-const remember = (s, k) => { MEM.s = s; (MEM.k ??= {})[s] = k; try { localStorage.setItem('bm-film-lists', JSON.stringify(MEM)); } catch (e) {} };
-function shelfTabs(cur, sub) {
-	const top = [...A.shelves.map((s, n) => [`#shelf-${n}`, s.t, shelfCount(s), cur === n]), ['#events', 'Challenges', A.events.length, cur === 'events'], ['#tags', 'Tags', '', cur === 'tags']];
-	const gs = typeof cur === 'number' ? groupsOf(A.shelves[cur]) : [];
-	const row = (cls, label, items) => `<div class="${cls}" role="tablist" aria-label="${label}">${items.map(([h, t, c, on]) => `<a role="tab" href="${h}" aria-selected="${on}" tabindex="${on ? 0 : -1}">${esc(t)}${c !== '' ? `<i>${c}</i>` : ''}</a>`).join('')}</div>`;
-	return `<div class="lhead">${row('ltabs', 'Shelves', top)}${gs.length > 1 ? row('gtabs', A.shelves[cur].t, gs.map((g, k) => [`#shelf-${cur}-${k}`, g.t, g.l.length, sub === k])) : ''}</div>`;
+const save = () => { try { localStorage.setItem('bm-film-lists', JSON.stringify(MEM)); } catch (e) {} };
+const remember = (s, k) => { MEM.s = s; (MEM.k ??= {})[s] = k; save(); };
+const isOpen = (k) => (MEM.open ?? []).includes(k);
+const setOpen = (k, on) => { const o = new Set(MEM.open ?? []); if (on) o.add(k); else o.delete(k); MEM.open = [...o]; save(); };
+const PHONE = matchMedia('(max-width:700px)');
+let land = null; // what to bring into view once a page is drawn (a selector, then the element)
+function tree(cur, sub) {
+	const cnt = (n) => n !== '' ? `<i>${n}</i>` : '';
+	const leaf = (h, t, n, on) => `<a href="${h}"${on ? ' aria-current="page"' : ''}>${esc(t)}${cnt(n)}</a>`;
+	return `<nav class="ltree" aria-label="Shelves"><ul>${A.shelves.map((s, n) => {
+		const gs = groupsOf(s);
+		if (gs.length < 2) return `<li class="leaf">${leaf(`#shelf-${n}`, s.t, shelfCount(s), cur === n)}</li>`;
+		return `<li><details data-k="s${n}"${cur === n || isOpen('s' + n) ? ' open' : ''}><summary>${esc(s.t)}${cnt(shelfCount(s))}</summary><ul>${gs.map((g, k) => `<li>${leaf(`#shelf-${n}-${k}`, g.t, g.l.length, cur === n && sub === k)}</li>`).join('')}</ul></details></li>`;
+	}).join('')}<li class="leaf">${leaf('#events', 'Challenges', A.events.length, cur === 'events')}</li><li class="leaf">${leaf('#tags', 'Tags', '', cur === 'tags')}</li></ul></nav>`;
+}
+const beside = (cur, sub, head, body) => `${searchBox}<div class="lwrap">${tree(cur, sub)}<div id="res">${head}${body}</div></div>`;
+const ltitle = (over, t, n) => `<p class="ltitle">${over ? `<span>${esc(over)}</span>` : ''}<b>${esc(t)}</b>${n !== '' ? `<i>${n}</i>` : ''}</p>`;
+function folds() {
+	const sec = (k, t, n, inner) => `<details class="fold" data-k="${k}"${isOpen(k) ? ' open' : ''}><summary><b>${esc(t)}</b><i>${n}</i></summary><div class="fin">${inner}</div></details>`;
+	const cards = (l) => `<div class="lists">${l.map(listCard).join('')}</div>`;
+	return `${searchBox}<div id="res" class="folds">${A.shelves.map((s, n) => {
+		const gs = groupsOf(s);
+		return sec(`s${n}`, s.t, shelfCount(s), gs.length > 1 ? gs.map((g, k) => sec(`s${n}g${k}`, g.t, g.l.length, cards(g.l))).join('') : cards(gs[0].l));
+	}).join('')}${sec('ev', 'Challenges', A.events.length, `<div class="lists">${eventCards()}</div>`)}<a class="flink" href="#tags"><b>Tags</b><i>›</i></a></div>`;
 }
 const strip = (fs) => { const ps = fs.map((i) => posterOf(film(i), 's')).filter(Boolean).slice(0, 5); return ps.length ? `<span class="strip">${ps.map((u) => `<img src="${esc(u)}" alt="" loading="lazy" decoding="async">`).join('')}</span>` : ''; };
 const listCard = (li) => { const l = A.lists[li], st = l.f.length ? stillOf(film(l.f[0])) : ''; return `<a class="list${st ? ' has' : ''}" href="#list-${encodeURIComponent(l.id)}">${st ? `<img class="still" src="${esc(st)}" alt="" loading="lazy" decoding="async">` : strip(l.f)}<b>${esc(l.n)}</b><span>${l.f.length} films · ${esc(l.f.slice(0, 3).map((i) => film(i).t).join(', '))}</span></a>`; };
@@ -96,10 +116,20 @@ const searchBox = `<input class="search" id="q" type="search" placeholder="Searc
 function lists(cur, sub) {
 	if (!A.shelves[cur]) cur = 0;
 	const gs = groupsOf(A.shelves[cur]);
-	if (!(sub >= 0 && sub < gs.length)) sub = Math.min(MEM.k?.[cur] ?? 0, gs.length - 1);
+	const given = sub >= 0 && sub < gs.length;
+	if (!given) sub = Math.min(MEM.k?.[cur] ?? 0, gs.length - 1);
 	remember(cur, sub);
-	return `${searchBox}${shelfTabs(cur, sub)}<div id="res"><div class="lists panel" role="tabpanel">${gs[sub].l.map(listCard).join('')}</div></div>`;
+	if (PHONE.matches) {
+		setOpen(`s${cur}`, true);
+		if (given && gs.length > 1) { setOpen(`s${cur}g${sub}`, true); land = `[data-k="s${cur}g${sub}"]`; } else land = `[data-k="s${cur}"]`;
+		return folds();
+	}
+	const g = gs[sub];
+	land = '#res';
+	return beside(cur, sub, ltitle(gs.length > 1 ? A.shelves[cur].t : '', g.t, `${g.l.length} lists`), `<div class="lists">${g.l.map(listCard).join('')}</div>`);
 }
+// #lists: on a phone the folds as you left them, at the list you last opened; on a laptop the group you last had open
+const listsHome = () => { if (!PHONE.matches) return lists(MEM.s ?? 0); land = '#res'; return folds(); };
 function search(q) {
 	const k = q.toLowerCase().trim();
 	if (!k) return '';
@@ -113,6 +143,7 @@ let order = 'list';
 function list(id) {
 	const li = A.lists.findIndex((l) => l.id === id), l = A.lists[li];
 	if (!l) return `<p class="sub">No such list.</p>`;
+	MEM.last = id; save();
 	const [si, s, gi, g] = shelfOf(li);
 	const at = g ? g.l.indexOf(li) : -1, prev = g?.l[at - 1], next = g?.l[at + 1];
 	const step = (x, t) => x != null ? `<a href="#list-${encodeURIComponent(A.lists[x].id)}" title="${esc(A.lists[x].n)}">${t}</a>` : `<span>${t}</span>`;
@@ -133,15 +164,19 @@ function tags() {
 	const groups = new Map();
 	for (const [t, n] of count) { const g = t.includes(':') ? t.split(':')[0] : 'other'; if (!groups.has(g)) groups.set(g, []); groups.get(g).push([t, n]); }
 	const orderG = ['genre', 'tone', 'culture', 'feat', 'style', 'story', 'label', 'format', 'opinion', 'other'];
-	return `${searchBox}${shelfTabs('tags')}<div id="res"><div class="tree">${[...groups].sort((a, b) => orderG.indexOf(a[0]) - orderG.indexOf(b[0])).map(([g, ts]) => `<details${g === 'genre' ? ' open' : ''}><summary>${esc(TAGNAMES[g] ?? 'Other')} <span class="sub">${ts.length}</span></summary><div class="tags">${ts.sort((a, b) => b[1] - a[1]).map(([t, n]) => `<a href="#tag-${encodeURIComponent(t)}">${esc(tagLabel(t))} <i style="font-style:normal">${n}</i></a>`).join('')}</div></details>`).join('')}</div></div>`;
+	const html = `<div class="tree">${[...groups].sort((a, b) => orderG.indexOf(a[0]) - orderG.indexOf(b[0])).map(([g, ts]) => `<details${g === 'genre' ? ' open' : ''}><summary>${esc(TAGNAMES[g] ?? 'Other')} <span class="sub">${ts.length}</span></summary><div class="tags">${ts.sort((a, b) => b[1] - a[1]).map(([t, n]) => `<a href="#tag-${encodeURIComponent(t)}">${esc(tagLabel(t))} <i style="font-style:normal">${n}</i></a>`).join('')}</div></details>`).join('')}</div>`;
+	return PHONE.matches ? `<p class="crumbs"><a href="#lists">Lists</a></p><h2 style="margin-top:8px">Tags</h2>${html}` : beside('tags', -1, ltitle('', 'Tags', ''), html);
 }
 function tag(t) {
 	const fs = A.F.map((f, i) => i).filter((i) => A.F[i].tg?.includes(t)).sort((a, b) => (film(b).r ?? 0) - (film(a).r ?? 0));
 	const g = t.split(':')[0];
 	return `<p class="crumbs"><a href="#tags">Tags</a> › ${esc(TAGNAMES[g] ?? 'Other')}</p><h2 style="margin-top:8px">${esc(tagLabel(t))}</h2><p class="sub">${fs.length} films</p><ul class="rows">${fs.map((i) => row(i)).join('')}</ul>`;
 }
+const eventCards = () => A.events.map((e, n) => `<a class="list" href="#event-${n}"><b>${esc(e.n)}</b><span>${esc(e.when ? e.when + ' · ' : '')}${e.f.length} films</span></a>`).join('');
 function events() {
-	return `${searchBox}${shelfTabs('events')}<div id="res"><div class="lists panel">${A.events.map((e, n) => `<a class="list" href="#event-${n}"><b>${esc(e.n)}</b><span>${esc(e.when ? e.when + ' · ' : '')}${e.f.length} films</span></a>`).join('')}</div></div>`;
+	if (PHONE.matches) { setOpen('ev', true); land = '[data-k="ev"]'; return folds(); }
+	land = '#res';
+	return beside('events', -1, ltitle('', 'Challenges and events', ''), `<div class="lists">${eventCards()}</div>`);
 }
 function event(n) {
 	const e = A.events[n];
@@ -272,7 +307,6 @@ main.addEventListener('click', (e) => {
 main.addEventListener('input', (e) => {
 	if (e.target.id !== 'q') return;
 	const q = e.target.value;
-	$('.lhead')?.toggleAttribute('hidden', !!q.trim());
 	if (q.trim()) $('#res').innerHTML = search(q);
 	else { route(); $('#q')?.focus(); }
 });
@@ -282,9 +316,9 @@ function route() {
 	const h = decodeURIComponent(location.hash.slice(1)) || 'home';
 	const tab = /^(lists|shelf|list|tag|tags|event|events)/.test(h) ? 'lists' : /^ask/.test(h) ? 'ask' : /^diary/.test(h) ? 'diary' : h.startsWith('film') ? '' : 'home';
 	document.querySelectorAll('nav.tabs a').forEach((a) => { if (a.getAttribute('href') === '#' + tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-	let html;
+	let html; land = null;
 	if (h === 'home') html = home();
-	else if (h === 'lists') html = lists(MEM.s ?? 0);
+	else if (h === 'lists') html = listsHome();
 	else if (h.startsWith('shelf-')) { const [n, k] = h.slice(6).split('-').map(Number); html = lists(n || 0, k); }
 	else if (h.startsWith('list-')) html = list(h.slice(5));
 	else if (h === 'tags') html = tags();
@@ -297,34 +331,40 @@ function route() {
 	else html = home();
 	main.innerHTML = html;
 	if (!h.startsWith('list-')) order = 'list';
-	// the chosen tab in view along its row, and keyboard focus back on it when arrows moved it
-	main.querySelectorAll('[role=tablist]').forEach((r) => { const t = r.querySelector('[aria-selected=true]'); if (t) r.scrollLeft = t.offsetLeft - r.offsetLeft - (r.clientWidth - t.offsetWidth) / 2; });
-	if (refocus) { main.querySelector(`.${refocus} [aria-selected=true]`)?.focus(); refocus = null; }
-	main.querySelectorAll('[role=tablist]').forEach(edges);
+	// the place asked for, or better the list last opened inside it (settle() scrolls to it)
+	if (land) { const t = main.querySelector(land), c = MEM.last ? main.querySelector(`a.list[href="#list-${encodeURIComponent(MEM.last)}"]`) : null; land = c?.offsetParent && (!t || t.contains(c)) ? c : t; }
 }
-const edges = (r) => { r.classList.toggle('fl', r.scrollLeft > 2); r.classList.toggle('fr', r.scrollLeft + r.clientWidth < r.scrollWidth - 2); };
-main.addEventListener('scroll', (e) => { if (e.target.matches?.('[role=tablist]')) edges(e.target); }, true);
-addEventListener('resize', () => main.querySelectorAll('[role=tablist]').forEach(edges));
-let refocus = null;
-main.addEventListener('keydown', (e) => {
-	const r = e.target.closest('[role=tablist]');
-	if (!r || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
-	const ts = [...r.querySelectorAll('[role=tab]')], i = ts.indexOf(e.target);
-	const j = e.key === 'Home' ? 0 : e.key === 'End' ? ts.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : -1) + ts.length) % ts.length;
-	e.preventDefault(); refocus = r.classList[0]; location.hash = ts[j].getAttribute('href');
+// a fold opened or closed by hand stays that way next time
+// (closing a long fold from its stuck heading puts that heading back in view, rather than leaving you further down the page)
+main.addEventListener('click', (e) => {
+	const sm = e.target.closest('details[data-k] > summary');
+	if (!sm) return;
+	const d = sm.parentElement, closing = d.open;
+	setOpen(d.dataset.k, !closing);
+	if (closing && d.classList.contains('fold')) requestAnimationFrame(() => { const top = d.getBoundingClientRect().top, off = d.parentElement.closest('.fold') ? 56 : 0; if (top < off) scrollBy(0, top - off); });
 });
-// the lists' tabs stick just under the site's own tabs (on a phone those sit at the bottom, and the lists' tabs at the top)
+PHONE.addEventListener('change', () => { if (/^#(lists|shelf-|events$|tags$)/.test(location.hash)) route(); });
+// the tree of shelves sticks just under the site's own tabs
 const navh = () => document.documentElement.style.setProperty('--navh', ($('nav.tabs')?.offsetHeight ?? 49) + 'px');
 navh(); addEventListener('resize', navh);
 // "/" jumps to the search on the lists pages
 addEventListener('keydown', (e) => { if (e.key === '/' && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName ?? '') && $('#q')) { e.preventDefault(); $('#q').focus(); } });
+// bring what route() chose into view: a list you are coming back to, mid-screen if it is off it; a fold, at the top; the
+// lists beside the tree, only if they are out of sight
+function settle() {
+	const el = land instanceof Element ? land : null; land = null;
+	if (!el) return false;
+	const y = el.getBoundingClientRect().top, off = PHONE.matches ? 8 : ($('nav.tabs')?.offsetHeight ?? 49) + 12;
+	if (el.matches('a.list')) { if (y < off || y > innerHeight - 160) scrollBy(0, y - innerHeight / 3); }
+	else if (el.matches('.fold') || y < off || y > innerHeight * 0.6) scrollBy(0, y - off);
+	return true;
+}
 // a new page starts at its top (under the title), wherever the last one was scrolled to
-// (moving between tabs of the lists keeps the tabs where they are; if they were stuck to the top, the new tab opens at its start, under them)
 addEventListener('hashchange', () => {
-	const keep = !!main.querySelector('.lhead') && /^#(shelf-|events$|tags$|lists$)/.test(location.hash);
 	route();
-	if (keep) { const hd = $('.lhead')?.getBoundingClientRect(), r = $('#res')?.getBoundingClientRect(); if (hd && r && r.top < hd.bottom) scrollBy(0, r.top - hd.bottom - 12); return; }
-	const top = main.getBoundingClientRect().top; if (top < 0 || top > innerHeight * 0.6) scrollTo(0, scrollY + top - 64); });
+	if (settle()) return;
+	const top = main.getBoundingClientRect().top; if (top < 0 || top > innerHeight * 0.6) scrollTo(0, scrollY + top - 64);
+});
 
 Promise.all([
 	fetch('atlas.json').then((r) => r.json()),
@@ -340,6 +380,6 @@ Promise.all([
 	if (p) { const c = Object.fromEntries(p.cols.map((k, i) => [k, i])); ASK = p.F.map((x) => { const i = A.at.get(`${x[c.t]}|${x[c.y]}`); return { t: x[c.t], y: x[c.y], rt: x[c.rt], r: x[c.r], liked: x[c.liked], dir: x[c.dir], c: x[c.c], g: x[c.g] ?? [], mv: x[c.mv] ?? [], surreal: x[c.surreal], dark: x[c.dark], hard: x[c.hard], tg: i != null ? A.F[i].tg : undefined }; }); }
 	RECENT = (rec?.films ?? []).map((f) => ({ ...f, y: Number(f.y) || f.y }));
 	$('#meta').innerHTML = `<span>${A.counts.films} films</span><span>${A.counts.year} in ${new Date().getFullYear()}</span><span>${A.counts.lists} lists</span><a href="https://letterboxd.com/${esc(A.user)}/" rel="noopener">${esc(A.user)} on Letterboxd ↗</a>`;
-	route();
+	route(); settle();
 }).catch(() => { $('#meta').textContent = 'The films could not be loaded.'; });
 }
