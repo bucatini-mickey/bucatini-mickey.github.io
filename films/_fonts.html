@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Title fonts · Film Atlas (not linked)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=IM+Fell+English&family=IM+Fell+DW+Pica&family=Goudy+Bookletter+1911&family=Sorts+Mill+Goudy&family=Libre+Caslon+Display&family=Vollkorn:wght@400..600&family=Alegreya:wght@400..600&family=Caudex&family=Grenze:wght@400;500&family=Texturina:opsz,wght@12..72,400..600&family=Cinzel:wght@400..600&family=Almendra&family=Fondamento&family=Marcellus&family=EB+Garamond:wght@400..600&family=Cormorant:wght@500;600&family=Crimson+Pro:wght@400..600&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,100,1&family=Young+Serif&family=Inter:wght@400;500&display=swap">
+<style>
+/* Not part of the site: title fonts for the Film Atlas side by side, in its dark Worm's Head colours. */
+:root{--bg:#121212;--surface:#1a1c1e;--ink:#ecebe7;--dim:#a19f98;--line:#2f3337;--sun:#d0503f;--sea:#3d4f5c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 Inter,system-ui,sans-serif}
+body::before{content:'';position:fixed;inset:0;z-index:-1;background:radial-gradient(70% 45% at 64% 0,rgba(208,80,63,.13),transparent 70%),linear-gradient(180deg,transparent 35%,rgba(61,79,92,.26))}
+.wrap{max-width:1160px;margin:0 auto;padding:28px clamp(16px,4vw,40px) 80px}
+.intro{color:var(--dim);max-width:74ch}
+.intro b{color:var(--ink);font-weight:500}
+.hero{display:block;width:100%;height:110px;object-fit:cover;image-rendering:pixelated;border-radius:8px;margin:18px 0 6px}
+h2.grp{font:500 13px Inter;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin:34px 0 4px}
+p.grp{color:var(--dim);margin:0 0 12px;max-width:74ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+.f{padding:18px 20px 18px;border:1px solid var(--line);border-radius:10px;background:linear-gradient(180deg,var(--surface) 55%,color-mix(in srgb,var(--surface) 88%,var(--sea)))}
+.f header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;color:var(--dim);font-size:13px;margin-bottom:8px}
+.f header b{color:var(--ink);font-weight:500;font-size:14px}
+.f header .n{color:var(--sun);font-variant-numeric:tabular-nums;font-size:15px}
+.t1{font-size:50px;line-height:1.04;margin:0}
+.t2{font-size:28px;line-height:1.12;margin:12px 0 0}
+.t2::after{content:'';display:block;height:1px;margin-top:8px;max-width:260px;background:linear-gradient(90deg,var(--sun),color-mix(in srgb,var(--sea) 70%,var(--line)) 22%,transparent)}
+.t3{font-size:20px;line-height:1.2;margin:12px 0 0}
+.t5{font-size:17px;line-height:1.25;margin:6px 0 0;color:var(--dim)}
+.why{color:var(--dim);font-size:13px;margin:12px 0 0}
+.cur{box-shadow:inset 0 0 0 1px var(--sun)}
+.pair .t1{font-size:54px}
+</style>
+</head>
+<body><div class="wrap">
+<h1 style="font:400 15px Inter;color:var(--dim);margin:0">Film Atlas · title fonts, round two (this page isn't linked from the site)</h1>
+<p class="intro">Aimed at <b>old, rustic, a little occult, but readable</b>. Each card sets the page title, a section heading, a list name, and a small line at the size shelves and list names appear, so you can judge reading as well as mood. The body text stays in Inter. <b>1</b> is what the site uses now; the numbers are just for picking.</p>
+<img class="hero" src="banners/wormshead.png" alt="">
+<div id="g"></div>
+</div>
+<script>
+const S = (fam, extra = '') => `font-family:${fam};${extra}`;
+const GROUPS = [
+	['Now', '', [
+		['Instrument Serif', S("'Instrument Serif'"), 'Narrow and tall: the squished look.', 1],
+	]],
+	['Old print', 'Letterpress and early printing: worn edges, ink spread, books from a dusty shelf.', [
+		['IM Fell English', S("'IM Fell English'"), 'Seventeenth-century type, rough-edged and uneven. The most old-book of all; still reads fine large.'],
+		['IM Fell DW Pica', S("'IM Fell DW Pica'"), 'Same family, a sturdier, plainer cut; a little easier on the eye when small.'],
+		['Goudy Bookletter 1911', S("'Goudy Bookletter 1911'"), 'Arts and Crafts, hand-made feel; warm, rustic, a touch folk-tale.'],
+		['Sorts Mill Goudy', S("'Sorts Mill Goudy'"), 'Classic old-style with calligraphic bones; gentle and bookish.'],
+		['Libre Caslon Display', S("'Libre Caslon Display'"), 'Eighteenth-century Caslon at display size; sharp, old, very readable.'],
+	]],
+	['Rustic and sturdy', 'Solid shapes that read easily at any size, with a hand-made or country warmth.', [
+		['Vollkorn', S('Vollkorn', 'font-weight:500'), '"Wholemeal": dark, sturdy and rustic, made to be read; my pick for readability.'],
+		['Alegreya', S('Alegreya', 'font-weight:500'), 'Calligraphic rhythm, a literary, slightly old-world feel; reads very well.'],
+		['Caudex', S('Caudex'), 'Medieval manuscript roots in a plain, sturdy book face.'],
+		['Young Serif', S("'Young Serif'"), 'From round one: heavy and round, like an old book cover.'],
+		['Fraunces (soft)', S('Fraunces', "font-variation-settings:'SOFT' 100,'WONK' 1,'opsz' 144;font-weight:380"), 'From round one: soft and wonky, more storybook than occult.'],
+	]],
+	['A little occult', 'Grimoire, woodcut and engraved-stone feel. Strongest mood; the more of it, the harder to read small.', [
+		['Grenze', S('Grenze', 'font-weight:500'), 'A roman crossed with blackletter: sharp, gothic edges but ordinary letter shapes; occult and still readable.'],
+		['Texturina', S('Texturina', "font-weight:500;font-variation-settings:'opsz' 48"), 'Blackletter made readable; the most occult that still works for list names.'],
+		['Almendra', S('Almendra'), 'Old-world calligraphy with a hint of the arcane; best large.'],
+		['Fondamento', S('Fondamento'), 'Broad-pen hand, like a manuscript margin; witchy, a little less legible small.'],
+		['Cinzel', S('Cinzel', 'font-weight:500'), 'Roman inscriptions, capitals only: ritual, carved-stone; reads well but shouts in long names.'],
+		['Marcellus', S('Marcellus'), 'Flared, engraved roman, quieter than Cinzel with lower case; temple-like and clear.'],
+	]],
+	['Old and readable', 'Classic book faces: the easiest reading here, old rather than occult.', [
+		['EB Garamond', S("'EB Garamond'", 'font-weight:500'), 'Renaissance Garamond; timeless and very readable.'],
+		['Cormorant', S('Cormorant', 'font-weight:600'), 'A sharp, high-contrast Garamond; elegant, thin in places.'],
+		['Crimson Pro', S("'Crimson Pro'", 'font-weight:500'), 'Old-style book face, plain and readable; least character.'],
+	]],
+	['Pairings', 'One font with character for the big title, a steadier one for headings, lists and shelves: mood and reading both.', [
+		['Texturina title + Vollkorn', null, 'The grimoire title, the rest in Vollkorn: occult at the top, easy below.', 0, [S('Texturina', "font-weight:500;font-variation-settings:'opsz' 72"), S('Vollkorn', 'font-weight:500')]],
+		['IM Fell English title + Alegreya', null, 'Old printed title, calligraphic but clear headings.', 0, [S("'IM Fell English'"), S('Alegreya', 'font-weight:500')]],
+		['Grenze title + EB Garamond', null, 'A gothic edge on the title, classic book reading for the rest.', 0, [S('Grenze', 'font-weight:500'), S("'EB Garamond'", 'font-weight:500')]],
+		['Cinzel title + Vollkorn', null, 'Carved-stone capitals for the title, sturdy reading below.', 0, [S('Cinzel', 'font-weight:500'), S('Vollkorn', 'font-weight:500')]],
+	]],
+];
+let n = 0;
+document.getElementById('g').innerHTML = GROUPS.map(([g, about, fs]) => `${g === 'Now' ? '' : `<h2 class="grp">${g}</h2><p class="grp">${about}</p>`}<div class="grid">${fs.map(([name, css, why, cur, pair]) => {
+	n++;
+	const [a, b] = pair ?? [css, css];
+	return `<section class="f${cur ? ' cur' : ''}${pair ? ' pair' : ''}"><header><b>${name}</b><span class="n">${n}</span></header>
+	<p class="t1" style="${a}">Film Atlas</p>
+	<p class="t2" style="${b}">Four favourites</p>
+	<p class="t3" style="${b}">Ranking: Andrei Tarkovsky</p>
+	<p class="t5" style="${b}">Favourites 60 · Rankings 41 · 1920s Top 4 · Psychosexual Dramas</p>
+	<p class="why">${why}</p></section>`;
+}).join('')}</div>`).join('');
+</script>
+</body>
+</html>

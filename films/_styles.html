@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Poster styles (not for publishing)</title>
+<style>
+body{margin:0;padding:20px;background:#141516;color:#ecebe7;font:14px Inter,system-ui,sans-serif}
+h2{font:400 22px 'Instrument Serif',serif;margin:22px 0 8px}
+p{color:#b9b8b1;margin:0 0 10px;max-width:70ch}
+.row{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}
+.row img{width:200px;aspect-ratio:2/3;object-fit:cover;border-radius:4px;flex:none}
+.ink img{filter:url(#ink)} .paint img{filter:url(#paint)} .both img{filter:url(#both)} .print img{filter:url(#print)}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute">
+	<!-- A inked: the poster as it is, a little more contrast, its strong edges drawn over in soft black, thickened -->
+	<filter id="ink" color-interpolation-filters="sRGB">
+		<feComponentTransfer in="SourceGraphic" result="base"><feFuncR type="linear" slope="1.08" intercept="-.03"/><feFuncG type="linear" slope="1.08" intercept="-.03"/><feFuncB type="linear" slope="1.08" intercept="-.03"/></feComponentTransfer>
+		<feColorMatrix in="SourceGraphic" type="matrix" values=".3 .59 .11 0 0 .3 .59 .11 0 0 .3 .59 .11 0 0 0 0 0 1 0"/>
+		<feGaussianBlur stdDeviation=".9"/>
+		<feConvolveMatrix order="3" kernelMatrix="1 1 1 1 -8 1 1 1 1" preserveAlpha="true"/>
+		<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.5 1.5 1.5 0 -.12"/>
+		<feComponentTransfer><feFuncA type="linear" slope=".9"/></feComponentTransfer>
+		<feMorphology operator="dilate" radius=".45" result="edge"/>
+		<feFlood flood-color="#0b0a09"/><feComposite in2="edge" operator="in" result="lines"/>
+		<feMerge><feMergeNode in="base"/><feMergeNode in="lines"/></feMerge>
+	</filter>
+	<!-- B painted: a slight brush wobble, the finest detail merged into small dabs, colour a touch richer -->
+	<filter id="paint" color-interpolation-filters="sRGB">
+		<feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="3" result="t"/>
+		<feDisplacementMap in="SourceGraphic" in2="t" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+		<feMorphology operator="erode" radius=".7"/><feMorphology operator="dilate" radius=".7"/>
+		<feColorMatrix type="saturate" values="1.18"/>
+	</filter>
+	<!-- C both: B, with A's lines -->
+	<filter id="both" color-interpolation-filters="sRGB">
+		<feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="3" result="t"/>
+		<feDisplacementMap in="SourceGraphic" in2="t" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+		<feMorphology operator="erode" radius=".7"/><feMorphology operator="dilate" radius=".7"/>
+		<feColorMatrix type="saturate" values="1.18" result="base"/>
+		<feColorMatrix in="SourceGraphic" type="matrix" values=".3 .59 .11 0 0 .3 .59 .11 0 0 .3 .59 .11 0 0 0 0 0 1 0"/>
+		<feGaussianBlur stdDeviation=".9"/>
+		<feConvolveMatrix order="3" kernelMatrix="1 1 1 1 -8 1 1 1 1" preserveAlpha="true"/>
+		<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.5 1.5 1.5 0 -.12"/>
+		<feComponentTransfer><feFuncA type="linear" slope=".9"/></feComponentTransfer>
+		<feMorphology operator="dilate" radius=".45" result="edge"/>
+		<feFlood flood-color="#0b0a09"/><feComposite in2="edge" operator="in" result="lines"/>
+		<feMerge><feMergeNode in="base"/><feMergeNode in="lines"/></feMerge>
+	</filter>
+	<!-- D print: two inks on paper, black and the book's red, from the poster's light and dark, with the lines -->
+	<filter id="print" color-interpolation-filters="sRGB">
+		<feColorMatrix in="SourceGraphic" type="matrix" values=".3 .59 .11 0 0 .3 .59 .11 0 0 .3 .59 .11 0 0 0 0 0 1 0"/>
+		<feComponentTransfer result="base"><feFuncR type="table" tableValues=".07 .6 .93"/><feFuncG type="table" tableValues=".07 .17 .91"/><feFuncB type="table" tableValues=".07 .14 .88"/></feComponentTransfer>
+		<feColorMatrix in="SourceGraphic" type="matrix" values=".3 .59 .11 0 0 .3 .59 .11 0 0 .3 .59 .11 0 0 0 0 0 1 0"/>
+		<feGaussianBlur stdDeviation=".9"/>
+		<feConvolveMatrix order="3" kernelMatrix="1 1 1 1 -8 1 1 1 1" preserveAlpha="true"/>
+		<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.5 1.5 1.5 0 -.12"/>
+		<feComponentTransfer><feFuncA type="linear" slope=".9"/></feComponentTransfer>
+		<feMorphology operator="dilate" radius=".45" result="edge"/>
+		<feFlood flood-color="#0b0a09"/><feComposite in2="edge" operator="in" result="lines"/>
+		<feMerge><feMergeNode in="base"/><feMergeNode in="lines"/></feMerge>
+	</filter>
+</svg>
+<p>Your posters in four styles, drawn by the browser over Letterboxd's own images (nothing is copied or changed at the source). A page for choosing, not for publishing.</p>
+<h2>As they are</h2><div class="row"></div>
+<h2>A &middot; Inked</h2><p>The poster as it is, a little more contrast, with its strong edges drawn over in thicker black.</p><div class="row ink"></div>
+<h2>B &middot; Painted</h2><p>A slight brush wobble, the finest detail merged into small dabs, colour a touch richer.</p><div class="row paint"></div>
+<h2>C &middot; Painted and inked</h2><p>B with A's lines.</p><div class="row both"></div>
+<h2>D &middot; Print</h2><p>Two inks on paper, black and the book's red, with the lines.</p><div class="row print"></div>
+<script>
+const P = ['sm/upload/3x/qu/ti/2g/nITg6iRWo3CVWJEnhV4AiD3ukfx~?v=d394e337a5', 'film-poster/1/6/3/5/0/16350-the-boxers-omen~?v=4eecb9e461', 'alternative-poster/3/9/9/9/8/p/fF1RaI7nmLVGhf0IQVYXtmE7QBs~?v=bc90199363', 'sm/upload/s2/hd/bv/ij/4kHPCcBI8d8nb5YP4D39mo2z3Zp~?v=bdbfed09b6', 'alternative-poster/3/5/9/2/5/p/eaZXrx1UrLYJnVNT6iFywUNRZ3f~?v=d5b6a8d4ea', 'film-poster/4/4/9/0/0/44900-suspiria~?v=d1fbb1d377', 'alternative-poster/4/9/0/2/3/p/cRIBCp8vXfWeMZozlccCKHZLYhP~?v=6300e5a1a8', 'alternative-poster/4/0/0/0/0/p/qFmcct7lYVimpdoUizISDtDjElo~?v=0692b5d64b'];
+const html = P.map((p) => `<img src="https://a.ltrbxd.com/resized/${p.replace('~', '-0-230-0-345-crop.jpg')}" alt="">`).join('');
+document.querySelectorAll('.row').forEach((r) => (r.innerHTML = html));
+</script>
+</body></html>
