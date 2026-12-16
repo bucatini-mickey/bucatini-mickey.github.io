@@ -221,6 +221,41 @@ nav.tabs a[aria-current=page]{border-image:linear-gradient(90deg,var(--sun),colo
 .fold .fold[open]>summary{background:linear-gradient(90deg,color-mix(in srgb,var(--sea) 12%,var(--bg)),var(--bg) 70%)}
 .card,.film{background:linear-gradient(180deg,var(--cloth) 45%,#161d22)}
 .doors a:hover{background:linear-gradient(90deg,color-mix(in srgb,var(--sea) 14%,transparent),transparent 70%)}
+
+/* ---- a phone: everything tighter, so a page is a glance rather than a long scroll. A thin banner; the favourites four
+   across; challenges a row you swipe; every list a slim row, its still a small frame at the left. */
+@media (max-width:700px){
+  .hero img{height:84px}
+  .hero figcaption{padding:4px 16px;font-size:11px}
+  .head{padding:16px 0 2px}
+  h1{font-size:34px}
+  .meta{font-size:13px;gap:2px 12px;margin-top:4px}
+  h2{font-size:24px;margin:22px 0 10px}
+  main>h2::after{margin-top:8px}
+  .grid:has(.poster){grid-template-columns:repeat(4,1fr);gap:6px}
+  .grid .poster .cap{display:none}
+  .bar2{margin:14px 0 4px;flex-wrap:nowrap;gap:8px}
+  .bar2 .btn{flex:1;justify-content:center;min-height:44px;padding:8px 10px;font-size:15px}
+  .rows a,.rows .row{padding:7px 2px;min-height:40px;gap:10px}
+  .rows .th{width:24px;height:36px}
+  .home-ev{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+  .home-ev .list{flex:0 0 62%;scroll-snap-align:start}
+  .lists{grid-template-columns:1fr;gap:6px}
+  .list{padding:10px 12px}
+  .list b{font-size:18px}
+  .list span{margin-top:2px;font-size:12px}
+  .list.has{display:grid;grid-template-columns:104px minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;column-gap:0}
+  .list.has .still{grid-row:1/-1;width:104px;height:100%;min-height:62px;aspect-ratio:auto;border-bottom:0;border-right:1px solid var(--line)}
+  .list.has b{grid-column:2;grid-row:2;padding:0 12px}
+  .list.has>span{grid-column:2;grid-row:3;padding:2px 12px 0}
+  .list.has::before{right:auto;bottom:0;width:104px;aspect-ratio:auto}
+  .lstill{aspect-ratio:16/5;margin-top:6px}
+  .fold>summary,.flink{height:50px}
+  .fold>summary b,.flink b{font-size:22px}
+  .fold .fold>summary{height:44px;top:50px}
+  .doors a{padding:9px 2px}
+  .doors b{font-size:20px}
+}
 </style>
 </head>
 <body>

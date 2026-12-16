@@ -74,7 +74,7 @@ function home() {
 	return `<h2>Four favourites</h2><div class="grid">${A.fav.map((i) => card(i, true)).join('')}</div>
 	<div class="bar2"><a class="btn pri" href="#ask">Ask me for a film</a><a class="btn" href="#lists">Browse the lists</a></div>
 	${recent.length ? `<h2>Recently</h2><ul class="rows">${recent.map((r) => { const i = A.at.get(`${r.t}|${r.y}`); const inner = `<span class="d">${day(r.w)}</span>${thumb(r)}<span class="t">${esc(r.t)}<i>${esc(r.y)}</i></span><span class="r">${stars(r.r)}</span>`; return `<li>${i != null ? `<a href="${fLink(i)}">${inner}</a>` : `<a href="${esc(r.link)}" rel="noopener">${inner}</a>`}</li>`; }).join('')}</ul>` : ''}
-	${A.events.length ? `<h2>Challenges and events</h2><div class="lists">${A.events.map((e, n) => `<a class="list" href="#event-${n}"><b>${esc(e.n)}</b><span>${esc(e.when ? e.when + ' · ' : '')}${e.f.length} films</span></a>`).join('')}</div>` : ''}
+	${A.events.length ? `<h2>Challenges and events</h2><div class="lists home-ev">${A.events.map((e, n) => `<a class="list" href="#event-${n}"><b>${esc(e.n)}</b><span>${esc(e.when ? e.when + ' · ' : '')}${e.f.length} films</span></a>`).join('')}</div>` : ''}
 	<h2>Lists</h2><ul class="doors">${A.shelves.map((s, n) => `<li><a href="#shelf-${n}"><b>${esc(s.t)}</b><span>${esc(groupsOf(s).length > 1 ? groupsOf(s).map((g) => g.t).join(' · ') : groupsOf(s)[0]?.l.slice(0, 3).map((li) => A.lists[li].n).join(' · ') ?? '')}</span><i>${shelfCount(s)}</i></a></li>`).join('')}<li><a href="#events"><b>Challenges</b><span>${esc(A.events.map((e) => e.n).join(' · '))}</span><i>${A.events.length}</i></a></li><li><a href="#tags"><b>Tags</b><span>Genres, tones, cultures, styles</span><i></i></a></li></ul>`;
 }
 
@@ -87,8 +87,10 @@ const shelfCount = (s) => groupsOf(s).reduce((a, g) => a + g.l.length, 0);
 const MEM = (() => { try { return JSON.parse(localStorage.getItem('bm-film-lists')) ?? {}; } catch (e) { return {}; } })();
 const save = () => { try { localStorage.setItem('bm-film-lists', JSON.stringify(MEM)); } catch (e) {} };
 const remember = (s, k) => { MEM.s = s; (MEM.k ??= {})[s] = k; save(); };
-const isOpen = (k) => (MEM.open ?? []).includes(k);
-const setOpen = (k, on) => { const o = new Set(MEM.open ?? []); if (on) o.add(k); else o.delete(k); MEM.open = [...o]; save(); };
+// which folds are open lasts only this visit (back from a list finds them as left); a new visit starts with all closed
+const OPEN = (() => { try { return new Set(JSON.parse(sessionStorage.getItem('bm-film-open')) ?? []); } catch (e) { return new Set(); } })();
+const isOpen = (k) => OPEN.has(k);
+const setOpen = (k, on) => { if (on) OPEN.add(k); else OPEN.delete(k); try { sessionStorage.setItem('bm-film-open', JSON.stringify([...OPEN])); } catch (e) {} };
 const PHONE = matchMedia('(max-width:700px)');
 let land = null; // what to bring into view once a page is drawn (a selector, then the element)
 function tree(cur, sub) {
@@ -164,7 +166,7 @@ function tags() {
 	const groups = new Map();
 	for (const [t, n] of count) { const g = t.includes(':') ? t.split(':')[0] : 'other'; if (!groups.has(g)) groups.set(g, []); groups.get(g).push([t, n]); }
 	const orderG = ['genre', 'tone', 'culture', 'feat', 'style', 'story', 'label', 'format', 'opinion', 'other'];
-	const html = `<div class="tree">${[...groups].sort((a, b) => orderG.indexOf(a[0]) - orderG.indexOf(b[0])).map(([g, ts]) => `<details${g === 'genre' ? ' open' : ''}><summary>${esc(TAGNAMES[g] ?? 'Other')} <span class="sub">${ts.length}</span></summary><div class="tags">${ts.sort((a, b) => b[1] - a[1]).map(([t, n]) => `<a href="#tag-${encodeURIComponent(t)}">${esc(tagLabel(t))} <i style="font-style:normal">${n}</i></a>`).join('')}</div></details>`).join('')}</div>`;
+	const html = `<div class="tree">${[...groups].sort((a, b) => orderG.indexOf(a[0]) - orderG.indexOf(b[0])).map(([g, ts]) => `<details><summary>${esc(TAGNAMES[g] ?? 'Other')} <span class="sub">${ts.length}</span></summary><div class="tags">${ts.sort((a, b) => b[1] - a[1]).map(([t, n]) => `<a href="#tag-${encodeURIComponent(t)}">${esc(tagLabel(t))} <i style="font-style:normal">${n}</i></a>`).join('')}</div></details>`).join('')}</div>`;
 	return PHONE.matches ? `<p class="crumbs"><a href="#lists">Lists</a></p><h2 style="margin-top:8px">Tags</h2>${html}` : beside('tags', -1, ltitle('', 'Tags', ''), html);
 }
 function tag(t) {
@@ -208,6 +210,12 @@ function filmPage(i) {
 const EAST = ['Czechoslovakia', 'Czechia', 'Slovakia', 'Poland', 'Hungary', 'Soviet Union', 'Russia', 'Estonia', 'Ukraine', 'Yugoslavia', 'Serbia', 'Georgia', 'Romania', 'Bulgaria'];
 const EUROPE = [...EAST, 'France', 'Germany', 'West Germany', 'Italy', 'Spain', 'Sweden', 'Denmark', 'Norway', 'Finland', 'Belgium', 'Netherlands', 'Ireland', 'Austria', 'Switzerland', 'Greece', 'Portugal'];
 const has = (f, ...ts) => ts.some((t) => f.tg?.includes(t));
+// a film's countries are one culture ('Japan') or several it shares ('Australia / United Kingdom', for Brazil): a culture
+// question is yes only when every one of them says yes, no when none does, and unanswered (no weight) when they differ.
+// My own culture tags come first.
+const every = (f, ok) => { const cs = f.c ? f.c.split(' / ') : []; if (!cs.length) return undefined; const n = cs.filter(ok).length; return n === cs.length ? true : n === 0 ? false : undefined; };
+const CULT = { Japan: ['culture:japanese', 'culture:japan'], East: ['culture:czech', 'culture:polish', 'culture:hungarian', 'culture:russian', 'culture:slovak', 'culture:estonian', 'culture:ukrainian', 'culture:armenian'] };
+CULT.Europe = [...CULT.East, 'culture:german', 'culture:french', 'culture:swedish', 'culture:greek', 'culture:cymraeg', 'culture:portuguese', 'culture:spanish', 'culture:italian', 'culture: finnish'];
 const scale = (v, hi, lo) => v == null ? undefined : v >= hi ? true : v <= lo ? false : undefined;
 const QUESTIONS = [
 	{ q: 'Strange and dreamlike, or down to earth?', a: ['Strange and dreamlike', 'Down to earth'], why: 'strange', not: 'grounded', t: (f) => scale(f.surreal, 0.62, 0.45) },
@@ -219,10 +227,10 @@ const QUESTIONS = [
 	{ q: 'Older, before 1970, or newer?', a: ['Before 1970', '1970 or later'], why: 'older', not: 'newer', t: (f) => f.y < 1970 },
 	{ q: 'From the silent and early sound days, before 1940?', a: ['Silent and early sound', 'After 1940'], why: 'early', not: 'after 1940', t: (f) => f.y < 1940 },
 	{ q: 'From this century, or before?', a: ['This century', 'Before 2000'], why: 'recent', not: 'before 2000', t: (f) => f.y >= 2000 },
-	{ q: 'From Japan?', a: ['Japanese', 'Not Japanese'], why: 'Japanese', t: (f) => f.c === 'Japan' || has(f, 'culture:japanese') },
-	{ q: 'From Central or Eastern Europe?', a: ['Central or Eastern European', 'From elsewhere'], why: 'Eastern European', t: (f) => EAST.includes(f.c) || has(f, 'culture:czech', 'culture:polish', 'culture:hungarian', 'culture:russian', 'culture:slovak', 'culture:estonian') },
-	{ q: 'European?', a: ['European', 'From elsewhere'], why: 'European', t: (f) => EUROPE.includes(f.c) || f.c === 'United Kingdom' },
-	{ q: 'American?', a: ['American', 'Not American'], why: 'American', t: (f) => f.c === 'United States' },
+	{ q: 'From Japan?', a: ['Japanese', 'Not Japanese'], why: 'Japanese', t: (f) => has(f, ...CULT.Japan) || every(f, (c) => c === 'Japan') },
+	{ q: 'From Central or Eastern Europe?', a: ['Central or Eastern European', 'From elsewhere'], why: 'Eastern European', t: (f) => has(f, ...CULT.East) || every(f, (c) => EAST.includes(c)) },
+	{ q: 'European?', a: ['European', 'From elsewhere'], why: 'European', t: (f) => has(f, ...CULT.Europe) || every(f, (c) => EUROPE.includes(c) || c === 'United Kingdom') },
+	{ q: 'American?', a: ['American', 'Not American'], why: 'American', t: (f) => every(f, (c) => c === 'United States') },
 	{ q: 'Horror?', a: ['Scare me', 'No horror'], why: 'horror', t: (f) => f.g.includes('Horror') || has(f, 'genre:horror') },
 	{ q: 'Science fiction?', a: ['Science fiction', 'No sci-fi'], why: 'sci-fi', t: (f) => f.g.includes('Sci-Fi') || has(f, 'genre:sci-fi') },
 	{ q: 'Animated?', a: ['Animated', 'Live action'], why: 'animated', not: 'live action', t: (f) => f.g.includes('Animation') || has(f, 'feat:animation') },
