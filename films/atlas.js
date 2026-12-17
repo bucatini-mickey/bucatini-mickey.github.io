@@ -116,7 +116,7 @@ const strip = (fs) => { const ps = fs.map((i) => posterOf(film(i), 's')).filter(
 // director rankings: the director's photo from Wikipedia in place of the first film's still. The director is the one
 // most of the list's films share (so a misspelt list name still finds them). Asked of Wikipedia by the browser, once,
 // and kept in localStorage; a name it has no photo for keeps the still.
-const FACES = (() => { try { return JSON.parse(localStorage.getItem('bm-film-faces')) ?? {}; } catch (e) { return {}; } })();
+const FACES = (() => { try { return JSON.parse(localStorage.getItem('bm-film-faces2')) ?? {}; } catch (e) { return {}; } })();
 const asked = new Set();
 const directorOf = (l) => {
 	if (!(l.tg ?? []).includes('rank:director') && !/^ranking:/i.test(l.n)) return '';
@@ -125,7 +125,9 @@ const directorOf = (l) => {
 	return d && c >= Math.max(2, l.f.length / 2) ? d : '';
 };
 const faceOf = (d) => {
-	const k = FACES[d];
+	let k = FACES[d];
+	if (k && typeof k === 'object' && k.no && Date.now() - k.no > 7 * 864e5) { k = undefined; }
+	if (k?.no) k = 0;
 	if (k === undefined && !asked.has(d)) {
 		asked.add(d);
 		const tries = [d, d + ' (director)', d + ' (filmmaker)'];
@@ -135,11 +137,11 @@ const faceOf = (d) => {
 				if (!r?.ok) continue;
 				const j = await r.json().catch(() => null);
 				if (!j || j.type === 'disambiguation' || !j.thumbnail?.source) continue;
-				return { src: j.thumbnail.source.replace(/\/\d+px-/, '/640px-'), page: j.content_urls?.desktop?.page ?? '' };
+				return { src: j.thumbnail.source, page: j.content_urls?.desktop?.page ?? '' };
 			}
 			return 0;
 		})().then((v) => {
-			FACES[d] = v; try { localStorage.setItem('bm-film-faces', JSON.stringify(FACES)); } catch (e) {}
+			FACES[d] = v || { no: Date.now() }; try { localStorage.setItem('bm-film-faces2', JSON.stringify(FACES)); } catch (e) {}
 			if (!v) document.querySelectorAll('img[data-dir]').forEach((img) => { if (img.dataset.dir === d && img.src.startsWith('data:')) { img.parentElement.classList.remove('has'); img.remove(); } });
 			if (v) document.querySelectorAll('img[data-dir]').forEach((img) => { if (img.dataset.dir === d) { img.src = v.src; img.classList.add('face'); } });
 			if (v) document.querySelectorAll('[data-cred]').forEach((el) => { if (el.dataset.cred === d) { el.innerHTML = `Photo of ${esc(d)}: <a href="${esc(v.page)}" rel="noopener">Wikipedia ↗</a>`; el.hidden = false; } });
@@ -148,8 +150,10 @@ const faceOf = (d) => {
 	return k || null;
 };
 // the picture of a list: the director's face where there is one, else the first film's still
-const picOf = (l, size) => { const d = directorOf(l), fc = d ? faceOf(d) : null, st = l.f.length ? stillOf(film(l.f[0]), size) : ''; return { d, src: fc ? fc.src : st, face: !!fc, page: fc?.page }; };
-const listCard = (li) => { const l = A.lists[li], p = picOf(l, 'm'), st = p.src || (p.d ? 'data:image/gif;base64,R0lGODlhAQABAAAAACw=' : ''); return `<a class="list${st ? ' has' : ''}" href="#list-${encodeURIComponent(l.id)}">${st ? `<img class="still${p.face ? ' face' : ''}" src="${esc(st)}"${p.d ? ` data-dir="${esc(p.d)}"` : ''} alt="" loading="lazy" decoding="async">` : strip(l.f)}<b>${esc(l.n)}</b><span>${l.f.length} films · ${esc(l.f.slice(0, 3).map((i) => film(i).t).join(', '))}</span></a>`; };
+const picOf = (l, size) => { const d = directorOf(l), fc = d ? faceOf(d) : null, st = l.f.length ? stillOf(film(l.f[0]), size) : ''; return { d, src: fc ? fc.src : st, face: !!fc, page: fc?.page, still: st }; };
+// a photo that will not load gives way to the film still
+addEventListener('error', (e) => { const img = e.target; if (img.tagName === 'IMG' && img.classList.contains('face')) { img.classList.remove('face'); if (img.dataset.still) img.src = img.dataset.still; else { img.parentElement?.classList.remove('has'); img.remove(); } } }, true);
+const listCard = (li) => { const l = A.lists[li], p = picOf(l, 'm'), st = p.src || (p.d ? 'data:image/gif;base64,R0lGODlhAQABAAAAACw=' : ''); return `<a class="list${st ? ' has' : ''}" href="#list-${encodeURIComponent(l.id)}">${st ? `<img class="still${p.face ? ' face' : ''}" src="${esc(st)}"${p.d ? ` data-dir="${esc(p.d)}" data-still="${esc(p.still)}"` : ''} alt="" loading="lazy" decoding="async">` : strip(l.f)}<b>${esc(l.n)}</b><span>${l.f.length} films · ${esc(l.f.slice(0, 3).map((i) => film(i).t).join(', '))}</span></a>`; };
 const searchBox = `<input class="search" id="q" type="search" placeholder="Search lists, films and tags  ( / )" autocomplete="off">`;
 function lists(cur, sub) {
 	if (!A.shelves[cur]) cur = 0;
@@ -191,7 +195,7 @@ function list(id) {
 	if (order === 'year') f = [...f].sort((a, b) => (film(a[0]).y ?? 0) - (film(b[0]).y ?? 0));
 	const p = picOf(l, 'l'), st = p.src;
 	return `<div class="lnav"><p class="crumbs"><a href="#shelf-${si}">${esc(s?.t ?? 'Lists')}</a>${gi >= 0 ? ` › <a href="#shelf-${si}-${gi}">${esc(g.t)}</a>` : ''}</p>${g && g.l.length > 1 ? `<p class="step">${step(prev, '‹ Previous')}<b>${at + 1} of ${g.l.length}</b>${step(next, 'Next ›')}</p>` : ''}</div>
-	${st || p.d ? `<img class="lstill${p.face ? ' face' : ''}" src="${esc(st || 'data:image/gif;base64,R0lGODlhAQABAAAAACw=')}"${p.d ? ` data-dir="${esc(p.d)}"` : ''} alt="">` : ''}${p.d ? `<p class="pcred" data-cred="${esc(p.d)}"${p.face ? '' : ' hidden'}>${p.face ? `Photo of ${esc(p.d)}: <a href="${esc(p.page)}" rel="noopener">Wikipedia ↗</a>` : ''}</p>` : ''}<h2 style="margin-top:8px">${esc(l.n)}</h2><p class="sub">${l.f.length ? `${l.f.length} films · ` : ''}<a href="${esc(l.u)}" rel="noopener">on Letterboxd ↗</a></p>
+	${st || p.d ? `<img class="lstill${p.face ? ' face' : ''}" src="${esc(st || 'data:image/gif;base64,R0lGODlhAQABAAAAACw=')}"${p.d ? ` data-dir="${esc(p.d)}" data-still="${esc(p.still)}"` : ''} alt="">` : ''}${p.d ? `<p class="pcred" data-cred="${esc(p.d)}"${p.face ? '' : ' hidden'}>${p.face ? `Photo of ${esc(p.d)}: <a href="${esc(p.page)}" rel="noopener">Wikipedia ↗</a>` : ''}</p>` : ''}<h2 style="margin-top:8px">${esc(l.n)}</h2><p class="sub">${l.f.length ? `${l.f.length} films · ` : ''}<a href="${esc(l.u)}" rel="noopener">on Letterboxd ↗</a></p>
 	${l.a ? `<p class="about">${esc(l.a)}</p>` : ''}
 	${f.length ? '' : '<!--'}<div class="seg" role="group" aria-label="Order">${[['list', ranked ? 'Ranked' : 'List order'], ['rating', 'My rating'], ['year', 'Year']].map(([k2, t]) => `<button data-order="${k2}" aria-pressed="${order === k2}">${t}</button>`).join('')}</div>${f.length ? '' : '-->'}
 	${f.length ? `<ul class="rows">${f.map(([i, n]) => row(i, ranked && order === 'list' ? n : null)).join('')}</ul>` : `<p class="sub">This list's films aren't on this page yet: they're on Letterboxd, at the link above.</p>`}`;
