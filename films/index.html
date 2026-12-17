@@ -230,7 +230,7 @@ nav.tabs a[aria-current=page]{border-image:linear-gradient(90deg,var(--sun),colo
 :root{--bamboo:#4f6b4a}
 :root[data-theme=dark]{--bamboo:#8fae8a}
 .bar{border-bottom-color:transparent}
-.hero{background:none;color:var(--ink);overflow:clip;position:relative;z-index:0}
+.hero{background:none;color:var(--ink);overflow:clip;position:relative;z-index:0;-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent);mask-image:linear-gradient(180deg,#000 55%,transparent)}
 .hero figure{position:relative}
 .hero img{height:clamp(170px,34vw,340px);will-change:transform;
   -webkit-mask-image:linear-gradient(180deg,transparent,#000 20%,#000 58%,transparent),linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);
@@ -239,12 +239,23 @@ nav.tabs a[aria-current=page]{border-image:linear-gradient(90deg,var(--sun),colo
 .head{position:relative;margin-top:calc(-1 * clamp(40px,8vw,80px))}
 .grove{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 .grove i{position:absolute;top:0;bottom:0;background-repeat:repeat-y}
-.grove .far{width:110px;opacity:.06}
-.grove .near{width:150px;opacity:.1}
-.grove .far.l{left:max(-30px,calc(50vw - 640px))}.grove .far.r{right:max(-30px,calc(50vw - 640px));transform:scaleX(-1)}
-.grove .near.l{left:max(-70px,calc(50vw - 760px))}.grove .near.r{right:max(-70px,calc(50vw - 760px));transform:scaleX(-1)}
-:root[data-theme=dark] .grove .far{opacity:.07}
-:root[data-theme=dark] .grove .near{opacity:.11}
+.grove .far{width:190px;opacity:.035}.grove .mid{width:170px;opacity:.045}.grove .near{width:190px;opacity:.06}
+.grove .far.l{left:max(-40px,calc(50vw - 700px))}.grove .far.r{right:max(-40px,calc(50vw - 700px));transform:scaleX(-1)}
+.grove .mid.l{left:max(-90px,calc(50vw - 610px))}.grove .mid.r{right:max(-90px,calc(50vw - 610px));transform:scaleX(-1)}
+.grove .near.l{left:max(-120px,calc(50vw - 790px))}.grove .near.r{right:max(-120px,calc(50vw - 790px));transform:scaleX(-1)}
+:root[data-theme=dark] .grove .far{opacity:.045}:root[data-theme=dark] .grove .mid{opacity:.055}:root[data-theme=dark] .grove .near{opacity:.07}
+/* the folds of the lists, lighter: no boxes, a hairline under each that fades out, headings on frosted glass so the
+   grove shows through, and a group's lists hung from a thin line at the left */
+.folds{border-top:0}
+.fold{border-bottom:0;background:linear-gradient(90deg,color-mix(in srgb,var(--line) 70%,transparent),transparent 85%) bottom/100% 1px no-repeat}
+.fold>summary{background:transparent}
+.fold[open]>summary{background:color-mix(in srgb,var(--bg) 62%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 2px 0 var(--sun);padding-left:10px}
+.fold>summary::after{font-weight:300;opacity:.7}
+.fold .fold{margin-left:4px;padding-left:12px;border-top:0;border-bottom:0;border-left:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.fold .fold>summary{background:transparent}
+.fold .fold[open]>summary{background:color-mix(in srgb,var(--bg) 50%,transparent);box-shadow:none;padding-left:0}
+.fold .fold[open]>summary b{color:var(--sun)}
+.fold .fold>summary b{font-weight:500;color:color-mix(in srgb,var(--ink) 88%,var(--dim))}
 /* a director's photo, from Wikipedia, in place of a film still: the face sits high in a portrait */
 .still.face,.lstill.face{object-position:50% 22%;filter:grayscale(.35) sepia(.12)}
 .pcred{display:block;text-align:right;font-size:11px;color:var(--dim);margin:-2px 0 0}
@@ -256,8 +267,7 @@ nav.tabs a[aria-current=page]{border-image:linear-gradient(90deg,var(--sun),colo
   .hero img{height:150px}
   .hero figcaption{padding:0 16px;font-size:11px;bottom:2px}
   .head{margin-top:-34px}
-  .grove .near{width:110px}
-  .grove .far{width:80px}
+  .grove .far,.grove .mid,.grove .near{width:130px}
   .head{padding:16px 0 2px}
   h1{font-size:34px}
   .meta{font-size:13px;gap:2px 12px;margin-top:4px}

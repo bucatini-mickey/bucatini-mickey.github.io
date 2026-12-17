@@ -5,10 +5,10 @@
 	const rnd = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(7);
 	const TILE = 1200;
 	// one tall tile of 2 or 3 stalks with their nodes, a few sprays of leaves; it repeats down the page
-	const tile = (w, stalks, color) => {
+	const tile = (w, stalks, color, thin) => {
 		let p = '';
 		for (let k = 0; k < stalks; k++) {
-			const x = 14 + k * (w - 28) / Math.max(1, stalks - 1) + (rnd() - .5) * 18, sw = 7 + rnd() * 6;
+			const x = 14 + k * (w - 28) / Math.max(1, stalks - 1) + (rnd() - .5) * 18, sw = thin + rnd() * thin * .7;
 			for (let y = -20 + rnd() * 60; y < TILE; ) {
 				const h = 90 + rnd() * 70;
 				p += `<rect x="${(x - sw / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${sw.toFixed(1)}" height="${(h - 4).toFixed(1)}" rx="${(sw / 2.4).toFixed(1)}"/>`;
@@ -16,7 +16,7 @@
 				if (rnd() < .45) {
 					const side = rnd() < .5 ? -1 : 1, n = 2 + Math.floor(rnd() * 3);
 					for (let j = 0; j < n; j++) {
-						const L = 38 + rnd() * 34, W = 4 + rnd() * 3, a = side * (18 + j * 22 + rnd() * 14) + (side < 0 ? 180 : 0);
+						const L = (30 + rnd() * 30) * thin / 6, W = (2.5 + rnd() * 2) * thin / 6, a = side * (18 + j * 22 + rnd() * 14) + (side < 0 ? 180 : 0);
 						p += `<path transform="translate(${x.toFixed(1)} ${(y + h - 4).toFixed(1)}) rotate(${a.toFixed(0)})" d="M0 0Q${(L * .4).toFixed(1)} ${-W} ${L.toFixed(1)} 0Q${(L * .4).toFixed(1)} ${W} 0 0Z"/>`;
 					}
 				}
@@ -27,12 +27,13 @@
 	};
 	const grove = document.createElement('div');
 	grove.className = 'grove'; grove.setAttribute('aria-hidden', 'true');
-	grove.innerHTML = '<i class="far l"></i><i class="far r"></i><i class="near l"></i><i class="near r"></i>';
+	grove.innerHTML = ['far', 'mid', 'near'].map((k) => `<i class="${k} l"></i><i class="${k} r"></i>`).join('');
 	document.body.prepend(grove);
 	const layers = [...grove.children];
 	const paint = () => {
 		const c = getComputedStyle(document.documentElement).getPropertyValue('--bamboo').trim() || '#6f8a6a';
-		layers.forEach((el) => { const near = el.classList.contains('near'); el.style.backgroundImage = tile(near ? 150 : 110, near ? 2 : 3, c); });
+		const kind = { far: [190, 6, 3.5], mid: [170, 4, 5], near: [190, 3, 7] };
+		layers.forEach((el) => { const [w, n, t] = kind[el.classList[0]]; el.style.backgroundImage = tile(w, n, c, t); });
 	};
 	paint();
 	new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
@@ -43,7 +44,7 @@
 	const move = () => {
 		queued = false;
 		const y = still.matches ? 0 : scrollY;
-		layers.forEach((el) => { el.style.backgroundPositionY = `${(-y * (el.classList.contains('near') ? .32 : .14)).toFixed(1)}px`; });
+		layers.forEach((el) => { el.style.backgroundPositionY = `${(-y * ({ far: .1, mid: .2, near: .34 })[el.classList[0]]).toFixed(1)}px`; });
 		if (banner) banner.style.transform = y < innerHeight ? `translate3d(0,${(y * .34).toFixed(1)}px,0)` : '';
 	};
 	addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(move); } }, { passive: true });
