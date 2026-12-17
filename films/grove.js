@@ -1,0 +1,51 @@
+// The page's depth: a faint grove of bamboo behind everything, in two layers, and the Worm's Head banner. As you scroll,
+// the far bamboo drifts slowest, the near bamboo a little faster, the banner sinks at a third of the speed, and the
+// page itself moves at full speed. Still for anyone who asks their system for less motion.
+(() => {
+	const rnd = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(7);
+	const TILE = 1200;
+	// one tall tile of 2 or 3 stalks with their nodes, a few sprays of leaves; it repeats down the page
+	const tile = (w, stalks, color) => {
+		let p = '';
+		for (let k = 0; k < stalks; k++) {
+			const x = 14 + k * (w - 28) / Math.max(1, stalks - 1) + (rnd() - .5) * 18, sw = 7 + rnd() * 6;
+			for (let y = -20 + rnd() * 60; y < TILE; ) {
+				const h = 90 + rnd() * 70;
+				p += `<rect x="${(x - sw / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${sw.toFixed(1)}" height="${(h - 4).toFixed(1)}" rx="${(sw / 2.4).toFixed(1)}"/>`;
+				p += `<rect x="${(x - sw / 2 - 1.5).toFixed(1)}" y="${(y + h - 5).toFixed(1)}" width="${(sw + 3).toFixed(1)}" height="2.4" rx="1.2"/>`;
+				if (rnd() < .45) {
+					const side = rnd() < .5 ? -1 : 1, n = 2 + Math.floor(rnd() * 3);
+					for (let j = 0; j < n; j++) {
+						const L = 38 + rnd() * 34, W = 4 + rnd() * 3, a = side * (18 + j * 22 + rnd() * 14) + (side < 0 ? 180 : 0);
+						p += `<path transform="translate(${x.toFixed(1)} ${(y + h - 4).toFixed(1)}) rotate(${a.toFixed(0)})" d="M0 0Q${(L * .4).toFixed(1)} ${-W} ${L.toFixed(1)} 0Q${(L * .4).toFixed(1)} ${W} 0 0Z"/>`;
+					}
+				}
+				y += h;
+			}
+		}
+		return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${TILE}" fill="${color}">${p}</svg>`)}")`;
+	};
+	const grove = document.createElement('div');
+	grove.className = 'grove'; grove.setAttribute('aria-hidden', 'true');
+	grove.innerHTML = '<i class="far l"></i><i class="far r"></i><i class="near l"></i><i class="near r"></i>';
+	document.body.prepend(grove);
+	const layers = [...grove.children];
+	const paint = () => {
+		const c = getComputedStyle(document.documentElement).getPropertyValue('--bamboo').trim() || '#6f8a6a';
+		layers.forEach((el) => { const near = el.classList.contains('near'); el.style.backgroundImage = tile(near ? 150 : 110, near ? 2 : 3, c); });
+	};
+	paint();
+	new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+	const banner = document.getElementById('banner');
+	const still = matchMedia('(prefers-reduced-motion: reduce)');
+	let queued = false;
+	const move = () => {
+		queued = false;
+		const y = still.matches ? 0 : scrollY;
+		layers.forEach((el) => { el.style.backgroundPositionY = `${(-y * (el.classList.contains('near') ? .32 : .14)).toFixed(1)}px`; });
+		if (banner) banner.style.transform = y < innerHeight ? `translate3d(0,${(y * .34).toFixed(1)}px,0)` : '';
+	};
+	addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(move); } }, { passive: true });
+	move();
+})();

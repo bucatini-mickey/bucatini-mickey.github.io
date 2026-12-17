@@ -224,11 +224,40 @@ nav.tabs a[aria-current=page]{border-image:linear-gradient(90deg,var(--sun),colo
 .card,.film{background:linear-gradient(180deg,var(--cloth) 45%,#161d22)}
 .doors a:hover{background:linear-gradient(90deg,color-mix(in srgb,var(--sea) 14%,transparent),transparent 70%)}
 
+/* ---- depth. The banner has no frame: it fades into the bar above, the page below and the margins at its sides, and
+   sinks slower than the page as you scroll (grove.js). Behind everything a faint grove of bamboo in two layers, the far
+   one slower than the near. */
+:root{--bamboo:#4f6b4a}
+:root[data-theme=dark]{--bamboo:#8fae8a}
+.bar{border-bottom-color:transparent}
+.hero{background:none;color:var(--ink);overflow:clip;position:relative;z-index:0}
+.hero figure{position:relative}
+.hero img{height:clamp(170px,34vw,340px);will-change:transform;
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 20%,#000 58%,transparent),linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);
+  -webkit-mask-composite:source-in;mask-image:linear-gradient(180deg,transparent,#000 20%,#000 58%,transparent),linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-composite:intersect}
+.hero figcaption{position:absolute;right:0;bottom:6px;background:none;color:var(--dim);font:italic 400 13px var(--f-t);padding:0 clamp(16px,5vw,48px)}
+.head{position:relative;margin-top:calc(-1 * clamp(40px,8vw,80px))}
+.grove{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.grove i{position:absolute;top:0;bottom:0;background-repeat:repeat-y}
+.grove .far{width:110px;opacity:.06}
+.grove .near{width:150px;opacity:.1}
+.grove .far.l{left:max(-30px,calc(50vw - 640px))}.grove .far.r{right:max(-30px,calc(50vw - 640px));transform:scaleX(-1)}
+.grove .near.l{left:max(-70px,calc(50vw - 760px))}.grove .near.r{right:max(-70px,calc(50vw - 760px));transform:scaleX(-1)}
+:root[data-theme=dark] .grove .far{opacity:.07}
+:root[data-theme=dark] .grove .near{opacity:.11}
+/* a director's photo, from Wikipedia, in place of a film still: the face sits high in a portrait */
+.still.face,.lstill.face{object-position:50% 22%;filter:grayscale(.35) sepia(.12)}
+.pcred{display:block;text-align:right;font-size:11px;color:var(--dim);margin:-2px 0 0}
+.pcred a{color:inherit}
+
 /* ---- a phone: everything tighter, so a page is a glance rather than a long scroll. A thin banner; the favourites four
    across; challenges a row you swipe; every list a slim row, its still a small frame at the left. */
 @media (max-width:700px){
-  .hero img{height:84px}
-  .hero figcaption{padding:4px 16px;font-size:11px}
+  .hero img{height:150px}
+  .hero figcaption{padding:0 16px;font-size:11px;bottom:2px}
+  .head{margin-top:-34px}
+  .grove .near{width:110px}
+  .grove .far{width:80px}
   .head{padding:16px 0 2px}
   h1{font-size:34px}
   .meta{font-size:13px;gap:2px 12px;margin-top:4px}
@@ -289,6 +318,7 @@ nav.tabs a[aria-current=page]{border-image:linear-gradient(90deg,var(--sun),colo
   <footer>From my Letterboxd, refreshed with each export. Film details from Wikidata.</footer>
 </div>
 <script src="atlas.js" defer></script>
+<script src="grove.js" defer></script>
 <script src="../assets/bar.js" defer></script>
 </body>
 </html>
