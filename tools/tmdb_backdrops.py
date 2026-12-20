@@ -1,5 +1,7 @@
 # Every backdrop TMDB holds for my five-star films and favourites, into films/backdrops.json, for films/banners.html.
-#   TMDB_TOKEN=<API Read Access Token> python3 tools/tmdb_backdrops.py
+#   TMDB_TOKEN=<API Read Access Token> python3 tools/tmdb_backdrops.py ["Title|Year" ...]
+# Films already in backdrops.json are kept as they are; new five-star films and favourites, and any films named on the
+# command line, are added. The picks themselves live in films/banner-picks.json, which this never touches.
 # Only image paths, titles and TMDB ids are written: the images themselves stay on image.tmdb.org.
 import json, os, sys, time, urllib.parse, urllib.request
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'films')
@@ -15,7 +17,13 @@ def get(path, **q):
             time.sleep(1 + n)
 fav = set(A['fav'])
 films = [(i, f) for i, f in enumerate(A['F']) if f.get('r') == 5 or i in fav]
-out = {}
+for arg in sys.argv[1:]:
+    t, _, y = arg.partition('|'); y = int(y) if y.strip().isdigit() else None
+    hit = [(i, f) for i, f in enumerate(A['F']) if f['t'].lower() == t.strip().lower() and (y is None or f.get('y') == y)]
+    films += hit or [(-1, {'t': t.strip(), 'y': y})]
+path = os.path.join(root, 'backdrops.json')
+out = json.load(open(path, encoding='utf-8')) if os.path.exists(path) else {}
+films = [(i, f) for i, f in films if (f.get('lb') or f"{f['t']}|{f.get('y', '')}") not in out]
 for i, f in films:
     s = get('/search/movie', query=f['t'], year=f.get('y') or '') or {}
     hits = s.get('results') or (get('/search/movie', query=f['t']) or {}).get('results') or []
@@ -26,5 +34,5 @@ for i, f in films:
     out[f.get('lb') or f"{f['t']}|{f.get('y', '')}"] = {'t': f['t'], 'y': f.get('y'), 'fav': int(i in fav), 'id': m['id'],
         'b': [b['file_path'] for b in bd if b.get('width', 0) >= 1280][:24] or [b['file_path'] for b in bd][:24]}
     print(f"{f['t']}: {len(out[list(out)[-1]]['b'])}")
-json.dump(out, open(os.path.join(root, 'backdrops.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+json.dump(out, open(path, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print(len(out), 'films', sum(len(v['b']) for v in out.values()), 'backdrops')

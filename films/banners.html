@@ -31,7 +31,7 @@ footer{color:#77756f;font-size:12px;margin-top:30px}
 </head>
 <body><div class="wrap">
 <h1>Choose banners</h1>
-<p>Every backdrop TMDB has for my five-star films and favourites, cut to the banner's shape. Swipe along each film. Tap to pick (tap again to drop); the last one tapped shows on the Film page, on this device only. Pick as many per film as you like, then <b>Copy picks</b> and send them to Claude.</p>
+<p>Every backdrop TMDB has for my five-star films and favourites, cut to the banner's shape. Swipe along each film. Tap to pick (tap again to drop); the last one tapped shows on the Film page, on this device only. Pick as many per film as you like. The ones already on the site come in picked; to change them, Copy picks and send them to Claude.</p>
 <div id="list">Loading…</div>
 <footer>Backdrops from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</footer>
 </div>
@@ -48,8 +48,11 @@ const show = () => {
 	document.querySelectorAll('[data-p]').forEach((b) => { b.setAttribute('aria-pressed', picks.some((x) => x.p === b.dataset.p)); b.classList.toggle('on', on.includes('"' + b.dataset.p + '"')); });
 	document.getElementById('n').textContent = `${picks.length} picked from ${new Set(picks.map((x) => x.k)).size} films`;
 };
-fetch('backdrops.json').then((r) => r.json()).then((d) => {
+Promise.all([fetch('backdrops.json').then((r) => r.json()), fetch('banner-picks.json').then((r) => r.json()).catch(() => ({}))]).then(([d, saved]) => {
 	D = d;
+	// the picks on the site come in picked; what is picked here on top of them stays on this device until sent
+	for (const [k, f] of Object.entries(saved)) for (const p of f.b) if (!picks.some((x) => x.p === p)) picks.push({ k, p });
+	keep('bm-film-picks', picks);
 	const films = Object.entries(D).sort((a, b) => (b[1].fav - a[1].fav) || a[1].t.localeCompare(b[1].t));
 	document.getElementById('list').innerHTML = films.map(([k, f]) => `<h2>${esc(f.t)} <i>${esc([f.y, f.fav ? 'favourite' : '★★★★★', f.b.length + ' backdrops'].filter(Boolean).join(' · '))}</i></h2>
 		<div class="row">${f.b.map((p) => `<button type="button" data-k="${esc(k)}" data-p="${esc(p)}"><img src="${IMG(p)}" alt="" loading="lazy"></button>`).join('')}</div>`).join('');
