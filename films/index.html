@@ -230,13 +230,16 @@ nav.tabs a[aria-current=page]{border-image:linear-gradient(90deg,var(--sun),colo
 :root{--bamboo:#4f6b4a}
 :root[data-theme=dark]{--bamboo:#8fae8a}
 .bar{border-bottom-color:transparent}
-.hero{background:none;color:var(--ink);overflow:clip;position:relative;z-index:0;-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent);mask-image:linear-gradient(180deg,#000 55%,transparent)}
+.hero{background:none;color:var(--ink);overflow:clip;position:relative;z-index:0;-webkit-mask-image:linear-gradient(180deg,#000 75%,transparent);mask-image:linear-gradient(180deg,#000 75%,transparent)}
 .hero figure{position:relative}
-.hero .stage{position:relative;height:clamp(170px,34vw,340px);will-change:transform;overflow:hidden;
-  -webkit-mask-image:linear-gradient(180deg,transparent,#000 20%,#000 58%,transparent),linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);
-  -webkit-mask-composite:source-in;mask-image:linear-gradient(180deg,transparent,#000 20%,#000 58%,transparent),linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-composite:intersect}
+.hero .stage{position:relative;height:clamp(240px,44vw,500px);will-change:transform;overflow:hidden;
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 13%,#000 60%,transparent);mask-image:linear-gradient(180deg,transparent,#000 13%,#000 60%,transparent)}
+/* on a wide screen the picture stops short of the window's edges, so its sides fade too */
+@media (min-width:1000px){.hero .stage{
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 13%,#000 60%,transparent),linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);
+  -webkit-mask-composite:source-in;mask-image:linear-gradient(180deg,transparent,#000 13%,#000 60%,transparent),linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-composite:intersect}}
 .hero figcaption{position:absolute;right:0;bottom:6px;background:none;color:var(--dim);font:italic 400 13px var(--f-t);padding:0 clamp(16px,5vw,48px)}
-.head{position:relative;margin-top:calc(-1 * clamp(40px,8vw,80px))}
+.head{position:relative;margin-top:calc(-1 * clamp(70px,13vw,160px))}
 .grove{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 .grove i{position:absolute;top:0;bottom:0;background-repeat:repeat-y}
 .grove .far{width:190px;opacity:.035}.grove .mid{width:170px;opacity:.045}.grove .near{width:190px;opacity:.06}
@@ -258,11 +261,7 @@ nav.tabs a[aria-current=page]{border-image:linear-gradient(90deg,var(--sun),colo
 .fold .fold>summary b{font-weight:500;color:color-mix(in srgb,var(--ink) 88%,var(--dim))}
 /* in light mode the banner keeps its edges: a dark painting dissolving into pale paper looks muddy, so it stands as
    a clean picture with only a short soft foot, and the title sits below it */
-:root:not([data-theme=dark]) .hero{-webkit-mask-image:none;mask-image:none}
-:root:not([data-theme=dark]) .hero .stage{-webkit-mask-image:linear-gradient(180deg,#000 88%,transparent);mask-image:linear-gradient(180deg,#000 88%,transparent)}
 :root:not([data-theme=dark]) .hero figcaption{position:static;justify-content:flex-end;padding-top:6px}
-:root:not([data-theme=dark]) .head{margin-top:0}
-:root:not([data-theme=dark]) .reelctl{top:10px}
 /* the slide show: each picture drifts while it holds; the next opens through thin shutters, one after another */
 .stage .slide{position:absolute;inset:0}
 .stage .slide i{position:absolute;inset:0;background:center/cover no-repeat;filter:saturate(.88) sepia(.05) contrast(1.03)}
@@ -278,7 +277,7 @@ nav.tabs a[aria-current=page]{border-image:linear-gradient(90deg,var(--sun),colo
 @keyframes grain{0%{opacity:0;transform:translate(0,0)}20%{opacity:.35;transform:translate(-4%,2%)}40%{transform:translate(3%,-3%)}60%{opacity:.22;transform:translate(-2%,4%)}80%{transform:translate(4%,1%)}100%{opacity:0;transform:translate(0,0)}}
 /* beside the picture, not on it: i for what film it is, › for the next */
 .head{position:relative}
-.reelctl{position:absolute;right:0;top:calc(clamp(40px,8vw,80px) + 6px);display:flex;gap:6px;align-items:flex-start;z-index:2}
+.reelctl{position:absolute;right:0;top:calc(clamp(70px,13vw,160px) + 6px);display:flex;gap:6px;align-items:flex-start;z-index:2}
 .reelctl button{width:32px;height:32px;border-radius:50%;border:1px solid color-mix(in srgb,var(--line) 80%,transparent);background:color-mix(in srgb,var(--bg) 70%,transparent);
   -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:var(--dim);font:italic 500 17px/1 var(--f-t);cursor:pointer;display:grid;place-items:center;padding:0}
 .reelctl #b-next{font:400 22px/1 var(--f-ui);padding-bottom:2px}
@@ -294,10 +293,10 @@ nav.tabs a[aria-current=page]{border-image:linear-gradient(90deg,var(--sun),colo
 /* ---- a phone: everything tighter, so a page is a glance rather than a long scroll. A thin banner; the favourites four
    across; challenges a row you swipe; every list a slim row, its still a small frame at the left. */
 @media (max-width:700px){
-  .hero .stage{height:150px}
-  .reelctl{top:40px}
+  .hero .stage{height:62vw;max-height:300px}
+  .reelctl{top:64px}
   .hero figcaption{padding:0 16px;font-size:11px;bottom:2px}
-  .head{margin-top:-34px}
+  .head{margin-top:-58px}
   .grove .far,.grove .mid,.grove .near{width:130px}
   .head{padding:16px 0 2px}
   h1{font-size:34px}
