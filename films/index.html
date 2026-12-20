@@ -256,6 +256,12 @@ nav.tabs a[aria-current=page]{border-image:linear-gradient(90deg,var(--sun),colo
 .fold .fold[open]>summary{background:color-mix(in srgb,var(--bg) 50%,transparent);box-shadow:none;padding-left:0}
 .fold .fold[open]>summary b{color:var(--sun)}
 .fold .fold>summary b{font-weight:500;color:color-mix(in srgb,var(--ink) 88%,var(--dim))}
+/* in light mode the banner keeps its edges: a dark painting dissolving into pale paper looks muddy, so it stands as
+   a clean picture with only a short soft foot, and the title sits below it */
+:root:not([data-theme=dark]) .hero{-webkit-mask-image:none;mask-image:none}
+:root:not([data-theme=dark]) .hero img{-webkit-mask-image:linear-gradient(180deg,#000 88%,transparent);mask-image:linear-gradient(180deg,#000 88%,transparent)}
+:root:not([data-theme=dark]) .hero figcaption{position:static;justify-content:flex-end;padding-top:6px}
+:root:not([data-theme=dark]) .head{margin-top:0}
 /* a director's photo, from Wikipedia, in place of a film still: the face sits high in a portrait */
 .still.face,.lstill.face{object-position:50% 22%;filter:grayscale(.35) sepia(.12)}
 .pcred{display:block;text-align:right;font-size:11px;color:var(--dim);margin:-2px 0 0}
