@@ -424,6 +424,12 @@ Promise.all([
 	A = a;
 	POSTERS = ps ?? {};
 	STILLS = sts ?? {};
+	// the banner: a film's backdrop, if one is chosen (data-film on the image, or a trial from banners.html in
+	// localStorage), else the painting of Worm's Head
+	{ const img = $('#banner'); let k = img?.dataset.film; try { k = localStorage.getItem('bm-film-banner') ?? k; } catch (e) {}
+		const e = k && STILLS[k];
+		if (img && e) { img.src = 'https://a.ltrbxd.com/resized/' + e[1].replace('~', STILL_SIZES.l); img.alt = ''; img.classList.add('film');
+			const [t, y] = e[0].split('|'); $('#credit').textContent = `${t}${y ? ' · ' + y : ''}`; } }
 	A.at = new Map(A.F.map((f, i) => [`${f.t}|${f.y ?? ''}`, i]));
 	if (p) { const c = Object.fromEntries(p.cols.map((k, i) => [k, i])); ASK = p.F.map((x) => { const i = A.at.get(`${x[c.t]}|${x[c.y]}`); return { t: x[c.t], y: x[c.y], rt: x[c.rt], r: x[c.r], liked: x[c.liked], dir: x[c.dir], c: x[c.c], g: x[c.g] ?? [], mv: x[c.mv] ?? [], surreal: x[c.surreal], dark: x[c.dark], hard: x[c.hard], tg: i != null ? A.F[i].tg : undefined }; }); }
 	RECENT = (rec?.films ?? []).map((f) => ({ ...f, y: Number(f.y) || f.y }));

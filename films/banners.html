@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Choose a banner · Film Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400..600&family=Inter:wght@400;500&display=swap">
+<style>
+/* Not linked from the site: the backdrops of my five-star films and favourites, cut to the banner's shape. Tap one to
+   try it on the Film page (it stays on this phone only), then tell Claude which to keep. */
+body{margin:0;background:#121212;color:#ecebe7;font:400 15px/1.5 Inter,system-ui,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 80px}
+h1{font:500 30px/1.1 Alegreya,Georgia,serif;margin:0 0 6px}
+p{color:#a19f98;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+button{all:unset;cursor:pointer;display:block;border-radius:8px;overflow:hidden;background:#1c1c1b;outline:1px solid #33332f}
+button:focus-visible,button[aria-pressed=true]{outline:2px solid #d0503f}
+img{display:block;width:100%;aspect-ratio:4/1;object-fit:cover;filter:saturate(.85) sepia(.06)}
+b{display:block;padding:8px 12px 2px;font:500 18px/1.2 Alegreya,Georgia,serif}
+small{display:block;padding:0 12px 10px;color:#a19f98}
+.bar{position:sticky;top:0;background:#121212ee;padding:10px 0;display:flex;gap:10px;flex-wrap:wrap;z-index:2}
+.bar a,.bar button{all:unset;cursor:pointer;padding:8px 14px;border-radius:6px;border:1px solid #33332f;color:#ecebe7}
+.bar .go{background:#d0503f;border-color:#d0503f}
+</style>
+</head>
+<body><div class="wrap">
+<h1>Choose a banner</h1>
+<p>Backdrops from my five-star films and favourites, cut to the banner's shape. Tap one, then open the Film page to see it there. Only this phone sees the trial until the choice is made the default.</p>
+<div class="bar"><a class="go" href="./">Open the Film page</a><button id="paint" type="button">Back to the painting</button><span id="now"></span></div>
+<div class="grid" id="grid">Loading…</div>
+</div>
+<script>
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const get = () => { try { return localStorage.getItem('bm-film-banner'); } catch (e) { return null; } };
+const set = (k) => { try { k ? localStorage.setItem('bm-film-banner', k) : localStorage.removeItem('bm-film-banner'); } catch (e) {} show(); };
+const show = () => { const k = get(); document.querySelectorAll('[data-k]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.k === k)); document.getElementById('now').textContent = k ? 'Trying: ' + (document.querySelector(`[data-k="${CSS.escape(k)}"] b`)?.textContent ?? k) : 'Now: the painting'; };
+Promise.all([fetch('atlas.json').then((r) => r.json()), fetch('stills.json').then((r) => r.json())]).then(([A, S]) => {
+	const fav = new Set(A.fav);
+	const pick = A.F.map((f, i) => [f, i]).filter(([f, i]) => (f.r === 5 || fav.has(i)) && S[f.lb])
+		.sort((a, b) => (fav.has(b[1]) - fav.has(a[1])) || a[0].t.localeCompare(b[0].t));
+	document.getElementById('grid').innerHTML = pick.map(([f, i]) => `<button type="button" data-k="${esc(f.lb)}"><img src="https://a.ltrbxd.com/resized/${esc(S[f.lb][1].replace('~', '-1200-1200-675-675-crop'))}" alt="" loading="lazy"><b>${esc(f.t)}</b><small>${esc([f.y, f.dir, fav.has(i) ? 'favourite' : '★★★★★'].filter(Boolean).join(' · '))}</small></button>`).join('');
+	show();
+});
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-k]'); if (b) set(b.dataset.k); if (e.target.id === 'paint') set(null); });
+</script>
+</body>
+</html>
