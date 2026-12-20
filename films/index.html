@@ -232,7 +232,7 @@ nav.tabs a[aria-current=page]{border-image:linear-gradient(90deg,var(--sun),colo
 .bar{border-bottom-color:transparent}
 .hero{background:none;color:var(--ink);overflow:clip;position:relative;z-index:0;-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent);mask-image:linear-gradient(180deg,#000 55%,transparent)}
 .hero figure{position:relative}
-.hero img{height:clamp(170px,34vw,340px);will-change:transform;
+.hero .stage{position:relative;height:clamp(170px,34vw,340px);will-change:transform;overflow:hidden;
   -webkit-mask-image:linear-gradient(180deg,transparent,#000 20%,#000 58%,transparent),linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);
   -webkit-mask-composite:source-in;mask-image:linear-gradient(180deg,transparent,#000 20%,#000 58%,transparent),linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-composite:intersect}
 .hero figcaption{position:absolute;right:0;bottom:6px;background:none;color:var(--dim);font:italic 400 13px var(--f-t);padding:0 clamp(16px,5vw,48px)}
@@ -259,10 +259,33 @@ nav.tabs a[aria-current=page]{border-image:linear-gradient(90deg,var(--sun),colo
 /* in light mode the banner keeps its edges: a dark painting dissolving into pale paper looks muddy, so it stands as
    a clean picture with only a short soft foot, and the title sits below it */
 :root:not([data-theme=dark]) .hero{-webkit-mask-image:none;mask-image:none}
-:root:not([data-theme=dark]) .hero img{-webkit-mask-image:linear-gradient(180deg,#000 88%,transparent);mask-image:linear-gradient(180deg,#000 88%,transparent)}
+:root:not([data-theme=dark]) .hero .stage{-webkit-mask-image:linear-gradient(180deg,#000 88%,transparent);mask-image:linear-gradient(180deg,#000 88%,transparent)}
 :root:not([data-theme=dark]) .hero figcaption{position:static;justify-content:flex-end;padding-top:6px}
 :root:not([data-theme=dark]) .head{margin-top:0}
-#banner{opacity:0;transition:opacity .6s}#banner.in{opacity:1}
+:root:not([data-theme=dark]) .reelctl{top:10px}
+/* the slide show: each picture drifts while it holds; the next opens through thin shutters, one after another */
+.stage .slide{position:absolute;inset:0}
+.stage .slide i{position:absolute;inset:0;background:center/cover no-repeat;filter:saturate(.88) sepia(.05) contrast(1.03)}
+.stage .slide span{position:absolute;top:0;bottom:0;overflow:hidden;clip-path:inset(0 0 100% 0);transition:clip-path 1.15s cubic-bezier(.65,0,.25,1) var(--d),filter 1.4s ease var(--d);filter:brightness(1.6) blur(2px)}
+.stage .slide span i{right:auto}
+.stage .slide.open span{clip-path:inset(0);filter:none}
+.stage .slide.fade{opacity:0;transition:opacity 1.2s ease}.stage .slide.fade.open{opacity:1}
+.stage .slide.drift{animation:drift 14s linear both}
+@keyframes drift{from{transform:scale(1.09) translateX(var(--dx))}to{transform:scale(1.02) translateX(0)}}
+.stage::after{content:'';position:absolute;inset:-50%;pointer-events:none;opacity:0;mix-blend-mode:overlay;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.stage.cut::after{animation:grain 1.6s steps(8) both}
+@keyframes grain{0%{opacity:0;transform:translate(0,0)}20%{opacity:.35;transform:translate(-4%,2%)}40%{transform:translate(3%,-3%)}60%{opacity:.22;transform:translate(-2%,4%)}80%{transform:translate(4%,1%)}100%{opacity:0;transform:translate(0,0)}}
+/* beside the picture, not on it: i for what film it is, › for the next */
+.head{position:relative}
+.reelctl{position:absolute;right:0;top:calc(clamp(40px,8vw,80px) + 6px);display:flex;gap:6px;align-items:flex-start;z-index:2}
+.reelctl button{width:32px;height:32px;border-radius:50%;border:1px solid color-mix(in srgb,var(--line) 80%,transparent);background:color-mix(in srgb,var(--bg) 70%,transparent);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:var(--dim);font:italic 500 17px/1 var(--f-t);cursor:pointer;display:grid;place-items:center;padding:0}
+.reelctl #b-next{font:400 22px/1 var(--f-ui);padding-bottom:2px}
+.reelctl button:hover,.reelctl button[aria-expanded=true]{color:var(--ink);border-color:var(--sun)}
+#credit{position:absolute;right:0;top:40px;width:max-content;max-width:min(78vw,320px);margin:0;padding:10px 12px;border-radius:8px;text-align:right;
+  background:color-mix(in srgb,var(--surface) 92%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid var(--line);font:400 15px/1.35 var(--f-t);color:var(--ink)}
+#credit b{font-weight:600}#credit small{color:var(--dim);font:400 11px var(--f-ui)}#credit a{color:var(--acc)}
 /* a director's photo, from Wikipedia, in place of a film still: the face sits high in a portrait */
 .still.face,.lstill.face{object-position:50% 22%;filter:grayscale(.35) sepia(.12)}
 .pcred{display:block;text-align:right;font-size:11px;color:var(--dim);margin:-2px 0 0}
@@ -271,7 +294,8 @@ nav.tabs a[aria-current=page]{border-image:linear-gradient(90deg,var(--sun),colo
 /* ---- a phone: everything tighter, so a page is a glance rather than a long scroll. A thin banner; the favourites four
    across; challenges a row you swipe; every list a slim row, its still a small frame at the left. */
 @media (max-width:700px){
-  .hero img{height:150px}
+  .hero .stage{height:150px}
+  .reelctl{top:40px}
   .hero figcaption{padding:0 16px;font-size:11px;bottom:2px}
   .head{margin-top:-34px}
   .grove .far,.grove .mid,.grove .near{width:130px}
@@ -324,9 +348,10 @@ nav.tabs a[aria-current=page]{border-image:linear-gradient(90deg,var(--sun),colo
   <nav class="sites" aria-label="Sites"><a class="me away" href="https://jsonsummers.github.io/" title="Jason Summers"><span>J</span><span class="x"><span>ason </span></span><span>S</span><span class="x"><span>ummers</span></span></a><a class="bm here" href="../" aria-current="true" title="Bucatini Mickey"><span>B</span><span class="x"><span>ucatini </span></span><span>M</span><span class="x"><span>ickey</span></span></a></nav>
   <nav class="pages" aria-label="Pages"><a href="../game-dev/">Games</a><a href="../films/" aria-current="page">Film</a><button class="mode" id="mode" type="button" aria-label="Switch light or dark">Light</button></nav>
 </div></header>
-<div class="hero"><figure><img id="banner" data-paint="banners/wormshead-paint.webp" alt="" width="1280" height="720"><figcaption><span id="credit">&nbsp;</span></figcaption></figure></div>
+<div class="hero"><figure><div class="stage" id="banner" data-paint="banners/wormshead-paint.webp" role="img" aria-label="A still from one of my favourite films"></div></figure></div>
 <div class="wrap">
   <div class="head">
+    <div class="reelctl"><button id="b-info" type="button" aria-label="What film is this?" aria-expanded="false" aria-controls="credit">i</button><button id="b-next" type="button" aria-label="Next picture">›</button><p id="credit" hidden></p></div>
     <h1>Film Atlas</h1>
     <p class="meta" id="meta">Loading the films…</p>
   </div>

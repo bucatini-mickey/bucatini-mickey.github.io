@@ -1,26 +1,53 @@
 // The page's depth: a faint grove of bamboo behind everything, in two layers, and the Worm's Head banner. As you scroll,
 // the far bamboo drifts slowest, the near bamboo a little faster, the banner sinks at a third of the speed, and the
 // page itself moves at full speed. Still for anyone who asks their system for less motion.
-// The banner: one of the backdrops I picked (films/banner-picks.json), a different one each visit, or a trial set on
-// banners.html (this device only, and only when coming straight from there). The painting of Worm's Head only if they cannot be had.
+// The banner: a slow slide show of the backdrops I picked (films/banner-picks.json), starting somewhere new each visit.
+// Each picture drifts a little while it holds; the next comes in through a dozen thin vertical shutters that open one
+// after another, with a breath of film grain: a cut from an old projector rather than an effect. Beside the picture,
+// a small i says what it is and a › moves on. A trial set on banners.html shows alone when coming straight from there.
+// Still pictures, plain fades and no turning for anyone who asks for less motion; the painting only if nothing loads.
 (() => {
-	const img = document.getElementById('banner'), credit = document.getElementById('credit');
-	if (!img) return;
-	const put = (b) => {
-		img.onload = () => img.classList.add('in');
-		img.onerror = () => { img.onerror = null; img.src = img.dataset.paint; credit.textContent = "Worm's Head · Rhossili, Gower"; };
-		img.src = 'https://image.tmdb.org/t/p/w1280' + b.p;
-		credit.textContent = `${b.t}${b.y ? ' · ' + b.y : ''} · backdrop from TMDB`;
+	const stage = document.getElementById('banner'), credit = document.getElementById('credit'), info = document.getElementById('b-info'), skip = document.getElementById('b-next');
+	if (!stage) return;
+	const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, N = 12, HOLD = 11000;
+	const url = (b) => b.src ?? 'https://image.tmdb.org/t/p/w1280' + b.p;
+	let list = [], at = 0, timer = 0, busy = false;
+	const say = (b) => {
+		credit.innerHTML = b.paint ? "Worm's Head · Rhossili, Gower" : `<b>${b.t}</b>${b.y ? ' · ' + b.y : ''}${b.k ? ` · <a href="https://letterboxd.com/film/${b.k}/" rel="noopener">Letterboxd ↗</a>` : ''}<br><small>Backdrop from TMDB</small>`;
 	};
+	const slide = (b, shutters) => {
+		const el = document.createElement('div');
+		el.className = 'slide' + (calm ? '' : ' drift');
+		el.style.setProperty('--dx', (Math.random() < .5 ? -1 : 1) * (1 + Math.random() * 1.5) + '%');
+		if (!shutters) el.innerHTML = `<i style="background-image:url('${url(b)}')"></i>`;
+		else for (let i = 0; i < N; i++) el.insertAdjacentHTML('beforeend', `<span style="left:${(i * 100 / N).toFixed(3)}%;width:${(100 / N + .05).toFixed(3)}%;--d:${Math.round(Math.random() * 650)}ms"><i style="left:${-i * 100}%;width:${N * 100}%;background-image:url('${url(b)}')"></i></span>`);
+		return el;
+	};
+	const load = (b) => new Promise((ok, no) => { const im = new Image(); im.onload = ok; im.onerror = no; im.src = url(b); });
+	const show = async (b, first) => {
+		if (busy) return; busy = true;
+		try { await load(b); } catch (e) { busy = false; if (first) return show({ src: stage.dataset.paint, paint: 1 }, true); list.splice(list.indexOf(b), 1); return next(); }
+		const old = [...stage.querySelectorAll('.slide')], el = slide(b, !first && !calm);
+		stage.append(el); say(b);
+		if (first || calm) el.classList.add('fade');
+		else { stage.classList.add('cut'); setTimeout(() => stage.classList.remove('cut'), 1600); }
+		requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('open')));
+		setTimeout(() => { old.forEach((o) => o.remove()); busy = false; }, 1900);
+		clearTimeout(timer); if (list.length > 1) timer = setTimeout(next, HOLD);
+	};
+	const next = () => { if (!list.length) return; at = (at + 1) % list.length; show(list[at]); };
+	skip?.addEventListener('click', () => { clearTimeout(timer); next(); });
+	info?.addEventListener('click', () => { const open = credit.hidden; credit.hidden = !open; info.setAttribute('aria-expanded', open); });
+	document.addEventListener('visibilitychange', () => { clearTimeout(timer); if (!document.hidden && list.length > 1) timer = setTimeout(next, HOLD); });
 	let trial = null; try { const k = localStorage.getItem('bm-film-banner'); if (k?.startsWith('tmdb:') && document.referrer.includes('/films/banners')) trial = JSON.parse(k.slice(5)); } catch (e) {}
-	if (trial) return put(trial);
+	if (trial) { list = [trial]; skip && (skip.hidden = true); return show(trial, true); }
 	fetch('banner-picks.json').then((r) => r.json()).then((P) => {
-		const all = Object.values(P).flatMap((f) => f.b.map((p) => ({ p, t: f.t, y: f.y })));
-		let last = ''; try { last = sessionStorage.getItem('bm-film-last') ?? ''; } catch (e) {}
-		const pool = all.length > 1 ? all.filter((b) => b.p !== last) : all, b = pool[Math.floor(Math.random() * pool.length)];
-		try { sessionStorage.setItem('bm-film-last', b.p); } catch (e) {}
-		put(b);
-	}).catch(() => img.onerror?.() ?? (img.src = img.dataset.paint));
+		list = Object.entries(P).flatMap(([k, f]) => f.b.map((p) => ({ k, p, t: f.t, y: f.y })));
+		for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
+		// no film twice in a row, where it can be helped
+		for (let i = 1; i < list.length; i++) if (list[i].k === list[i - 1].k) { const j = list.findIndex((x, n) => n > i && x.k !== list[i - 1].k); if (j > 0) [list[i], list[j]] = [list[j], list[i]]; }
+		show(list[0], true);
+	}).catch(() => show({ src: stage.dataset.paint, paint: 1 }, true));
 })();
 (() => {
 	const rnd = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(7);
