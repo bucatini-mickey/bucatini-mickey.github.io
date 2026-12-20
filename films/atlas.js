@@ -427,6 +427,7 @@ Promise.all([
 	// the banner: a film's backdrop, if one is chosen (data-film on the image, or a trial from banners.html in
 	// localStorage), else the painting of Worm's Head
 	{ const img = $('#banner'); let k = img?.dataset.film; try { k = localStorage.getItem('bm-film-banner') ?? k; } catch (e) {}
+		if (img && k?.startsWith('tmdb:')) { try { const b = JSON.parse(k.slice(5)); img.src = 'https://image.tmdb.org/t/p/w1280' + b.p; img.alt = ''; img.classList.add('film'); $('#credit').textContent = `${b.t}${b.y ? ' · ' + b.y : ''} · backdrop from TMDB`; } catch (er) {} k = ''; }
 		const e = k && STILLS[k];
 		if (img && e) { img.src = 'https://a.ltrbxd.com/resized/' + e[1].replace('~', STILL_SIZES.l); img.alt = ''; img.classList.add('film');
 			const [t, y] = e[0].split('|'); $('#credit').textContent = `${t}${y ? ' · ' + y : ''}`; } }

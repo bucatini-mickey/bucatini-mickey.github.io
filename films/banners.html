@@ -4,45 +4,71 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Choose a banner · Film Atlas</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400..600&family=Inter:wght@400;500&display=swap">
+<title>Choose banners · Film Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400..600&family=Inter:wght@400;500;600&display=swap">
 <style>
-/* Not linked from the site: the backdrops of my five-star films and favourites, cut to the banner's shape. Tap one to
-   try it on the Film page (it stays on this phone only), then tell Claude which to keep. */
+/* Not linked from the site: every backdrop TMDB holds for my five-star films and favourites (films/backdrops.json),
+   cut to the banner's shape. Tap to pick as many as you like, the last one tapped shows on the Film page as a trial
+   (this device only); then copy the picks and send them to Claude. */
 body{margin:0;background:#121212;color:#ecebe7;font:400 15px/1.5 Inter,system-ui,sans-serif}
-.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 80px}
+.wrap{max-width:1200px;margin:0 auto;padding:16px 16px 120px}
 h1{font:500 30px/1.1 Alegreya,Georgia,serif;margin:0 0 6px}
-p{color:#a19f98;margin:0 0 16px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
-button{all:unset;cursor:pointer;display:block;border-radius:8px;overflow:hidden;background:#1c1c1b;outline:1px solid #33332f}
-button:focus-visible,button[aria-pressed=true]{outline:2px solid #d0503f}
-img{display:block;width:100%;aspect-ratio:4/1;object-fit:cover;filter:saturate(.85) sepia(.06)}
-b{display:block;padding:8px 12px 2px;font:500 18px/1.2 Alegreya,Georgia,serif}
-small{display:block;padding:0 12px 10px;color:#a19f98}
-.bar{position:sticky;top:0;background:#121212ee;padding:10px 0;display:flex;gap:10px;flex-wrap:wrap;z-index:2}
-.bar a,.bar button{all:unset;cursor:pointer;padding:8px 14px;border-radius:6px;border:1px solid #33332f;color:#ecebe7}
-.bar .go{background:#d0503f;border-color:#d0503f}
+p{color:#a19f98;margin:0 0 12px}
+h2{font:500 22px/1.2 Alegreya,Georgia,serif;margin:22px 0 8px;display:flex;gap:10px;align-items:baseline}
+h2 i{font:400 13px Inter,sans-serif;font-style:normal;color:#a19f98}
+.row{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:6px;scrollbar-width:thin}
+.row button{all:unset;flex:0 0 min(78vw,420px);scroll-snap-align:start;position:relative;cursor:pointer;border-radius:6px;overflow:hidden;outline:1px solid #33332f}
+.row img{display:block;width:100%;aspect-ratio:3/1;object-fit:cover;background:#1c1c1b}
+.row button[aria-pressed=true]{outline:3px solid #d0503f}
+.row button[aria-pressed=true]::after{content:'✓';position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;background:#d0503f;color:#fff;display:grid;place-items:center;font-weight:600}
+.row button.on::before{content:'on the page';position:absolute;left:6px;top:6px;font-size:11px;padding:2px 8px;border-radius:10px;background:#000a;color:#fff}
+.dock{position:fixed;left:0;right:0;bottom:0;background:#121212f2;border-top:1px solid #33332f;padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap;align-items:center;z-index:3}
+.dock a,.dock button{all:unset;cursor:pointer;padding:8px 12px;border-radius:6px;border:1px solid #33332f;font-size:14px}
+.dock .go{background:#d0503f;border-color:#d0503f}
+#n{font-size:14px;color:#a19f98;margin-right:auto}
+footer{color:#77756f;font-size:12px;margin-top:30px}
 </style>
 </head>
 <body><div class="wrap">
-<h1>Choose a banner</h1>
-<p>Backdrops from my five-star films and favourites, cut to the banner's shape. Tap one, then open the Film page to see it there. Only this phone sees the trial until the choice is made the default.</p>
-<div class="bar"><a class="go" href="./">Open the Film page</a><button id="paint" type="button">Back to the painting</button><span id="now"></span></div>
-<div class="grid" id="grid">Loading…</div>
+<h1>Choose banners</h1>
+<p>Every backdrop TMDB has for my five-star films and favourites, cut to the banner's shape. Swipe along each film. Tap to pick (tap again to drop); the last one tapped shows on the Film page, on this device only. Pick as many per film as you like, then <b>Copy picks</b> and send them to Claude.</p>
+<div id="list">Loading…</div>
+<footer>Backdrops from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</footer>
 </div>
+<div class="dock"><span id="n"></span><button id="copy" type="button">Copy picks</button><button id="clear" type="button">Clear</button><button id="paint" type="button">Painting</button><a class="go" href="./">Film page</a></div>
 <script>
+const IMG = (p, w = 'w780') => 'https://image.tmdb.org/t/p/' + w + p;
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const get = () => { try { return localStorage.getItem('bm-film-banner'); } catch (e) { return null; } };
-const set = (k) => { try { k ? localStorage.setItem('bm-film-banner', k) : localStorage.removeItem('bm-film-banner'); } catch (e) {} show(); };
-const show = () => { const k = get(); document.querySelectorAll('[data-k]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.k === k)); document.getElementById('now').textContent = k ? 'Trying: ' + (document.querySelector(`[data-k="${CSS.escape(k)}"] b`)?.textContent ?? k) : 'Now: the painting'; };
-Promise.all([fetch('atlas.json').then((r) => r.json()), fetch('stills.json').then((r) => r.json())]).then(([A, S]) => {
-	const fav = new Set(A.fav);
-	const pick = A.F.map((f, i) => [f, i]).filter(([f, i]) => (f.r === 5 || fav.has(i)) && S[f.lb])
-		.sort((a, b) => (fav.has(b[1]) - fav.has(a[1])) || a[0].t.localeCompare(b[0].t));
-	document.getElementById('grid').innerHTML = pick.map(([f, i]) => `<button type="button" data-k="${esc(f.lb)}"><img src="https://a.ltrbxd.com/resized/${esc(S[f.lb][1].replace('~', '-1200-1200-675-675-crop'))}" alt="" loading="lazy"><b>${esc(f.t)}</b><small>${esc([f.y, f.dir, fav.has(i) ? 'favourite' : '★★★★★'].filter(Boolean).join(' · '))}</small></button>`).join('');
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+const keep = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } catch (e) {} };
+let D = {}, picks = load('bm-film-picks', []);
+const trial = () => { try { return localStorage.getItem('bm-film-banner') ?? ''; } catch (e) { return ''; } };
+const show = () => {
+	const on = trial();
+	document.querySelectorAll('[data-p]').forEach((b) => { b.setAttribute('aria-pressed', picks.some((x) => x.p === b.dataset.p)); b.classList.toggle('on', on.includes('"' + b.dataset.p + '"')); });
+	document.getElementById('n').textContent = `${picks.length} picked from ${new Set(picks.map((x) => x.k)).size} films`;
+};
+fetch('backdrops.json').then((r) => r.json()).then((d) => {
+	D = d;
+	const films = Object.entries(D).sort((a, b) => (b[1].fav - a[1].fav) || a[1].t.localeCompare(b[1].t));
+	document.getElementById('list').innerHTML = films.map(([k, f]) => `<h2>${esc(f.t)} <i>${esc([f.y, f.fav ? 'favourite' : '★★★★★', f.b.length + ' backdrops'].filter(Boolean).join(' · '))}</i></h2>
+		<div class="row">${f.b.map((p) => `<button type="button" data-k="${esc(k)}" data-p="${esc(p)}"><img src="${IMG(p)}" alt="" loading="lazy"></button>`).join('')}</div>`).join('');
 	show();
 });
-document.addEventListener('click', (e) => { const b = e.target.closest('[data-k]'); if (b) set(b.dataset.k); if (e.target.id === 'paint') set(null); });
+document.addEventListener('click', (e) => {
+	const b = e.target.closest('[data-p]');
+	if (b) {
+		const { k, p } = b.dataset, f = D[k], i = picks.findIndex((x) => x.p === p);
+		if (i >= 0) picks.splice(i, 1); else { picks.push({ k, p }); keep('bm-film-banner', 'tmdb:' + JSON.stringify({ p, t: f.t, y: f.y })); }
+		keep('bm-film-picks', picks); show(); return;
+	}
+	if (e.target.id === 'paint') { keep('bm-film-banner', null); show(); }
+	if (e.target.id === 'clear' && confirm('Drop all picks?')) { picks = []; keep('bm-film-picks', picks); show(); }
+	if (e.target.id === 'copy') {
+		const text = 'Banner picks:\n' + picks.map((x) => `${D[x.k]?.t} | ${x.k} | ${x.p}`).join('\n');
+		(navigator.clipboard?.writeText(text) ?? Promise.reject()).then(() => { e.target.textContent = 'Copied'; setTimeout(() => (e.target.textContent = 'Copy picks'), 1500); }, () => prompt('Copy these:', text));
+	}
+});
 </script>
 </body>
 </html>
