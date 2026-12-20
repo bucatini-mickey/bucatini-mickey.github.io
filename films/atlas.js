@@ -9,7 +9,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const stars = (r) => r ? '★'.repeat(Math.floor(r)) + (r % 1 ? '½' : '') : '';
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const day = (d) => { const [y, m, dd] = (d || '').split('-').map(Number); return y ? `${dd} ${MONTHS[m - 1].slice(0, 3)}` : ''; };
-let A, ASK, RECENT = [], POSTERS = {};
+let A, ASK, RECENT = [], POSTERS = {}, CHOSEN = {};
 
 // ---------------------------------------------------------------- theme switch in the site bar
 const mode = $('#mode');
@@ -24,8 +24,12 @@ const lbUrl = (f) => f.u || (f.lb ? `https://letterboxd.com/film/${f.lb}/` : `ht
 // film's slug or else its title and year; a film without one keeps its cloth card
 const SIZES = { s: '-0-70-0-105-crop.jpg', m: '-0-230-0-345-crop.jpg', l: '-0-500-0-750-crop.jpg' };
 let BYNAME;
+// the four favourites can show a poster I chose from TMDB's (films/poster-picks.json, or one just tapped on banners.html)
+const TMDB_SIZES = { s: 'w92', m: 'w342', l: 'w500' };
 const posterOf = (f, size = 'm') => {
 	if (!f) return '';
+	const own = CHOSEN[f.lb] ?? CHOSEN[`${f.t}|${f.y ?? ''}`];
+	if (own) return 'https://image.tmdb.org/t/p/' + TMDB_SIZES[size] + own;
 	if (!BYNAME) { BYNAME = new Map(); for (const [slug, [k, p]] of Object.entries(POSTERS)) BYNAME.set(k, slug); }
 	const e = POSTERS[f.lb] ?? POSTERS[f.slug] ?? POSTERS[BYNAME.get(`${f.t}|${f.y ?? ''}`)];
 	return e ? 'https://a.ltrbxd.com/resized/' + e[1].replace('~', SIZES[size]) : '';
@@ -419,9 +423,12 @@ Promise.all([
 	fetch('picks-by-mood.json').then((r) => r.json()).catch(() => null),
 	fetch('recent.json').then((r) => r.json()).catch(() => null),
 	fetch('posters.json').then((r) => r.json()).catch(() => ({})),
-	fetch('stills.json').then((r) => r.json()).catch(() => ({}))
-]).then(([a, p, rec, ps, sts]) => {
+	fetch('stills.json').then((r) => r.json()).catch(() => ({})),
+	fetch('poster-picks.json').then((r) => r.json()).catch(() => ({}))
+]).then(([a, p, rec, ps, sts, chosen]) => {
 	A = a;
+	let mine = {}; try { mine = JSON.parse(localStorage.getItem('bm-film-posters')) ?? {}; } catch (e) {}
+	CHOSEN = { ...chosen, ...mine };
 	POSTERS = ps ?? {};
 	STILLS = sts ?? {};
 	A.at = new Map(A.F.map((f, i) => [`${f.t}|${f.y ?? ''}`, i]));

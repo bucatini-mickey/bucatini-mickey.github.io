@@ -10,7 +10,9 @@
 	const stage = document.getElementById('banner'), credit = document.getElementById('credit'), info = document.getElementById('b-info'), skip = document.getElementById('b-next');
 	if (!stage) return;
 	const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, N = 12, HOLD = 11000;
-	const url = (b) => b.src ?? 'https://image.tmdb.org/t/p/w1280' + b.p;
+	// phones get the 780-wide picture, which comes in a third of the time; wide screens the 1280
+	const SIZE = innerWidth * Math.min(devicePixelRatio || 1, 2) <= 1000 ? 'w780' : 'w1280';
+	const url = (b) => b.src ?? 'https://image.tmdb.org/t/p/' + SIZE + b.p;
 	let list = [], at = 0, timer = 0, busy = false;
 	const say = (b) => {
 		credit.innerHTML = b.paint ? "Worm's Head · Rhossili, Gower" : `<b>${b.t}</b>${b.y ? ' · ' + b.y : ''}${b.k ? ` · <a href="https://letterboxd.com/film/${b.k}/" rel="noopener">Letterboxd ↗</a>` : ''}<br><small>Backdrop from TMDB</small>`;
@@ -23,7 +25,9 @@
 		else for (let i = 0; i < N; i++) el.insertAdjacentHTML('beforeend', `<span style="left:${(i * 100 / N).toFixed(3)}%;width:${(100 / N + .05).toFixed(3)}%;--d:${Math.round(Math.random() * 650)}ms"><i style="left:${-i * 100}%;width:${N * 100}%;background-image:url('${url(b)}')"></i></span>`);
 		return el;
 	};
-	const load = (b) => new Promise((ok, no) => { const im = new Image(); im.onload = ok; im.onerror = no; im.src = url(b); });
+	// waits for the picture, but never more than 6 seconds: on a slow line it then comes in as it arrives
+	const load = (b) => new Promise((ok, no) => { const im = new Image(); im.onload = ok; im.onerror = no; im.src = url(b); setTimeout(ok, 6000); });
+	const ahead = (b) => { if (b && !b.src) new Image().src = url(b); };
 	const show = async (b, first) => {
 		if (busy) return; busy = true;
 		try { await load(b); } catch (e) { busy = false; if (first) return show({ src: stage.dataset.paint, paint: 1 }, true); list.splice(list.indexOf(b), 1); return next(); }
@@ -33,7 +37,7 @@
 		else { stage.classList.add('cut'); setTimeout(() => stage.classList.remove('cut'), 1600); }
 		requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('open')));
 		setTimeout(() => { old.forEach((o) => o.remove()); busy = false; }, 1900);
-		clearTimeout(timer); if (list.length > 1) timer = setTimeout(next, HOLD);
+		clearTimeout(timer); if (list.length > 1) { timer = setTimeout(next, HOLD); ahead(list[(at + 1) % list.length]); }
 	};
 	const next = () => { if (!list.length) return; at = (at + 1) % list.length; show(list[at]); };
 	skip?.addEventListener('click', () => { clearTimeout(timer); next(); });

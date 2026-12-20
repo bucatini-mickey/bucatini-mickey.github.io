@@ -7,7 +7,8 @@
 <title>Choose banners · Film Atlas</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400..600&family=Inter:wght@400;500;600&display=swap">
 <style>
-/* Not linked from the site: every backdrop TMDB holds for my five-star films and favourites (films/backdrops.json),
+/* Not linked from the site: every backdrop TMDB holds for my 4½ and five-star films and favourites (films/backdrops.json),
+   and every poster of the four favourites, one of which each shows on the Film page (films/poster-picks.json).
    cut to the banner's shape. Tap to pick as many as you like, the last one tapped shows on the Film page as a trial
    (this device only); then copy the picks and send them to Claude. */
 body{margin:0;background:#121212;color:#ecebe7;font:400 15px/1.5 Inter,system-ui,sans-serif}
@@ -26,12 +27,18 @@ h2 i{font:400 13px Inter,sans-serif;font-style:normal;color:#a19f98}
 .dock a,.dock button{all:unset;cursor:pointer;padding:8px 12px;border-radius:6px;border:1px solid #33332f;font-size:14px}
 .dock .go{background:#d0503f;border-color:#d0503f}
 #n{font-size:14px;color:#a19f98;margin-right:auto}
+.row.po button{flex:0 0 min(38vw,180px)}
+.row.po img{aspect-ratio:2/3}
+h3{font:500 15px Inter,sans-serif;color:#a19f98;margin:34px 0 0;padding-top:14px;border-top:1px solid #33332f;letter-spacing:.04em;text-transform:uppercase}
+nav.jump{display:flex;gap:8px;flex-wrap:wrap}nav.jump a{color:#ecebe7;font-size:14px;padding:6px 12px;border:1px solid #33332f;border-radius:16px;text-decoration:none}
 footer{color:#77756f;font-size:12px;margin-top:30px}
 </style>
 </head>
 <body><div class="wrap">
 <h1>Choose banners</h1>
-<p>Every backdrop TMDB has for my five-star films and favourites, cut to the banner's shape. Swipe along each film. Tap to pick (tap again to drop); the last one tapped shows on the Film page, on this device only. Pick as many per film as you like. The ones already on the site come in picked; to change them, Copy picks and send them to Claude.</p>
+<p>Every backdrop TMDB has for my favourites and my 4½ and five-star films, cut to the banner's shape. Swipe along each film. Tap to pick (tap again to drop); the last one tapped shows on the Film page, on this device only. Pick as many per film as you like. The ones already on the site come in picked; to change them, Copy picks and send them to Claude.</p>
+<p>Posters: one per favourite. The one tapped shows in Four favourites on this device straight away; Copy picks sends it with the banners.</p>
+<nav class="jump"><a href="#g-po">Posters</a><a href="#g-fav">Favourites</a><a href="#g-5">★★★★★</a><a href="#g-45">★★★★½</a></nav>
 <div id="list">Loading…</div>
 <footer>Backdrops from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</footer>
 </div>
@@ -41,24 +48,37 @@ const IMG = (p, w = 'w780') => 'https://image.tmdb.org/t/p/' + w + p;
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
 const keep = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } catch (e) {} };
-let D = {}, picks = load('bm-film-picks', []);
+let D = {}, picks = load('bm-film-picks', []), posters = load('bm-film-posters', {});
 const trial = () => { try { return localStorage.getItem('bm-film-banner') ?? ''; } catch (e) { return ''; } };
 const show = () => {
 	const on = trial();
 	document.querySelectorAll('[data-p]').forEach((b) => { b.setAttribute('aria-pressed', picks.some((x) => x.p === b.dataset.p)); b.classList.toggle('on', on.includes('"' + b.dataset.p + '"')); });
-	document.getElementById('n').textContent = `${picks.length} picked from ${new Set(picks.map((x) => x.k)).size} films`;
+	document.querySelectorAll('[data-po]').forEach((b) => b.setAttribute('aria-pressed', posters[b.dataset.k] === b.dataset.po));
+	document.getElementById('n').textContent = `${picks.length} picked from ${new Set(picks.map((x) => x.k)).size} films · ${Object.keys(posters).length} posters`;
 };
-Promise.all([fetch('backdrops.json').then((r) => r.json()), fetch('banner-picks.json').then((r) => r.json()).catch(() => ({}))]).then(([d, saved]) => {
+Promise.all([fetch('backdrops.json').then((r) => r.json()), fetch('banner-picks.json').then((r) => r.json()).catch(() => ({})), fetch('poster-picks.json').then((r) => r.json()).catch(() => ({}))]).then(([d, saved, savedPo]) => {
 	D = d;
 	// the picks on the site come in picked; what is picked here on top of them stays on this device until sent
 	for (const [k, f] of Object.entries(saved)) for (const p of f.b) if (!picks.some((x) => x.p === p)) picks.push({ k, p });
 	keep('bm-film-picks', picks);
-	const films = Object.entries(D).sort((a, b) => (b[1].fav - a[1].fav) || a[1].t.localeCompare(b[1].t));
-	document.getElementById('list').innerHTML = films.map(([k, f]) => `<h2>${esc(f.t)} <i>${esc([f.y, f.fav ? 'favourite' : '★★★★★', f.b.length + ' backdrops'].filter(Boolean).join(' · '))}</i></h2>
-		<div class="row">${f.b.map((p) => `<button type="button" data-k="${esc(k)}" data-p="${esc(p)}"><img src="${IMG(p)}" alt="" loading="lazy"></button>`).join('')}</div>`).join('');
+	for (const [k, p] of Object.entries(savedPo)) posters[k] ??= p;
+	keep('bm-film-posters', posters);
+	const films = Object.entries(D).sort((a, b) => a[1].t.localeCompare(b[1].t));
+	const has = (k) => picks.some((x) => x.k === k);
+	const film = ([k, f]) => `<h2 id="f-${esc(k)}">${esc(f.t)} <i>${esc([f.y, f.b.length + ' backdrops', has(k) ? 'picked' : ''].filter(Boolean).join(' · '))}</i></h2>
+		<div class="row">${f.b.map((p) => `<button type="button" data-k="${esc(k)}" data-p="${esc(p)}"><img src="${IMG(p)}" alt="" loading="lazy"></button>`).join('')}</div>`;
+	const favs = films.filter(([, f]) => f.fav);
+	document.getElementById('list').innerHTML = `<h3 id="g-po">Posters for Four favourites</h3>`
+		+ favs.map(([k, f]) => `<h2>${esc(f.t)} <i>${esc([f.y, (f.po?.length ?? 0) + ' posters'].join(' · '))}</i></h2>
+		<div class="row po">${(f.po ?? []).map((p) => `<button type="button" data-k="${esc(k)}" data-po="${esc(p)}"><img src="${IMG(p, 'w342')}" alt="" loading="lazy"></button>`).join('')}</div>`).join('')
+		+ `<h3 id="g-fav">Favourites</h3>` + favs.map(film).join('')
+		+ `<h3 id="g-5">★★★★★</h3>` + films.filter(([, f]) => !f.fav && f.r === 5).map(film).join('')
+		+ `<h3 id="g-45">★★★★½</h3>` + films.filter(([, f]) => !f.fav && f.r !== 5).map(film).join('');
 	show();
 });
 document.addEventListener('click', (e) => {
+	const po = e.target.closest('[data-po]');
+	if (po) { const { k } = po.dataset; if (posters[k] === po.dataset.po) delete posters[k]; else posters[k] = po.dataset.po; keep('bm-film-posters', posters); show(); return; }
 	const b = e.target.closest('[data-p]');
 	if (b) {
 		const { k, p } = b.dataset, f = D[k], i = picks.findIndex((x) => x.p === p);
@@ -68,7 +88,7 @@ document.addEventListener('click', (e) => {
 	if (e.target.id === 'paint') { keep('bm-film-banner', null); show(); }
 	if (e.target.id === 'clear' && confirm('Drop all picks?')) { picks = []; keep('bm-film-picks', picks); show(); }
 	if (e.target.id === 'copy') {
-		const text = 'Banner picks:\n' + picks.map((x) => `${D[x.k]?.t} | ${x.k} | ${x.p}`).join('\n');
+		const text = 'Banner picks:\n' + picks.map((x) => `${D[x.k]?.t} | ${x.k} | ${x.p}`).join('\n') + '\n\nPoster picks:\n' + Object.entries(posters).map(([k, p]) => `${D[k]?.t} | ${k} | ${p}`).join('\n');
 		(navigator.clipboard?.writeText(text) ?? Promise.reject()).then(() => { e.target.textContent = 'Copied'; setTimeout(() => (e.target.textContent = 'Copy picks'), 1500); }, () => prompt('Copy these:', text));
 	}
 });
