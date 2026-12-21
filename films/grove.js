@@ -4,7 +4,7 @@
 // The banner: a slow slide show of the backdrops I picked (films/banner-picks.json), starting somewhere new each visit.
 // Each picture drifts a little while it holds; the next comes in through a dozen thin vertical shutters that open one
 // after another, with a breath of film grain: a cut from an old projector rather than an effect. Beside the picture,
-// a small i says what it is and a › moves on. Each change comes one of five ways (see KINDS). A trial set on banners.html shows alone when coming straight from there.
+// a small i says what it is and a › moves on. Each change comes one of four ways (see KINDS). A trial set on banners.html shows alone when coming straight from there.
 // Still pictures, plain fades and no turning for anyone who asks for less motion; the painting only if nothing loads.
 (() => {
 	const stage = document.getElementById('banner'), credit = document.getElementById('credit'), info = document.getElementById('b-info'), skip = document.getElementById('b-next');
@@ -17,11 +17,11 @@
 	const say = (b) => {
 		credit.innerHTML = b.paint ? "Worm's Head · Rhossili, Gower" : `<b>${b.t}</b>${b.y ? ' · ' + b.y : ''}${b.k ? ` · <a href="https://letterboxd.com/film/${b.k}/" rel="noopener">Letterboxd ↗</a>` : ''}<br><small>Backdrop from TMDB</small>`;
 	};
-	// how the next picture comes in, never the same way twice running: shutters; a light leak (a warm wash of light
+	// how the next picture comes in, never the same way twice running: a light leak (a warm wash of light
 	// crosses as the picture fades up under it); ink bleed (it spreads in from one side with a ragged soft edge); a double
 	// exposure (both pictures held on top of each other, out of register, until the new one settles); a gate slip (the
 	// frame slides up as if the projector skipped, settles, and shivers once)
-	const KINDS = ['shutter', 'leak', 'ink', 'expo', 'slip'];
+	const KINDS = ['leak', 'ink', 'expo', 'slip'];
 	let lastKind = '';
 	const pick = () => { const k = KINDS.filter((x) => x !== lastKind); return (lastKind = k[Math.floor(Math.random() * k.length)]); };
 	const slide = (b, kind) => {
