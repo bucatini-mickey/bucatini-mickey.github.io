@@ -262,30 +262,13 @@ nav.tabs a[aria-current=page]{border-image:linear-gradient(90deg,var(--sun),colo
 /* in light mode the banner keeps its edges: a dark painting dissolving into pale paper looks muddy, so it stands as
    a clean picture with only a short soft foot, and the title sits below it */
 :root:not([data-theme=dark]) .hero figcaption{position:static;justify-content:flex-end;padding-top:6px}
-/* the slide show: each picture drifts while it holds; the next opens through thin shutters, one after another */
+/* the slide show: each picture drifts while it holds; the first fades up */
 .stage .slide{position:absolute;inset:0}
 .stage .slide i{position:absolute;inset:0;background:center/cover no-repeat;filter:saturate(.88) sepia(.05) contrast(1.03)}
-.stage .slide span{position:absolute;top:0;bottom:0;overflow:hidden;clip-path:inset(0 0 100% 0);transition:clip-path 1.15s cubic-bezier(.65,0,.25,1) var(--d),filter 1.4s ease var(--d);filter:brightness(1.6) blur(2px)}
-.stage .slide span i{right:auto}
-.stage .slide.open span{clip-path:inset(0);filter:none}
 .stage .slide.fade{opacity:0;transition:opacity 1.2s ease}.stage .slide.fade.open{opacity:1}
 .stage .slide .pic{position:absolute;inset:0}
 .stage .slide .drift{animation:drift 14s linear both}
-/* light leak: the new picture rises under a warm wash of light that crosses the frame */
-.stage .slide.k-leak{opacity:0;transition:opacity 1.5s ease .35s}.stage .slide.k-leak.open{opacity:1}
-.stage .leak{position:absolute;inset:-20% -40%;pointer-events:none;mix-blend-mode:screen;z-index:1;opacity:0;
-  background:radial-gradient(ellipse 34% 70% at 50% var(--ly),#ffb36bdd,#ff6a3d88 38%,#d1305020 62%,transparent 75%),radial-gradient(ellipse 18% 40% at 62% calc(var(--ly) + 12%),#ffe6b0aa,transparent 70%);
-  filter:blur(18px);animation:leak 2.5s cubic-bezier(.4,0,.3,1) both}
-@keyframes leak{0%{opacity:0;transform:translateX(-55%)}35%{opacity:.95}65%{opacity:.75}100%{opacity:0;transform:translateX(55%)}}
-/* ink bleed: the new picture spreads in from one side through a ragged, soft-edged blot */
-.stage .slide.k-ink{--blot:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cfilter id='f' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeTurbulence baseFrequency='.035' numOctaves='3' seed='4'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='34'/%3E%3CfeGaussianBlur stdDeviation='2.2'/%3E%3C/filter%3E%3Ccircle cx='100' cy='100' r='66' fill='%23fff' filter='url(%23f)'/%3E%3C/svg%3E");
-  -webkit-mask:var(--blot) no-repeat var(--ox) var(--oy)/0 0;mask:var(--blot) no-repeat var(--ox) var(--oy)/0 0;transition:-webkit-mask-size 2.1s cubic-bezier(.55,.05,.35,1),mask-size 2.1s cubic-bezier(.55,.05,.35,1)}
-.stage .slide.k-ink.open{-webkit-mask-size:330vw 330vw;mask-size:330vw 330vw}
-/* double exposure: both pictures held together, out of register, until the new one comes into place */
-.stage .slide.k-expo{opacity:0;transform:scale(1.07) translate(2.5%,-1.5%);transition:opacity 2.6s cubic-bezier(.3,0,.2,1),transform 2.8s cubic-bezier(.3,0,.2,1)}
-.stage .slide.k-expo.open{opacity:1;transform:none}
-.stage .slide.slide.leaving.by-expo{animation:expo-out 2.8s ease-in both}
-@keyframes expo-out{0%{opacity:1;transform:none}45%{opacity:.6}100%{opacity:0;transform:scale(1.04) translate(-2%,1%)}}
+@keyframes drift{from{transform:scale(1.09) translateX(var(--dx))}to{transform:scale(1.02) translateX(0)}}
 /* gate slip: the frame slides up as if the projector skipped, overshoots a hair, and shivers once */
 .stage .slide.k-slip{transform:translateY(104%)}
 .stage .slide.k-slip.open{animation:slip 1.1s cubic-bezier(.7,0,.2,1) both}
@@ -293,11 +276,6 @@ nav.tabs a[aria-current=page]{border-image:linear-gradient(90deg,var(--sun),colo
 .stage .slide.slide.leaving.by-slip{animation:slip-out 1.1s cubic-bezier(.7,0,.2,1) both}
 @keyframes slip-out{0%{transform:none}62%{transform:translateY(-106%)}100%{transform:translateY(-106%)}}
 .stage .slide.k-slip::before{content:'';position:absolute;left:0;right:0;top:-4%;height:4%;background:#0b0b0b}
-@keyframes drift{from{transform:scale(1.09) translateX(var(--dx))}to{transform:scale(1.02) translateX(0)}}
-.stage::after{content:'';position:absolute;inset:-50%;pointer-events:none;opacity:0;mix-blend-mode:overlay;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-.stage.cut::after{animation:grain 1.6s steps(8) both}
-@keyframes grain{0%{opacity:0;transform:translate(0,0)}20%{opacity:.35;transform:translate(-4%,2%)}40%{transform:translate(3%,-3%)}60%{opacity:.22;transform:translate(-2%,4%)}80%{transform:translate(4%,1%)}100%{opacity:0;transform:translate(0,0)}}
 /* beside the picture, not on it: i for what film it is, › for the next */
 .head{position:relative}
 .reelctl{position:absolute;right:0;top:calc(clamp(70px,13vw,160px) + 6px);display:flex;gap:6px;align-items:flex-start;z-index:2}
@@ -382,7 +360,7 @@ nav.tabs a[aria-current=page]{border-image:linear-gradient(90deg,var(--sun),colo
   <footer>From my Letterboxd, refreshed with each export. Film details from Wikidata. Banner backdrops from TMDB: this product uses the TMDB API but is not endorsed or certified by TMDB.</footer>
 </div>
 <script src="atlas.js?v=20261220" defer></script>
-<script src="grove.js?v=20261221b" defer></script>
+<script src="grove.js?v=20261221c" defer></script>
 <script src="../assets/bar.js" defer></script>
 </body>
 </html>
