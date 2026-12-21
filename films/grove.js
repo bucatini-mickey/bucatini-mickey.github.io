@@ -4,7 +4,7 @@
 // The banner: a slow slide show of the backdrops I picked (films/banner-picks.json), starting somewhere new each visit.
 // Each picture drifts a little while it holds; the next comes in through a dozen thin vertical shutters that open one
 // after another, with a breath of film grain: a cut from an old projector rather than an effect. Beside the picture,
-// a small i says what it is and a › moves on. A trial set on banners.html shows alone when coming straight from there.
+// a small i says what it is and a › moves on. Each change comes one of five ways (see KINDS). A trial set on banners.html shows alone when coming straight from there.
 // Still pictures, plain fades and no turning for anyone who asks for less motion; the painting only if nothing loads.
 (() => {
 	const stage = document.getElementById('banner'), credit = document.getElementById('credit'), info = document.getElementById('b-info'), skip = document.getElementById('b-next');
@@ -17,26 +17,39 @@
 	const say = (b) => {
 		credit.innerHTML = b.paint ? "Worm's Head · Rhossili, Gower" : `<b>${b.t}</b>${b.y ? ' · ' + b.y : ''}${b.k ? ` · <a href="https://letterboxd.com/film/${b.k}/" rel="noopener">Letterboxd ↗</a>` : ''}<br><small>Backdrop from TMDB</small>`;
 	};
-	const slide = (b, shutters) => {
-		const el = document.createElement('div');
-		el.className = 'slide' + (calm ? '' : ' drift');
-		el.style.setProperty('--dx', (Math.random() < .5 ? -1 : 1) * (1 + Math.random() * 1.5) + '%');
-		if (!shutters) el.innerHTML = `<i style="background-image:url('${url(b)}')"></i>`;
-		else for (let i = 0; i < N; i++) el.insertAdjacentHTML('beforeend', `<span style="left:${(i * 100 / N).toFixed(3)}%;width:${(100 / N + .05).toFixed(3)}%;--d:${Math.round(Math.random() * 650)}ms"><i style="left:${-i * 100}%;width:${N * 100}%;background-image:url('${url(b)}')"></i></span>`);
+	// how the next picture comes in, never the same way twice running: shutters; a light leak (a warm wash of light
+	// crosses as the picture fades up under it); ink bleed (it spreads in from one side with a ragged soft edge); a double
+	// exposure (both pictures held on top of each other, out of register, until the new one settles); a gate slip (the
+	// frame slides up as if the projector skipped, settles, and shivers once)
+	const KINDS = ['shutter', 'leak', 'ink', 'expo', 'slip'];
+	let lastKind = '';
+	const pick = () => { const k = KINDS.filter((x) => x !== lastKind); return (lastKind = k[Math.floor(Math.random() * k.length)]); };
+	const slide = (b, kind) => {
+		const el = document.createElement('div'), pic = document.createElement('div');
+		el.className = 'slide' + (kind ? ' k-' + kind : '');
+		pic.className = 'pic' + (calm ? '' : ' drift');
+		pic.style.setProperty('--dx', (Math.random() < .5 ? -1 : 1) * (1 + Math.random() * 1.5) + '%');
+		if (kind !== 'shutter') pic.innerHTML = `<i style="background-image:url('${url(b)}')"></i>`;
+		else for (let i = 0; i < N; i++) pic.insertAdjacentHTML('beforeend', `<span style="left:${(i * 100 / N).toFixed(3)}%;width:${(100 / N + .05).toFixed(3)}%;--d:${Math.round(Math.random() * 650)}ms"><i style="left:${-i * 100}%;width:${N * 100}%;background-image:url('${url(b)}')"></i></span>`);
+		if (kind === 'ink') { el.style.setProperty('--ox', Math.random() < .5 ? '0%' : '100%'); el.style.setProperty('--oy', Math.round(20 + Math.random() * 60) + '%'); }
+		el.append(pic);
 		return el;
 	};
-	// waits for the picture, but never more than 6 seconds: on a slow line it then comes in as it arrives
 	const load = (b) => new Promise((ok, no) => { const im = new Image(); im.onload = ok; im.onerror = no; im.src = url(b); setTimeout(ok, 6000); });
 	const ahead = (b) => { if (b && !b.src) new Image().src = url(b); };
 	const show = async (b, first) => {
 		if (busy) return; busy = true;
 		try { await load(b); } catch (e) { busy = false; if (first) return show({ src: stage.dataset.paint, paint: 1 }, true); list.splice(list.indexOf(b), 1); return next(); }
-		const old = [...stage.querySelectorAll('.slide')], el = slide(b, !first && !calm);
+		const old = [...stage.querySelectorAll('.slide')], kind = first || calm ? '' : pick(), el = slide(b, kind);
 		stage.append(el); say(b);
-		if (first || calm) el.classList.add('fade');
-		else { stage.classList.add('cut'); setTimeout(() => stage.classList.remove('cut'), 1600); }
+		if (!kind) el.classList.add('fade');
+		else {
+			old.forEach((o) => { o.classList.remove('leaving'); void o.offsetWidth; o.classList.add('leaving', 'by-' + kind); });
+			if (kind === 'shutter') { stage.classList.add('cut'); setTimeout(() => stage.classList.remove('cut'), 1600); }
+			if (kind === 'leak') { const l = document.createElement('b'); l.className = 'leak'; l.style.setProperty('--ly', Math.round(20 + Math.random() * 60) + '%'); stage.append(l); setTimeout(() => l.remove(), 2600); }
+		}
 		requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('open')));
-		setTimeout(() => { old.forEach((o) => o.remove()); busy = false; }, 1900);
+		setTimeout(() => { old.forEach((o) => o.remove()); busy = false; }, kind === 'expo' ? 3000 : 2300);
 		clearTimeout(timer); if (list.length > 1) { timer = setTimeout(next, HOLD); ahead(list[(at + 1) % list.length]); }
 	};
 	const next = () => { if (!list.length) return; at = (at + 1) % list.length; show(list[at]); };
