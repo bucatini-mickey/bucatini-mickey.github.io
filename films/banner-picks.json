@@ -1,310 +1,671 @@
 {
-"damnation": {
-"t": "Damnation",
-"y": 1988,
-"b": [
-"/gaoDqwsfbrPOBBxbPLKVexP4fYr.jpg",
-"/xWcY7yIlccRUC0fJvL0qhJIoPQq.jpg",
-"/cAlR1b74QkqdWp9R6cDctC2gzl1.jpg",
-"/xPYT53Y7SmXbaYn0agmupl0bL6A.jpg",
-"/wtvWx6wfLbUy9ssg9wdFQdEx2l.jpg"
-]
-},
-"faust": {
-"t": "Faust",
-"y": 1994,
-"b": [
-"/bsppAqQvtmpx3ysiV3xHEv5mdpX.jpg",
-"/qiGF1b2vH38WRWQooLp3q9LS7m2.jpg",
-"/zzrXa7aThPRPsjbbeiEzmyJN1il.jpg",
-"/aCPX5icJnObYyTHI9TXldVHCKLf.jpg",
-"/5Q5Ri5kmtqcOZXxsHmgSxBpz9FX.jpg",
-"/utM9QM6cjLlp0IqtMw0biDoqdQR.jpg"
-]
-},
-"onibaba": {
-"t": "Onibaba",
-"y": 1964,
-"b": [
-"/fgi1s8axc0AOXkipII2SABL73fH.jpg",
-"/uLeFSNktDmzXxKvZDo5G0wxeawy.jpg",
-"/ihiFShj2lEAJvtRqD90ejvPZBK4.jpg",
-"/qemygsWqU0Xprz8wSsJDzXQRPPn.jpg",
-"/y56ycgSvDI1qYk7WqgkKaYqSZo0.jpg",
-"/dIWDrdbgt8aCZITXTYTmA5772UJ.jpg",
-"/yfXfXZUimrLpiCXXJjb546qFNR4.jpg",
-"/yd6gUNGiYHYQRljHiY2bdbuR6S9.jpg",
-"/wXn90tTT03AZsCGC1rznlBd5BWL.jpg",
-"/ddrRguc4vM0DZIVbYy9BVoNMyvE.jpg",
-"/5DHaxV31hU4siQwMzGX2Ujv1vAQ.jpg"
-]
-},
-"the-boxers-omen": {
-"t": "The Boxer's Omen",
-"y": 1983,
-"b": [
-"/xM98H13CWuLxNSQICo5yGmsvqvu.jpg",
-"/bxRtf2ko52EFEknxYE9bq87tZe3.jpg",
-"/gVJJQd6gH45QZ5WkFU0knc3s5x1.jpg",
-"/euF3UZfe8ZyZlfUgb3ghzh8qwmP.jpg"
-]
-},
-"andrei-rublev": {
-"t": "Andrei Rublev",
-"y": 1966,
-"b": [
-"/YZxvoXswDvecvTs6FCo5UZp8MW.jpg",
-"/h9wolPFFGHqYnC8y3KniKkq4ht6.jpg",
-"/boQpsnjdxN99kFNucCQB6m93GvW.jpg",
-"/3p6XwByiU3Uc1zC9Y3m7r03C1DT.jpg",
-"/xMej3n9LZLzr10IomwmyYZF5Rtz.jpg"
-]
-},
-"brazil": {
-"t": "Brazil",
-"y": 1985,
-"b": [
-"/X2CGGUIcL9mGoIjxBVrtnJIzBv.jpg",
-"/rJ1OZqfKKFbaXkmmkS980yKhi9U.jpg",
-"/2eQBlSROCaQXclN26EDgFwDMf3g.jpg",
-"/cHCDZzdEG64dHXS1iVKTarIEBom.jpg",
-"/ecG3xidTuGHKaaDV2vkuPKNcGIm.jpg"
-]
-},
-"cure": {
-"t": "Cure",
-"y": 1997,
-"b": [
-"/yFNZidMRI7dTr7dklBfo3I2yMsc.jpg",
-"/73hRTdIpS2rGz6PWw2fIEpX2ivS.jpg",
-"/pwUuz0mdHynosThheE6Xs9iwVzM.jpg",
-"/lpW6XIFXJj4CMEe7NQwZ6iQjCyO.jpg",
-"/74ws1jjgawIl7Kwi6FCH8E4SjDd.jpg",
-"/ibHk1y69ysgXvUUfQHgNmubCrLY.jpg"
-]
-},
-"eraserhead": {
-"t": "Eraserhead",
-"y": 1977,
-"b": [
-"/ApB0mF2d5Oqioi3yxjuogiotSLI.jpg",
-"/k0WR3JjgB1SlOu9ijGITah4P8fC.jpg",
-"/5J0c4DuPg33lrVNmEkO9zZbRNi2.jpg",
-"/pKoy6RPqfWzsJIjCl6GijOWLSM0.jpg"
-]
-},
-"evil-dead-ii": {
-"t": "Evil Dead II",
-"y": 1987,
-"b": [
-"/jDIUlc6G6T5dbEWuoYIrUaY5IGH.jpg"
-]
-},
-"harakiri": {
-"t": "Harakiri",
-"y": 1962,
-"b": [
-"/5UOJ8wYxblPNE9KIdzbGCUC7gti.jpg",
-"/23XAzEpKuKUFLW2aWANbuNmqSvL.jpg",
-"/lT0ZOc7XT3sMYXFXz6gE5EhoV0N.jpg",
-"/ths5IQjtBxZ9iw3JKfCtm78E5wx.jpg",
-"/2tmaNfIDkld6yolcxiem8w8DiH1.jpg",
-"/wen5hK2dMgBtFcCrtcn85mDcVAS.jpg",
-"/m5P96nLSU0Ox4Y1fthrs7ZJHT2N.jpg",
-"/lqFDvJnjFPNFZ2XkQ6SxxRzvZII.jpg",
-"/m1fOJfuWDdeypTfeidGXQLZ3cG1.jpg"
-]
-},
-"hot-fuzz": {
-"t": "Hot Fuzz",
-"y": 2007,
-"b": [
-"/tb5Y3nVAnL6rBRJzXTUnRN9g69O.jpg",
-"/5pPHORMVqABrDttXNo7woUud1cD.jpg"
-]
-},
-"hour-of-the-wolf": {
-"t": "Hour of the Wolf",
-"y": 1968,
-"b": [
-"/4XQVVzstQ4TvpC59EZANysQvulx.jpg",
-"/pEHxojfy6EGOZ3e7TU9lREpWvNN.jpg",
-"/fSRvQlMjYyEK4Wiuk8gclcMnDnZ.jpg",
-"/1O9mLrPR1G9hkzA94S6AY6DT4OP.jpg"
-]
-},
-"in-bruges": {
-"t": "In Bruges",
-"y": 2008,
-"b": [
-"/16FSesTqbZmJJsIk9vvY36JLON6.jpg",
-"/6Bxb5A5D0xY3ETLsBumggW4s3NK.jpg",
-"/6YX7voCE3DHILqZJ1L2NYAfgV7p.jpg",
-"/ou6spG27cLSoDDJIuqWzhP7O1C7.jpg",
-"/sTaN91yZIqjtPl6atV3kaOQASmh.jpg"
-]
-},
-"inland-empire": {
-"t": "Inland Empire",
-"y": 2006,
-"b": [
-"/3KzEe76UqjzMsepws7g6wB0Jwax.jpg",
-"/5xVbsUK5DUvNch1B17bMbUYEh9w.jpg",
-"/kiTrxGOD3ZGkeDMLyoICtYGeNgl.jpg",
-"/4Cmg7sD7s7EMqN06h6t4507nUYj.jpg",
-"/nOdEZABDuA9Ch8oWnSQawnGG3k2.jpg"
-]
-},
-"la-haine": {
-"t": "La Haine",
-"y": 1995,
-"b": [
-"/k61xLJgPo7ScxHLLiBzTM9IDaB7.jpg",
-"/cClyotANXQwB65cvqS18bRL6qq8.jpg",
-"/htqMsuNHEpMv6uIlitzUp22ryaV.jpg",
-"/movqyWQUVQvR1xzWmnVIMmhMgDP.jpg",
-"/8ofVgi56RBRFTRlHjMAJ4EKLZcp.jpg",
-"/rtRPyEo4k2O0cCIO593QAgbxoos.jpg"
-]
-},
-"naked-lunch": {
-"t": "Naked Lunch",
-"y": 1991,
-"b": [
-"/itdLdLHgvkKiFRAd4u2MTC2c3xJ.jpg",
-"/rdfzEYcXs4Z9M0xgSBGtugA22TU.jpg",
-"/svlML3K0Uj8wImIjXruBOQnRKDk.jpg",
-"/vd5JqlUlqgWrkyTUdO1K9FG2bpm.jpg",
-"/9K1GkZzHvIJk4ztzxsFYh7uyUsu.jpg"
-]
-},
-"perfect-blue": {
-"t": "Perfect Blue",
-"y": 1997,
-"b": [
-"/1YRtgjLb5xxUb2rsNRnr54Oc0B2.jpg",
-"/wLQ4Xj8IYBBp5pzQPHlTfxHHK47.jpg",
-"/zUS8epRYLlZBTur5LeqPR8D4a8c.jpg"
-]
-},
-"persona": {
-"t": "Persona",
-"y": 1966,
-"b": [
-"/t3qilCLgADBaVMTD7VxLlpxzgw7.jpg",
-"/sj2aZDetPE8RoOCAm5QJitCNfLr.jpg",
-"/m7U3G8TyUIUsIXVvXrqd2VmVGjC.jpg",
-"/32YB3OXR036XBi1Dm5i9D0hDM2o.jpg",
-"/wCUrWanUYeQU8vWiwRlGURFFJWz.jpg",
-"/bzVYCwNX2MjqNkWlZqh05f3xDc0.jpg",
-"/ptbtfZ2Ii7S1Rp1E5Ai1Rwz59vu.jpg"
-]
-},
-"portrait-of-a-lady-on-fire": {
-"t": "Portrait of a Lady on Fire",
-"y": 2019,
-"b": [
-"/ivJ5UzT6IzucLVfbZwCCwiJJoBz.jpg",
-"/dbKXAOqJ9W6hycK1iM60u4u0jLN.jpg",
-"/foFq1RZWQIgFuCQ0nyYccywjFyX.jpg",
-"/xhuGwXvm5o2G9ms9YxP23NXjbl7.jpg",
-"/nDOu88449Wwo89nN4AAncqJUiwR.jpg",
-"/84VSNCQvD6F4mEAGMHYtBJZUjfF.jpg",
-"/1hpWxHMQYwNqsXtk0bwi40SnA3t.jpg",
-"/1CgnSlwa0EAvQP09SdAZ8XiPXAN.jpg",
-"/tNlN24sKQRC622X0V7MnEmKEJ1A.jpg",
-"/zddFtGdsEFkZgeSyoipQBr8otYT.jpg",
-"/xbRuQKTzS6llKYXG83MchO12QLB.jpg"
-]
-},
-"seven-samurai": {
-"t": "Seven Samurai",
-"y": 1954,
-"b": [
-"/h4qelr0ZuCLoXZZSgaSa28z2fBO.jpg",
-"/qEF0JCQUHBN0VSQOa17zfC9SUAb.jpg",
-"/yXZGgqjlM93PdNEbtfU05CKGVYh.jpg"
-]
-},
-"sonatine": {
-"t": "Sonatine",
-"y": 1993,
-"b": [
-"/wVQbMLpczyxlPKJWo6Qk3A1v2rB.jpg",
-"/6APPYgieFBd5ae1CWkCBi8Du7zr.jpg",
-"/x42BNcx1IFXQ5oR8Zm7P4Qn2iT3.jpg",
-"/7X03J8sHq3EYIkjjxlHm6Moq8oy.jpg"
-]
-},
-"the-devils": {
-"t": "The Devils",
-"y": 1971,
-"b": [
-"/myb0nN1ygkU0G9HKzXSxKQpisic.jpg",
-"/yGOtUZusofEhmONQDNqKg9H05IP.jpg"
-]
-},
-"the-lighthouse-2019": {
-"t": "The Lighthouse",
-"y": 2019,
-"b": [
-"/r4uBaF8VCdIcEp38jUpdxKP8eLJ.jpg",
-"/tNE9HGcFOH8EpCmzO7XCYwqguI0.jpg",
-"/5BmcysaAASA00FM0gRjD0ClMUY9.jpg",
-"/ePcTcl4HCOM26Y6uvdHZABHOAuQ.jpg",
-"/fVzSBKQL7oqfq7QsH1rVKymaSQe.jpg",
-"/zoTmLLw8u6kr70ZTzc4PfDS2njs.jpg",
-"/1fDc35yRHEl0GLvr8fW3i0wYjlz.jpg"
-]
-},
-"the-valley-of-the-bees": {
-"t": "The Valley of the Bees",
-"y": 1968,
-"b": [
-"/jFiSHSTqrzVw0xek9ZaczyJejjI.jpg"
-]
-},
-"there-will-be-blood": {
-"t": "There Will Be Blood",
-"y": 2007,
-"b": [
-"/9UAKA6ceZi6TgQwTAAMt7DWwYPI.jpg"
-]
-},
-"trainspotting": {
-"t": "Trainspotting",
-"y": 1996,
-"b": [
-"/wUc83y8kXNdRK66o0HU5X8eBri4.jpg",
-"/6QmT4rKAIKgNbI8JRgwI7QSbf51.jpg",
-"/v2r6Jp69Pq5LjdgDOi60Z8ycDGc.jpg",
-"/k2xZrsxRlNiF1sI0xM5toN5N6kl.jpg"
-]
-},
-"werckmeister-harmonies": {
-"t": "Werckmeister Harmonies",
-"y": 2000,
-"b": [
-"/pyCUjcPHZrMY125lWpWAxEexe7C.jpg",
-"/fQEzLOyR4FIu66Sv8l6ikTTJmka.jpg",
-"/j8TXM3KYrrf708IKtw1sfYL2r1G.jpg",
-"/qpEzjMAzWGRHGKqnhHY05z1FJ53.jpg",
-"/kqLJOVooKcwCLUaVJVG03ba7uZn.jpg",
-"/oXtIqUpybckWKIkKSoIHVDh7Vso.jpg"
-]
-},
-"yojimbo": {
-"t": "Yojimbo",
-"y": 1961,
-"b": [
-"/5BBwSVytssbFuSPZE4DtJVhROjN.jpg",
-"/ykB6zxo2m6NFBwfyx7E4qmRTax6.jpg",
-"/t72W7atNMmfWvEE4RS2LhcRYcSW.jpg",
-"/cFvcgpagOFu9ZJleEttoa4XubwN.jpg",
-"/vvD9Dgp9tEed5AjcJJYKPCwTXia.jpg",
-"/2uhwK2ymYR0qtYM6txxrT3wGaNa.jpg",
-"/6j9RddxDDK1Ok9O1xBrHXWSMYQ7.jpg",
-"/27P6xhHD8XqfU3WsNYM0C6APUk7.jpg"
-]
-}
+ "damnation": {
+  "t": "Damnation",
+  "y": 1988,
+  "b": [
+   "/gaoDqwsfbrPOBBxbPLKVexP4fYr.jpg",
+   "/xWcY7yIlccRUC0fJvL0qhJIoPQq.jpg",
+   "/cAlR1b74QkqdWp9R6cDctC2gzl1.jpg",
+   "/xPYT53Y7SmXbaYn0agmupl0bL6A.jpg",
+   "/wtvWx6wfLbUy9ssg9wdFQdEx2l.jpg"
+  ]
+ },
+ "faust": {
+  "t": "Faust",
+  "y": 1994,
+  "b": [
+   "/bsppAqQvtmpx3ysiV3xHEv5mdpX.jpg",
+   "/qiGF1b2vH38WRWQooLp3q9LS7m2.jpg",
+   "/zzrXa7aThPRPsjbbeiEzmyJN1il.jpg",
+   "/aCPX5icJnObYyTHI9TXldVHCKLf.jpg",
+   "/5Q5Ri5kmtqcOZXxsHmgSxBpz9FX.jpg",
+   "/utM9QM6cjLlp0IqtMw0biDoqdQR.jpg"
+  ]
+ },
+ "onibaba": {
+  "t": "Onibaba",
+  "y": 1964,
+  "b": [
+   "/fgi1s8axc0AOXkipII2SABL73fH.jpg",
+   "/uLeFSNktDmzXxKvZDo5G0wxeawy.jpg",
+   "/ihiFShj2lEAJvtRqD90ejvPZBK4.jpg",
+   "/qemygsWqU0Xprz8wSsJDzXQRPPn.jpg",
+   "/y56ycgSvDI1qYk7WqgkKaYqSZo0.jpg",
+   "/dIWDrdbgt8aCZITXTYTmA5772UJ.jpg",
+   "/yfXfXZUimrLpiCXXJjb546qFNR4.jpg",
+   "/yd6gUNGiYHYQRljHiY2bdbuR6S9.jpg",
+   "/wXn90tTT03AZsCGC1rznlBd5BWL.jpg",
+   "/ddrRguc4vM0DZIVbYy9BVoNMyvE.jpg",
+   "/5DHaxV31hU4siQwMzGX2Ujv1vAQ.jpg"
+  ]
+ },
+ "the-boxers-omen": {
+  "t": "The Boxer's Omen",
+  "y": 1983,
+  "b": [
+   "/xM98H13CWuLxNSQICo5yGmsvqvu.jpg",
+   "/bxRtf2ko52EFEknxYE9bq87tZe3.jpg",
+   "/gVJJQd6gH45QZ5WkFU0knc3s5x1.jpg",
+   "/euF3UZfe8ZyZlfUgb3ghzh8qwmP.jpg"
+  ]
+ },
+ "andrei-rublev": {
+  "t": "Andrei Rublev",
+  "y": 1966,
+  "b": [
+   "/YZxvoXswDvecvTs6FCo5UZp8MW.jpg",
+   "/h9wolPFFGHqYnC8y3KniKkq4ht6.jpg",
+   "/boQpsnjdxN99kFNucCQB6m93GvW.jpg",
+   "/3p6XwByiU3Uc1zC9Y3m7r03C1DT.jpg",
+   "/xMej3n9LZLzr10IomwmyYZF5Rtz.jpg"
+  ]
+ },
+ "brazil": {
+  "t": "Brazil",
+  "y": 1985,
+  "b": [
+   "/X2CGGUIcL9mGoIjxBVrtnJIzBv.jpg",
+   "/rJ1OZqfKKFbaXkmmkS980yKhi9U.jpg",
+   "/2eQBlSROCaQXclN26EDgFwDMf3g.jpg",
+   "/cHCDZzdEG64dHXS1iVKTarIEBom.jpg",
+   "/ecG3xidTuGHKaaDV2vkuPKNcGIm.jpg"
+  ]
+ },
+ "cure": {
+  "t": "Cure",
+  "y": 1997,
+  "b": [
+   "/yFNZidMRI7dTr7dklBfo3I2yMsc.jpg",
+   "/73hRTdIpS2rGz6PWw2fIEpX2ivS.jpg",
+   "/pwUuz0mdHynosThheE6Xs9iwVzM.jpg",
+   "/lpW6XIFXJj4CMEe7NQwZ6iQjCyO.jpg",
+   "/74ws1jjgawIl7Kwi6FCH8E4SjDd.jpg",
+   "/ibHk1y69ysgXvUUfQHgNmubCrLY.jpg"
+  ]
+ },
+ "eraserhead": {
+  "t": "Eraserhead",
+  "y": 1977,
+  "b": [
+   "/ApB0mF2d5Oqioi3yxjuogiotSLI.jpg",
+   "/k0WR3JjgB1SlOu9ijGITah4P8fC.jpg",
+   "/5J0c4DuPg33lrVNmEkO9zZbRNi2.jpg",
+   "/pKoy6RPqfWzsJIjCl6GijOWLSM0.jpg"
+  ]
+ },
+ "evil-dead-ii": {
+  "t": "Evil Dead II",
+  "y": 1987,
+  "b": [
+   "/jDIUlc6G6T5dbEWuoYIrUaY5IGH.jpg"
+  ]
+ },
+ "harakiri": {
+  "t": "Harakiri",
+  "y": 1962,
+  "b": [
+   "/5UOJ8wYxblPNE9KIdzbGCUC7gti.jpg",
+   "/23XAzEpKuKUFLW2aWANbuNmqSvL.jpg",
+   "/lT0ZOc7XT3sMYXFXz6gE5EhoV0N.jpg",
+   "/ths5IQjtBxZ9iw3JKfCtm78E5wx.jpg",
+   "/2tmaNfIDkld6yolcxiem8w8DiH1.jpg",
+   "/wen5hK2dMgBtFcCrtcn85mDcVAS.jpg",
+   "/m5P96nLSU0Ox4Y1fthrs7ZJHT2N.jpg",
+   "/lqFDvJnjFPNFZ2XkQ6SxxRzvZII.jpg",
+   "/m1fOJfuWDdeypTfeidGXQLZ3cG1.jpg"
+  ]
+ },
+ "hot-fuzz": {
+  "t": "Hot Fuzz",
+  "y": 2007,
+  "b": [
+   "/tb5Y3nVAnL6rBRJzXTUnRN9g69O.jpg",
+   "/5pPHORMVqABrDttXNo7woUud1cD.jpg"
+  ]
+ },
+ "hour-of-the-wolf": {
+  "t": "Hour of the Wolf",
+  "y": 1968,
+  "b": [
+   "/4XQVVzstQ4TvpC59EZANysQvulx.jpg",
+   "/pEHxojfy6EGOZ3e7TU9lREpWvNN.jpg",
+   "/fSRvQlMjYyEK4Wiuk8gclcMnDnZ.jpg",
+   "/1O9mLrPR1G9hkzA94S6AY6DT4OP.jpg"
+  ]
+ },
+ "in-bruges": {
+  "t": "In Bruges",
+  "y": 2008,
+  "b": [
+   "/16FSesTqbZmJJsIk9vvY36JLON6.jpg",
+   "/6Bxb5A5D0xY3ETLsBumggW4s3NK.jpg",
+   "/6YX7voCE3DHILqZJ1L2NYAfgV7p.jpg",
+   "/ou6spG27cLSoDDJIuqWzhP7O1C7.jpg",
+   "/sTaN91yZIqjtPl6atV3kaOQASmh.jpg"
+  ]
+ },
+ "inland-empire": {
+  "t": "Inland Empire",
+  "y": 2006,
+  "b": [
+   "/3KzEe76UqjzMsepws7g6wB0Jwax.jpg",
+   "/5xVbsUK5DUvNch1B17bMbUYEh9w.jpg",
+   "/kiTrxGOD3ZGkeDMLyoICtYGeNgl.jpg",
+   "/4Cmg7sD7s7EMqN06h6t4507nUYj.jpg",
+   "/nOdEZABDuA9Ch8oWnSQawnGG3k2.jpg"
+  ]
+ },
+ "la-haine": {
+  "t": "La Haine",
+  "y": 1995,
+  "b": [
+   "/k61xLJgPo7ScxHLLiBzTM9IDaB7.jpg",
+   "/cClyotANXQwB65cvqS18bRL6qq8.jpg",
+   "/htqMsuNHEpMv6uIlitzUp22ryaV.jpg",
+   "/movqyWQUVQvR1xzWmnVIMmhMgDP.jpg",
+   "/8ofVgi56RBRFTRlHjMAJ4EKLZcp.jpg",
+   "/rtRPyEo4k2O0cCIO593QAgbxoos.jpg"
+  ]
+ },
+ "naked-lunch": {
+  "t": "Naked Lunch",
+  "y": 1991,
+  "b": [
+   "/itdLdLHgvkKiFRAd4u2MTC2c3xJ.jpg",
+   "/rdfzEYcXs4Z9M0xgSBGtugA22TU.jpg",
+   "/svlML3K0Uj8wImIjXruBOQnRKDk.jpg",
+   "/vd5JqlUlqgWrkyTUdO1K9FG2bpm.jpg",
+   "/9K1GkZzHvIJk4ztzxsFYh7uyUsu.jpg"
+  ]
+ },
+ "perfect-blue": {
+  "t": "Perfect Blue",
+  "y": 1997,
+  "b": [
+   "/1YRtgjLb5xxUb2rsNRnr54Oc0B2.jpg",
+   "/wLQ4Xj8IYBBp5pzQPHlTfxHHK47.jpg",
+   "/zUS8epRYLlZBTur5LeqPR8D4a8c.jpg"
+  ]
+ },
+ "persona": {
+  "t": "Persona",
+  "y": 1966,
+  "b": [
+   "/t3qilCLgADBaVMTD7VxLlpxzgw7.jpg",
+   "/sj2aZDetPE8RoOCAm5QJitCNfLr.jpg",
+   "/m7U3G8TyUIUsIXVvXrqd2VmVGjC.jpg",
+   "/32YB3OXR036XBi1Dm5i9D0hDM2o.jpg",
+   "/wCUrWanUYeQU8vWiwRlGURFFJWz.jpg",
+   "/bzVYCwNX2MjqNkWlZqh05f3xDc0.jpg",
+   "/ptbtfZ2Ii7S1Rp1E5Ai1Rwz59vu.jpg"
+  ]
+ },
+ "portrait-of-a-lady-on-fire": {
+  "t": "Portrait of a Lady on Fire",
+  "y": 2019,
+  "b": [
+   "/ivJ5UzT6IzucLVfbZwCCwiJJoBz.jpg",
+   "/dbKXAOqJ9W6hycK1iM60u4u0jLN.jpg",
+   "/foFq1RZWQIgFuCQ0nyYccywjFyX.jpg",
+   "/xhuGwXvm5o2G9ms9YxP23NXjbl7.jpg",
+   "/nDOu88449Wwo89nN4AAncqJUiwR.jpg",
+   "/84VSNCQvD6F4mEAGMHYtBJZUjfF.jpg",
+   "/1hpWxHMQYwNqsXtk0bwi40SnA3t.jpg",
+   "/1CgnSlwa0EAvQP09SdAZ8XiPXAN.jpg",
+   "/tNlN24sKQRC622X0V7MnEmKEJ1A.jpg",
+   "/zddFtGdsEFkZgeSyoipQBr8otYT.jpg",
+   "/xbRuQKTzS6llKYXG83MchO12QLB.jpg"
+  ]
+ },
+ "seven-samurai": {
+  "t": "Seven Samurai",
+  "y": 1954,
+  "b": [
+   "/h4qelr0ZuCLoXZZSgaSa28z2fBO.jpg",
+   "/qEF0JCQUHBN0VSQOa17zfC9SUAb.jpg",
+   "/yXZGgqjlM93PdNEbtfU05CKGVYh.jpg"
+  ]
+ },
+ "sonatine": {
+  "t": "Sonatine",
+  "y": 1993,
+  "b": [
+   "/wVQbMLpczyxlPKJWo6Qk3A1v2rB.jpg",
+   "/6APPYgieFBd5ae1CWkCBi8Du7zr.jpg",
+   "/x42BNcx1IFXQ5oR8Zm7P4Qn2iT3.jpg",
+   "/7X03J8sHq3EYIkjjxlHm6Moq8oy.jpg"
+  ]
+ },
+ "the-devils": {
+  "t": "The Devils",
+  "y": 1971,
+  "b": [
+   "/myb0nN1ygkU0G9HKzXSxKQpisic.jpg",
+   "/yGOtUZusofEhmONQDNqKg9H05IP.jpg"
+  ]
+ },
+ "the-lighthouse-2019": {
+  "t": "The Lighthouse",
+  "y": 2019,
+  "b": [
+   "/r4uBaF8VCdIcEp38jUpdxKP8eLJ.jpg",
+   "/tNE9HGcFOH8EpCmzO7XCYwqguI0.jpg",
+   "/5BmcysaAASA00FM0gRjD0ClMUY9.jpg",
+   "/ePcTcl4HCOM26Y6uvdHZABHOAuQ.jpg",
+   "/fVzSBKQL7oqfq7QsH1rVKymaSQe.jpg",
+   "/zoTmLLw8u6kr70ZTzc4PfDS2njs.jpg",
+   "/1fDc35yRHEl0GLvr8fW3i0wYjlz.jpg"
+  ]
+ },
+ "the-valley-of-the-bees": {
+  "t": "The Valley of the Bees",
+  "y": 1968,
+  "b": [
+   "/jFiSHSTqrzVw0xek9ZaczyJejjI.jpg"
+  ]
+ },
+ "there-will-be-blood": {
+  "t": "There Will Be Blood",
+  "y": 2007,
+  "b": [
+   "/9UAKA6ceZi6TgQwTAAMt7DWwYPI.jpg"
+  ]
+ },
+ "trainspotting": {
+  "t": "Trainspotting",
+  "y": 1996,
+  "b": [
+   "/wUc83y8kXNdRK66o0HU5X8eBri4.jpg",
+   "/6QmT4rKAIKgNbI8JRgwI7QSbf51.jpg",
+   "/v2r6Jp69Pq5LjdgDOi60Z8ycDGc.jpg",
+   "/k2xZrsxRlNiF1sI0xM5toN5N6kl.jpg"
+  ]
+ },
+ "werckmeister-harmonies": {
+  "t": "Werckmeister Harmonies",
+  "y": 2000,
+  "b": [
+   "/pyCUjcPHZrMY125lWpWAxEexe7C.jpg",
+   "/fQEzLOyR4FIu66Sv8l6ikTTJmka.jpg",
+   "/j8TXM3KYrrf708IKtw1sfYL2r1G.jpg",
+   "/qpEzjMAzWGRHGKqnhHY05z1FJ53.jpg",
+   "/kqLJOVooKcwCLUaVJVG03ba7uZn.jpg",
+   "/oXtIqUpybckWKIkKSoIHVDh7Vso.jpg"
+  ]
+ },
+ "yojimbo": {
+  "t": "Yojimbo",
+  "y": 1961,
+  "b": [
+   "/5BBwSVytssbFuSPZE4DtJVhROjN.jpg",
+   "/ykB6zxo2m6NFBwfyx7E4qmRTax6.jpg",
+   "/t72W7atNMmfWvEE4RS2LhcRYcSW.jpg",
+   "/cFvcgpagOFu9ZJleEttoa4XubwN.jpg",
+   "/vvD9Dgp9tEed5AjcJJYKPCwTXia.jpg",
+   "/2uhwK2ymYR0qtYM6txxrT3wGaNa.jpg",
+   "/6j9RddxDDK1Ok9O1xBrHXWSMYQ7.jpg",
+   "/27P6xhHD8XqfU3WsNYM0C6APUk7.jpg"
+  ]
+ },
+ "2001-a-space-odyssey": {
+  "t": "2001: A Space Odyssey",
+  "y": 1968,
+  "b": [
+   "/w5IDXtifKntw0ajv2co7jFlTQDM.jpg",
+   "/yfnDgz3Kiv0IkdujrFRh1vcd7Yu.jpg"
+  ]
+ },
+ "964-pinocchio": {
+  "t": "964 Pinocchio",
+  "y": 1991,
+  "b": [
+   "/gJH6vytRBdNbejpNtV21HE8czql.jpg",
+   "/l9isTQbJoI4RpZ5xt2jQ43DaMN2.jpg",
+   "/ph1yt4KitbSLqS4VouDUBUkXpnm.jpg",
+   "/bLtLQFSurPNhnrj0wW0AnEJOVHq.jpg",
+   "/ya0YqVXvrfqn7jY1rxMlLWuHRDI.jpg"
+  ]
+ },
+ "aguirre-the-wrath-of-god": {
+  "t": "Aguirre, the Wrath of God",
+  "y": 1972,
+  "b": [
+   "/fhzecugNvoEmBu8ZdpCBuw4Yyhc.jpg",
+   "/bpAoKNTs0ycTlIducVnjM9mxDf2.jpg",
+   "/kfSZaOr9ApNR52gWKlpXHD0id0W.jpg",
+   "/22U1b5DOErRw2hdQlma4qVlsYny.jpg",
+   "/7tGlFwYCouYAuWHPDBZ4UTKlp2S.jpg",
+   "/zKakF2CHjm85bFaeyM9LeB2Ssz3.jpg",
+   "/yjjAPYQiEMKjkENKT8qSo0NzMh0.jpg",
+   "/hqLmmOUC3PVThEQpJ4F7n9PFTZ3.jpg"
+  ]
+ },
+ "alice-1988": {
+  "t": "Alice",
+  "y": 1988,
+  "b": [
+   "/ztUsikFoLgUx4Uce6EqF3l5LEUZ.jpg"
+  ]
+ },
+ "bad-lieutenant-port-of-call-new-orleans": {
+  "t": "Bad Lieutenant: Port of Call – New Orleans",
+  "y": 2009,
+  "b": [
+   "/abF5X1C7KMJEJnbB7KidfHOIszj.jpg",
+   "/x7Ebc9hiyo0S16abX74aAPwcv1r.jpg",
+   "/vSqA1mhLZS0lP3OBXldjr5tVSHx.jpg",
+   "/a2f0aepewrdFWhw68dWwx0j1nae.jpg",
+   "/cQIvk0fr2ot1vNZqfK5mVMIUGhH.jpg",
+   "/9kyaViv40JhB7pQ4pZw3Y9mi8Uk.jpg"
+  ]
+ },
+ "birdman-or-the-unexpected-virtue-of-ignorance": {
+  "t": "Birdman or (The Unexpected Virtue of Ignorance)",
+  "y": 2014,
+  "b": [
+   "/gXboplsdDKprKA46IptKwDgY6Nr.jpg",
+   "/uJg2uKTcHEeXMZ2rlUFNdthM7xV.jpg"
+  ]
+ },
+ "chungking-express": {
+  "t": "Chungking Express",
+  "y": 1994,
+  "b": [
+   "/vuglA60RqvpHK9rIcG8sXaiWw1L.jpg",
+   "/hqyA3dCWdc0cCH2Ba8ZhZTjDA8y.jpg",
+   "/u76U7t1v5pulSr8XOEZ4W41xN1x.jpg",
+   "/i4m14DMv0JG4AOH6sP7Pes87A9x.jpg",
+   "/nQmoG46u65MeJtbAZU3yvFVdo3x.jpg",
+   "/eWGXXD9JeC7rf9EY9XO2wYymo5P.jpg",
+   "/ySzCY24n0wgyd8EzQu07YTHaBhx.jpg",
+   "/iRLk2OgQdKY2u8rjgZ96wI9imLT.jpg",
+   "/vdFdiPD9sWJwbEt6UaRtRlheiyP.jpg",
+   "/ipHyMOPzd3dznC6iyhHB8qlm3LS.jpg"
+  ]
+ },
+ "conspirators-of-pleasure": {
+  "t": "Conspirators of Pleasure",
+  "y": 1996,
+  "b": [
+   "/iGSqoVd7ge8FLUzoW7zsv2781rx.jpg"
+  ]
+ },
+ "cries-and-whispers": {
+  "t": "Cries and Whispers",
+  "y": 1972,
+  "b": [
+   "/xmLgdb0yDBXa7Dlo3aCzjhjCkuE.jpg",
+   "/d5LpZ3H8NvoyMUNCi6Se3klSCel.jpg",
+   "/sJLNv52LXX1BwDUrDeVeoFF8TUn.jpg",
+   "/AqNzt68EvW4DDDOpb4M0Dy56b02.jpg",
+   "/tgQr4r0QbR5IkngKGrFAex0MtH1.jpg",
+   "/9ZoYzKARA1i3O9l2HAmJlLencvP.jpg"
+  ]
+ },
+ "django-unchained": {
+  "t": "Django Unchained",
+  "y": 2012,
+  "b": [
+   "/w6Fs4bIje1naeILo9KwAc1Y6bvP.jpg",
+   "/by7k8LWzRO4zVhwL1TunlwFdbx9.jpg",
+   "/fjdHKYVCN366og3ESs3nYWlxTPV.jpg"
+  ]
+ },
+ "don-juan-1969": {
+  "t": "Don Juan",
+  "y": 1969,
+  "b": [
+   "/g2vMTm2rnCMcf5byV6jSpbvSlti.jpg"
+  ]
+ },
+ "dune-part-two": {
+  "t": "Dune: Part Two",
+  "y": 2024,
+  "b": [
+   "/24Ov8wnusgnzXwjV1eDm0Lzo5da.jpg",
+   "/wauiyiVXpdvTvt2CzdSWbYlbaE3.jpg",
+   "/lDrlJzuLdg2bKcvek4ZpmN3Lo47.jpg"
+  ]
+ },
+ "eternal-sunshine-of-the-spotless-mind": {
+  "t": "Eternal Sunshine of the Spotless Mind",
+  "y": 2004,
+  "b": [
+   "/cOG5s8XYVeUyMLxR5zWY8so0qht.jpg",
+   "/j6rZkE9ksbMsRhBvk9Az5uBc8LT.jpg"
+  ]
+ },
+ "everything-everywhere-all-at-once": {
+  "t": "Everything Everywhere All at Once",
+  "y": 2022,
+  "b": [
+   "/nAUpDd7iGfESDomaeAWKeNABw4I.jpg"
+  ]
+ },
+ "Ex Machina|2015": {
+  "t": "Ex Machina",
+  "y": 2015,
+  "b": [
+   "/dfzyELOXqzWYH5LnfgQl3io1oS4.jpg",
+   "/3Ui7yOeXWlnkAZEA68iWIWmm4Id.jpg",
+   "/7IJGoUmF4JpuNJlqRTfftuviE5N.jpg"
+  ]
+ },
+ "fear-and-loathing-in-las-vegas": {
+  "t": "Fear and Loathing in Las Vegas",
+  "y": 1998,
+  "b": [
+   "/hUzs26surgYxbHATjyDIyWat6ZL.jpg",
+   "/5onx5RLp6bDu0AhbA4nmbwPzbPW.jpg",
+   "/gH7Rt4AZL9AlPFNZbudvDOy8yz3.jpg",
+   "/dulWupVlmy0rldLDng1nI7h5UeU.jpg",
+   "/fingCiKiSbYvYogT35Bws1yhYhM.jpg",
+   "/hSs4aRZVBXDyMTs6GinlmSBKTQh.jpg",
+   "/kPRZlds0BWDBmrijbtUgLFqqv2q.jpg",
+   "/vTpgX1nfQ4mbVTNUTjUbqAoTy5g.jpg",
+   "/bvAmmfnpkYq7DiBEaOb4kIu04uv.jpg",
+   "/6jyWS647LLnvofktcX5LK9dqbnd.jpg"
+  ]
+ },
+ "four-lions": {
+  "t": "Four Lions",
+  "y": 2010,
+  "b": [
+   "/jQiNyps04EDb9s70VRNJ8OH2C18.jpg",
+   "/4U6VBgAESNrdr6mtc5sGyXM0FwL.jpg",
+   "/of8qwyC1h8OEGsDAkTqojKdJGI2.jpg",
+   "/wsLgE76ApW5oPp8EHKvWdapVYmC.jpg",
+   "/Ar1x8k8KOkoIyrVAeoHgKwn0ke9.jpg"
+  ]
+ },
+ "goodfellas": {
+  "t": "GoodFellas",
+  "y": 1990,
+  "b": [
+   "/7m56vpDfn9gCi9J5vHTjLhnSzHR.jpg",
+   "/naFFfYtAj6W3euo64p4tsMGv6PO.jpg",
+   "/vCv83tLRBfcM0AaNK0oYB9kXp2v.jpg"
+  ]
+ },
+ "hanagatami": {
+  "t": "Hanagatami",
+  "y": 2017,
+  "b": [
+   "/gMXd30cFTOKNQRaQo5EVLeieRW1.jpg"
+  ]
+ },
+ "house": {
+  "t": "House",
+  "y": 1977,
+  "b": [
+   "/5040XNTvwARvLq1KtfCgJXBj3LC.jpg",
+   "/ylHdeFztJTQorRtePsLyNt69msB.jpg",
+   "/hO1on1VXIPxpv1G3Z8jzGkFdeKY.jpg",
+   "/mZsvutSoCUzdDpSOhd0woiLB5Ss.jpg",
+   "/pysSvY6GJOUNLwAgoGPxGUuo3zP.jpg",
+   "/kZiV6LdgpLIjcfKcbat1BfIHQMj.jpg",
+   "/gwH3ai9WPrD2RfIF6TaaR5ATWwp.jpg",
+   "/lMMy6St5LvpjseerqURqpcZULT9.jpg",
+   "/e40Ml5JzFQ0fqNqgGefIanTvKMB.jpg",
+   "/5vK6r2VKjLW8FCvXVO16Zm7vVLR.jpg"
+  ]
+ },
+ "hundreds-of-beavers": {
+  "t": "Hundreds of Beavers",
+  "y": 2022,
+  "b": [
+   "/krN2V7leYVBp6dOLzP11sM44eNb.jpg",
+   "/d26hVZhft7XCwkpVqZBoRSu20IR.jpg",
+   "/tPoEiQnxGLjJ6uhiut8aTvuC0YH.jpg",
+   "/5VycGpLMW8CLHJne34IX5e3wQYZ.jpg",
+   "/qF8ROV0E0eGK690MrA5QEximaB0.jpg",
+   "/qsq2pRgfDuqYJehtMJBglIVcL0q.jpg",
+   "/nhHWrkaYvJhCawMAdF2RlVOzYKp.jpg",
+   "/qwka6gRs1qNkpH5fQ8zVFjtI6Xy.jpg",
+   "/qW8nWYv2tZSSka5B0uBiinVoFfY.jpg",
+   "/lchLnON8dgduvuMtcozGCJDREz8.jpg",
+   "/3PIAxeJOX6mqwmrCqdJPqY7lJsA.jpg",
+   "/hJGzBVPlgcc3WusTPyyvjayage1.jpg",
+   "/a6UIOlVxyShRv8X86yjZuHxdqji.jpg",
+   "/bUR1AvkPxQzs8d2uVJELaHldbeZ.jpg"
+  ]
+ },
+ "ida": {
+  "t": "Ida",
+  "y": 2013,
+  "b": [
+   "/c9SvfYLJyai34bafR1AvqD9vAJi.jpg",
+   "/qeABXcdivKDgLM6VPPE510tEsPx.jpg",
+   "/lVJjAM3WnGVrXFWuZHDtQ9AvoyR.jpg",
+   "/KD8LGY2UIsF4vyEkNLCy18XSW9.jpg",
+   "/qioTlpjvJnfU0jQM7huo79qWFjj.jpg"
+  ]
+ },
+ "in-the-mood-for-love": {
+  "t": "In the Mood for Love",
+  "y": 2000,
+  "b": [
+   "/4JevqhhdW38aOUjCvSUDx568Ty2.jpg",
+   "/pSqZFQqEaPIDrQvTypowuZijr9s.jpg"
+  ]
+ },
+ "inglourious-basterds": {
+  "t": "Inglourious Basterds",
+  "y": 2009,
+  "b": [
+   "/1Jpkm9qZcsT0mSyVXgs4VlGjPNI.jpg",
+   "/8pEnePgGyfUqj8Qa6d91OZQ6Aih.jpg",
+   "/43508X0evUDHMoyMSecsLxcy7RK.jpg",
+   "/yVPcPk96E6Qffiyez2oJc7OKD2A.jpg",
+   "/71xSqfTkNHb1rKqbM2d7MXMjtWv.jpg",
+   "/2v0rKccg3s7vWN1ac2YX9j2uUTl.jpg"
+  ]
+ },
+ "interstellar": {
+  "t": "Interstellar",
+  "y": 2014,
+  "b": [
+   "/9mmkq59uRuJWDFz9UHeX5ATNJYf.jpg"
+  ]
+ },
+ "kanal-1957": {
+  "t": "Kanal",
+  "y": 1957,
+  "b": [
+   "/kfuJtNiY3aevZHzSMA007pbVWqH.jpg",
+   "/6RqGXF4soxY9PTwo6HSMdP7yrTb.jpg",
+   "/rdO0BmmaGLMIOM3I4VwxUp6aFLJ.jpg"
+  ]
+ },
+ "kuroneko": {
+  "t": "Kuroneko",
+  "y": 1968,
+  "b": [
+   "/q5Tq1aIitmoSiNCYnpxYaEAfm0K.jpg",
+   "/qH9LM7goAEQbeBcIwWQjN73nIIt.jpg",
+   "/wpWAL8jmNgIdKz6Yyl4hk0xojnW.jpg",
+   "/qBFfaKAidSYHVzDPk24EkcpvlrD.jpg",
+   "/wEEOVoKNA3znTzw6VeTeC4y1qFW.jpg",
+   "/tS04fu2BWWN7rLO1XqIkGhL9xNr.jpg",
+   "/9ry4AK3OXrJmAKFOxDGcBudG7me.jpg"
+  ]
+ },
+ "lock-stock-and-two-smoking-barrels": {
+  "t": "Lock, Stock and Two Smoking Barrels",
+  "y": 1998,
+  "b": [
+   "/tY6zVyt0OubPgCapbXFJLKhQqSu.jpg",
+   "/nTuxw3eBsvECMRm4mmbC85Dw5Io.jpg",
+   "/95HMsXtrZSytmsdrEdRgfgbaUbp.jpg",
+   "/lipyZTq2HrR5srnld3n5t14Ui3j.jpg",
+   "/l5n0JGdm7Cy5pFxiGfvnuDZAupX.jpg"
+  ]
+ },
+ "mad-max-fury-road": {
+  "t": "Mad Max: Fury Road",
+  "y": 2015,
+  "b": [
+   "/3wH79ejsQwghWDL9b5VBhOPfAmp.jpg",
+   "/xSEh9CnkDNoA68RLKicgKzEyJi1.jpg"
+  ]
+ },
+ "monty-python-and-the-holy-grail": {
+  "t": "Monty Python and the Holy Grail",
+  "y": 1975,
+  "b": [
+   "/f3EfYaQCLIVKURufYN5DFk8hAKm.jpg",
+   "/xFhbHh4p0eHDRc9atPhBEGZZdMZ.jpg",
+   "/z7jmrpIUdaecsww7GeVwSI8GH7n.jpg",
+   "/QTlB6GOnMl0MfNH6csBh8jtzD6.jpg"
+  ]
+ },
+ "nadja": {
+  "t": "Nadja",
+  "y": 1994,
+  "b": [
+   "/oS9pCcAOq5Jn9myvjM8KaJuBHz6.jpg",
+   "/6LrCRZPvL31VKFYIGADeyA0cib7.jpg",
+   "/e67eo1crGllFvBH8mWBamSTfvsL.jpg",
+   "/yQ5qYlmchLz3ignalBJzcbo4rKT.jpg",
+   "/unBqQixhp7hpi53D9aBF8O4zStE.jpg",
+   "/zHXFncsjOaLyteHlUTkWV0jCA3z.jpg",
+   "/hlktBJQw4xeyfRlEHj2hRZEDu0e.jpg",
+   "/mtrvHYoXZzQL11CZdLyjm4WFdhF.jpg",
+   "/xAl1AARbys8QmBocjY5qdpRJihe.jpg"
+  ]
+ },
+ "nosferatu-the-vampyre": {
+  "t": "Nosferatu the Vampyre",
+  "y": 1979,
+  "b": [
+   "/ugDZGeweSN9EH8XrLaBHLm5AxuA.jpg",
+   "/yd5GKENiHtnfpickmorqqaAt5hk.jpg",
+   "/apcXYqKydLDSyqVEIplBBeZ7lWu.jpg",
+   "/euuxD7IwrkzjaIP4iZ4peyjfAJj.jpg",
+   "/7dTjpvzcAdkRMVQx13OXTTb1Wme.jpg"
+  ]
+ },
+ "november-2017": {
+  "t": "November",
+  "y": 2017,
+  "b": [
+   "/4rrNrV5y6HDxu7PrED8QvMSyB5I.jpg"
+  ]
+ },
+ "oldboy": {
+  "t": "Oldboy",
+  "y": 2003,
+  "b": [
+   "/17BS8DRxgrEscFUXnvVdQypah9w.jpg",
+   "/w6HbMC142NkGG3A0tKFfKEI4nAD.jpg"
+  ]
+ },
+ "one-battle-after-another": {
+  "t": "One Battle After Another",
+  "y": 2025,
+  "b": [
+   "/k6Z6q3lQ2lb2LukgEzlmZXLvc3q.jpg",
+   "/u6YuMN6kF0vwz6yWHoqfdZRZ15c.jpg"
+  ]
+ }
 }
