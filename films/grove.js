@@ -21,11 +21,31 @@
 	const slide = (b, kind) => {
 		const el = document.createElement('div'), pic = document.createElement('div');
 		el.className = 'slide' + (kind ? ' k-' + kind : '');
+		if (kind) el.style.transform = 'translateY(104%)';
 		pic.className = 'pic' + (calm ? '' : ' drift');
 		pic.style.setProperty('--dx', (Math.random() < .5 ? -1 : 1) * (1 + Math.random() * 1.5) + '%');
 		pic.innerHTML = `<i style="background-image:url('${url(b)}')"></i>`;
 		el.append(pic);
 		return el;
+	};
+	// the gate slip, a little different each time: how fast the frame runs, how far it overshoots, how many times it
+	// shivers before it locks, a sideways weave as it settles; now and then a hard snap, now and then a lazy roll. The old
+	// frame is pushed up and out in lock step, a dark frame line between them; the light flickers and blurs while the
+	// film moves, and a burst of grain goes over it.
+	const R = (a, b) => a + Math.random() * (b - a), sign = () => (Math.random() < .5 ? -1 : 1);
+	const slip = (el, old) => {
+		const mood = Math.random(), dur = mood < .2 ? R(520, 700) : mood > .85 ? R(1500, 1900) : R(850, 1250);
+		const over = mood < .2 ? R(.4, 1.2) : R(1.2, 4.2), shivers = 1 + Math.floor(Math.random() * 3), sway = R(.15, .5) * sign();
+		const run = mood > .85 ? .55 : R(.42, .6); // the share of the time the frame spends running before it locks
+		const ys = [[0, 104, 0], [run, -over, 0]];
+		for (let i = 1; i <= shivers; i++) ys.push([run + (1 - run) * i / (shivers + 1), (i % 2 ? 1 : -1) * over * Math.pow(.42, i), sway * (i % 2 ? 1 : -1) / i]);
+		ys.push([1, 0, 0]);
+		const flick = (t) => t < run ? `brightness(${R(1.05, 1.35).toFixed(2)}) blur(${t < run * .8 ? R(.8, 2.2).toFixed(1) : .4}px)` : t < run + .12 ? `brightness(${R(.88, 1.12).toFixed(2)}) blur(0px)` : 'brightness(1) blur(0px)';
+		const frames = (dy) => ys.map(([t, y, x]) => ({ offset: t, transform: `translate(${x.toFixed(2)}%,${(y + dy).toFixed(2)}%)`, filter: flick(t), easing: t === 0 ? 'cubic-bezier(.62,0,.3,1)' : 'ease-in-out' }));
+		el.animate(frames(0), { duration: dur, fill: 'both' });
+		old.forEach((o) => o.animate(frames(-104).slice(0, 2).concat({ offset: 1, transform: 'translate(0,-104%)', filter: 'none' }), { duration: dur, fill: 'both' }));
+		stage.classList.remove('cut'); void stage.offsetWidth; stage.classList.add('cut'); setTimeout(() => stage.classList.remove('cut'), 1400);
+		return dur + 120;
 	};
 	const load = (b) => new Promise((ok, no) => { const im = new Image(); im.onload = ok; im.onerror = no; im.src = url(b); setTimeout(ok, 6000); });
 	const ahead = (b) => { if (b && !b.src) new Image().src = url(b); };
@@ -34,12 +54,10 @@
 		try { await load(b); } catch (e) { busy = false; if (first) return show({ src: stage.dataset.paint, paint: 1 }, true); list.splice(list.indexOf(b), 1); return next(); }
 		const old = [...stage.querySelectorAll('.slide')], kind = first || calm ? '' : 'slip', el = slide(b, kind);
 		stage.append(el); say(b);
-		if (!kind) el.classList.add('fade');
-		else {
-			old.forEach((o) => { o.classList.remove('leaving'); void o.offsetWidth; o.classList.add('leaving', 'by-' + kind); });
-		}
-		requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('open')));
-		setTimeout(() => { old.forEach((o) => o.remove()); busy = false; }, 1500);
+		let took = 1500;
+		if (!kind) { el.classList.add('fade'); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('open'))); }
+		else took = slip(el, old);
+		setTimeout(() => { old.forEach((o) => o.remove()); busy = false; }, took);
 		clearTimeout(timer); if (list.length > 1) { timer = setTimeout(next, HOLD); ahead(list[(at + 1) % list.length]); }
 	};
 	const next = () => { if (!list.length) return; at = (at + 1) % list.length; show(list[at]); };
