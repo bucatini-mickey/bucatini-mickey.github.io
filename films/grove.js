@@ -35,12 +35,12 @@
 	const R = (a, b) => a + Math.random() * (b - a), sign = () => (Math.random() < .5 ? -1 : 1);
 	const slip = (el, old) => {
 		const mood = Math.random(), dur = mood < .2 ? R(520, 700) : mood > .85 ? R(1500, 1900) : R(850, 1250);
-		const over = mood < .2 ? R(.4, 1.2) : R(1.2, 4.2), shivers = 1 + Math.floor(Math.random() * 3), sway = R(.15, .5) * sign();
+		const over = mood < .2 ? R(.3, .9) : R(.8, 2.8), shivers = 1 + Math.floor(Math.random() * 3), sway = R(.08, .3) * sign();
 		const run = mood > .85 ? .55 : R(.42, .6); // the share of the time the frame spends running before it locks
 		const ys = [[0, 104, 0], [run, -over, 0]];
 		for (let i = 1; i <= shivers; i++) ys.push([run + (1 - run) * i / (shivers + 1), (i % 2 ? 1 : -1) * over * Math.pow(.42, i), sway * (i % 2 ? 1 : -1) / i]);
 		ys.push([1, 0, 0]);
-		const flick = (t) => t < run ? `brightness(${R(1.05, 1.35).toFixed(2)}) blur(${t < run * .8 ? R(.8, 2.2).toFixed(1) : .4}px)` : t < run + .12 ? `brightness(${R(.88, 1.12).toFixed(2)}) blur(0px)` : 'brightness(1) blur(0px)';
+		const flick = (t) => t < run ? `brightness(${R(1.03, 1.15).toFixed(2)}) blur(${t < run * .8 ? R(.5, 1.2).toFixed(1) : .2}px)` : t < run + .12 ? `brightness(${R(.95, 1.05).toFixed(2)}) blur(0px)` : 'brightness(1) blur(0px)';
 		const frames = (dy) => ys.map(([t, y, x]) => ({ offset: t, transform: `translate(${x.toFixed(2)}%,${(y + dy).toFixed(2)}%)`, filter: flick(t), easing: t === 0 ? 'cubic-bezier(.62,0,.3,1)' : 'ease-in-out' }));
 		el.animate(frames(0), { duration: dur, fill: 'both' });
 		old.forEach((o) => o.animate(frames(-104).slice(0, 2).concat({ offset: 1, transform: 'translate(0,-104%)', filter: 'none' }), { duration: dur, fill: 'both' }));
