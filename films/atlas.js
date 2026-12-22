@@ -73,13 +73,14 @@ const listsOf = (() => { let m; return (i) => { if (!m) { m = new Map(); A.lists
 const shelfOf = (li) => { for (const [si, s] of A.shelves.entries()) { const gs = groupsOf(s); for (const [gi, g] of gs.entries()) if (g.l.includes(li)) return [si, s, gs.length > 1 ? gi : -1, g]; } return [-1, null, -1, null]; };
 
 // ---------------------------------------------------------------- pages
+// Home stays short: the four favourites, the two ways in, and the latest watches. The shelves, challenges and tags
+// live on the Lists tab.
 function home() {
-	const recent = RECENT.slice(0, 8);
+	const recent = RECENT.slice(0, 6);
 	return `<h2>Four favourites</h2><div class="grid">${A.fav.map((i) => card(i, true)).join('')}</div>
 	<div class="bar2"><a class="btn pri" href="#ask">Ask me for a film</a><a class="btn" href="#lists">Browse the lists</a></div>
-	${recent.length ? `<h2>Recently</h2><ul class="rows">${recent.map((r) => { const i = A.at.get(`${r.t}|${r.y}`); const inner = `<span class="d">${day(r.w)}</span>${thumb(r)}<span class="t">${esc(r.t)}<i>${esc(r.y)}</i></span><span class="r">${stars(r.r)}</span>`; return `<li>${i != null ? `<a href="${fLink(i)}">${inner}</a>` : `<a href="${esc(r.link)}" rel="noopener">${inner}</a>`}</li>`; }).join('')}</ul>` : ''}
-	${A.events.length ? `<h2>Challenges and events</h2><div class="lists home-ev">${A.events.map((e, n) => `<a class="list" href="#event-${n}"><b>${esc(e.n)}</b><span>${esc(e.when ? e.when + ' · ' : '')}${e.f.length} films</span></a>`).join('')}</div>` : ''}
-	<h2>Lists</h2><ul class="doors">${A.shelves.map((s, n) => `<li><a href="#shelf-${n}"><b>${esc(s.t)}</b><span>${esc(groupsOf(s).length > 1 ? groupsOf(s).map((g) => g.t).join(' · ') : groupsOf(s)[0]?.l.slice(0, 3).map((li) => A.lists[li].n).join(' · ') ?? '')}</span><i>${shelfCount(s)}</i></a></li>`).join('')}<li><a href="#events"><b>Challenges</b><span>${esc(A.events.map((e) => e.n).join(' · '))}</span><i>${A.events.length}</i></a></li><li><a href="#tags"><b>Tags</b><span>Genres, tones, cultures, styles</span><i></i></a></li></ul>`;
+	${recent.length ? `<h2>Recently</h2><ul class="rows">${recent.map((r) => { const i = A.at.get(`${r.t}|${r.y}`); const inner = `<span class="d">${day(r.w)}</span>${thumb(r)}<span class="t">${esc(r.t)}<i>${esc(r.y)}</i></span><span class="r">${stars(r.r)}</span>`; return `<li>${i != null ? `<a href="${fLink(i)}">${inner}</a>` : `<a href="${esc(r.link)}" rel="noopener">${inner}</a>`}</li>`; }).join('')}</ul>
+	<p class="seeall"><a href="#diary">The whole diary ›</a></p>` : ''}`;
 }
 
 // ---------------------------------------------------------------- the lists

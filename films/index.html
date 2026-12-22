@@ -96,12 +96,6 @@ main{padding-bottom:96px;min-height:60vh}
 .fold .fold>summary b{font:500 16px/1.2 var(--f-ui)}
 .fin>.lists{padding:6px 0 18px}
 /* home: the shelves as a short index */
-.doors{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-.doors a{display:grid;grid-template-columns:9em minmax(0,1fr) auto;gap:2px 16px;align-items:baseline;padding:12px 2px;border-bottom:1px solid var(--line);text-decoration:none}
-.doors b{font:500 22px/1.2 var(--f-t)}
-.doors span{color:var(--dim);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.doors i{font-style:normal;color:var(--dim);font-size:13px}
-.doors a:hover b{color:var(--acc)}
 /* a list page: where it sits, a step to its neighbours, and its order */
 .lnav{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0 16px}
 .step{display:flex;gap:14px;align-items:baseline;margin:20px 0 0;font-size:14px;color:var(--dim)}
@@ -143,6 +137,7 @@ main{padding-bottom:96px;min-height:60vh}
 .answers button,.btn{text-decoration:none;display:inline-flex;align-items:center;min-height:52px;padding:12px 18px;border-radius:8px;border:1px solid var(--line);background:var(--surface);text-align:left;font-size:17px;cursor:pointer}
 .answers button:hover,.btn:hover{border-color:var(--ink)}
 .answers .yes{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seeall{margin:10px 2px 0;text-align:right;font-size:14px}.seeall a{color:var(--dim);text-decoration:none}.seeall a:hover{color:var(--acc)}
 .bar2{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;align-items:center}
 .btn.pri{background:var(--sun);border-color:var(--sun);color:#fff}
 .btn.small{min-height:44px;font-size:15px}
@@ -161,8 +156,6 @@ footer{color:var(--dim);font-size:13px;padding:30px 0}
   nav.tabs{position:fixed;top:auto;bottom:0;left:0;right:0;margin:0;justify-content:space-around;border-top:1px solid var(--line);border-bottom:0;padding-bottom:env(safe-area-inset-bottom)}
   nav.tabs a{flex:1;text-align:center;border-bottom:0;border-top:2px solid transparent;margin:0}
   nav.tabs a[aria-current=page]{border-color:var(--sun)}
-  .doors a{grid-template-columns:minmax(0,1fr) auto}
-  .doors span{grid-column:1/-1;grid-row:2}
   .pick{grid-template-columns:84px minmax(0,1fr)}
 }
 @media (prefers-reduced-motion:reduce){.meter i,.poster img{transition:none}}
@@ -222,7 +215,6 @@ nav.tabs a[aria-current=page]{border-image:linear-gradient(90deg,var(--sun),colo
 .fold[open]>summary{background:linear-gradient(90deg,color-mix(in srgb,var(--sea) 22%,var(--bg)),var(--bg) 70%)}
 .fold .fold[open]>summary{background:linear-gradient(90deg,color-mix(in srgb,var(--sea) 12%,var(--bg)),var(--bg) 70%)}
 .card,.film{background:linear-gradient(180deg,var(--cloth) 45%,#161d22)}
-.doors a:hover{background:linear-gradient(90deg,color-mix(in srgb,var(--sea) 14%,transparent),transparent 70%)}
 
 /* ---- depth. The banner has no frame: it fades into the bar above, the page below and the margins at its sides, and
    sinks slower than the page as you scroll (grove.js). Behind everything a faint grove of bamboo in two layers, the far
@@ -271,6 +263,13 @@ nav.tabs a[aria-current=page]{border-image:linear-gradient(90deg,var(--sun),colo
 @keyframes drift{from{transform:scale(1.09) translateX(var(--dx))}to{transform:scale(1.02) translateX(0)}}
 /* gate slip (grove.js moves it): a dark frame line runs between the old frame and the new */
 .stage .slide.k-slip::before{content:'';position:absolute;left:0;right:0;top:-4%;height:4%;background:#0b0b0b;box-shadow:0 0 6px #000}
+/* the reel's marks while the film runs (grove.js): sprocket holes at one edge, hairline scratches, dust */
+.stage .reel{position:absolute;inset:0;pointer-events:none;z-index:2}
+.stage .reel .holes{position:absolute;top:0;bottom:0;width:clamp(7px,1.3vw,12px);opacity:0;mix-blend-mode:screen;
+  background:repeating-linear-gradient(#0000 0 9px,#f3ead870 9px 27px,#0000 27px 36px);border-radius:2px;filter:blur(.4px)}
+.stage .reel .scratch{position:absolute;top:-2%;bottom:-2%;width:1px;opacity:0;background:linear-gradient(#0000,#f6efe0aa 15% 40%,#f6efe055 60%,#f6efe099 85%,#0000)}
+.stage .reel .dust{position:absolute;opacity:0;border-radius:50%;background:#0d0b09cc;filter:blur(.4px)}
+.stage .reel .dust:nth-child(3n){background:#f4ecdcaa}
 /* a breath of film grain while the frame runs */
 .stage::after{content:'';position:absolute;inset:-50%;pointer-events:none;opacity:0;mix-blend-mode:overlay;z-index:1;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
@@ -328,8 +327,6 @@ nav.tabs a[aria-current=page]{border-image:linear-gradient(90deg,var(--sun),colo
   .fold>summary,.flink{height:50px}
   .fold>summary b,.flink b{font-size:22px}
   .fold .fold>summary{height:44px;top:50px}
-  .doors a{padding:9px 2px}
-  .doors b{font-size:20px}
 }
 </style>
 </head>
@@ -362,8 +359,8 @@ nav.tabs a[aria-current=page]{border-image:linear-gradient(90deg,var(--sun),colo
   <main id="main" aria-live="polite"></main>
   <footer>From my Letterboxd, refreshed with each export. Film details from Wikidata. Banner backdrops from TMDB: this product uses the TMDB API but is not endorsed or certified by TMDB.</footer>
 </div>
-<script src="atlas.js?v=20261220" defer></script>
-<script src="grove.js?v=20261221e" defer></script>
+<script src="atlas.js?v=20261222" defer></script>
+<script src="grove.js?v=20261222" defer></script>
 <script src="../assets/bar.js" defer></script>
 </body>
 </html>
