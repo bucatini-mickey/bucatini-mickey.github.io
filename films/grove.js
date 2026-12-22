@@ -45,23 +45,7 @@
 		el.animate(frames(0), { duration: dur, fill: 'both' });
 		old.forEach((o) => o.animate(frames(-104).slice(0, 2).concat({ offset: 1, transform: 'translate(0,-104%)', filter: 'none' }), { duration: dur, fill: 'both' }));
 		stage.classList.remove('cut'); void stage.offsetWidth; stage.classList.add('cut'); setTimeout(() => stage.classList.remove('cut'), 1400);
-		reel(dur, run);
 		return dur + 120;
-	};
-	// the reel's marks, faint and brief, only while the film runs: sprocket holes passing at one edge, a hairline
-	// scratch or two, and a few specks of dust, each there for a frame or two
-	const reel = (dur, run) => {
-		const box = document.createElement('div'), ran = dur * run;
-		box.className = 'reel'; box.setAttribute('aria-hidden', 'true');
-		const side = Math.random() < .5 ? 'left' : 'right';
-		box.insertAdjacentHTML('beforeend', `<span class="holes" style="${side}:1.2%"></span>`);
-		for (let i = 0, n = Math.random() < .6 ? 1 : 2; i < n; i++) box.insertAdjacentHTML('beforeend', `<span class="scratch" style="left:${R(8, 92).toFixed(1)}%"></span>`);
-		for (let i = 0, n = 2 + Math.floor(Math.random() * 4); i < n; i++) { const r = R(1.5, 4); box.insertAdjacentHTML('beforeend', `<span class="dust" style="left:${R(4, 96).toFixed(1)}%;top:${R(6, 90).toFixed(1)}%;width:${r.toFixed(1)}px;height:${(r * R(.6, 1.6)).toFixed(1)}px"></span>`); }
-		stage.append(box);
-		box.querySelector('.holes').animate([{ backgroundPositionY: '0px', opacity: 0 }, { opacity: 1, offset: .15 }, { opacity: 1, offset: .8 }, { backgroundPositionY: '-180px', opacity: 0 }], { duration: ran * 1.15, easing: 'cubic-bezier(.62,0,.3,1)', fill: 'both' });
-		box.querySelectorAll('.scratch').forEach((el) => el.animate([{ opacity: 0 }, { opacity: 1, transform: 'translateX(0)' }, { opacity: .3, transform: `translateX(${R(-3, 3).toFixed(1)}px)` }, { opacity: 1 }, { opacity: 0 }], { duration: ran * R(.6, 1), delay: R(0, ran * .3), easing: 'steps(4)', fill: 'both' }));
-		box.querySelectorAll('.dust').forEach((el) => el.animate([{ opacity: 0 }, { opacity: 1 }, { opacity: 0 }], { duration: R(60, 140), delay: R(0, ran * 1.2), easing: 'steps(1)', fill: 'both' }));
-		setTimeout(() => box.remove(), dur + 400);
 	};
 	const load = (b) => new Promise((ok, no) => { const im = new Image(); im.onload = ok; im.onerror = no; im.src = url(b); setTimeout(ok, 6000); });
 	const ahead = (b) => { if (b && !b.src) new Image().src = url(b); };

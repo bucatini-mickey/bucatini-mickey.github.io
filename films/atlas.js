@@ -19,7 +19,11 @@ if (mode) { setMode(document.documentElement.dataset.theme || 'dark'); mode.addE
 // ---------------------------------------------------------------- small pieces
 const film = (i) => A.F[i];
 const fLink = (i) => `#film-${i}`;
-const lbUrl = (f) => f.u || (f.lb ? `https://letterboxd.com/film/${f.lb}/` : `https://letterboxd.com/search/${encodeURIComponent(f.t)}/`);
+// a film with no Letterboxd page name but a TMDB id (films/tmdb-extra.json) links through letterboxd.com/tmdb/ID/,
+// which Letterboxd forwards to the film; a film's full address is used over its boxd.it link, which can open an error
+// page in the Letterboxd app
+let EXTRA = {};
+const lbUrl = (f) => f.lb ? `https://letterboxd.com/film/${f.lb}/` : EXTRA[`${f.t}|${f.y ?? ''}`]?.id ? `https://letterboxd.com/tmdb/${EXTRA[`${f.t}|${f.y ?? ''}`].id}/` : f.u || `https://letterboxd.com/search/${encodeURIComponent(f.t)}/`;
 // posters: Letterboxd's own, from films/posters.json (slug: ["Title|Year", path with ~ for the size]), found by the
 // film's slug or else its title and year; a film without one keeps its cloth card
 const SIZES = { s: '-0-70-0-105-crop.jpg', m: '-0-230-0-345-crop.jpg', l: '-0-500-0-750-crop.jpg' };
@@ -41,7 +45,9 @@ const stillOf = (f, size = 'm') => {
 	if (!f) return '';
 	if (!STILLNAME) { STILLNAME = new Map(); for (const [slug, [k]] of Object.entries(STILLS)) STILLNAME.set(k, slug); }
 	const e = STILLS[f.lb] ?? STILLS[f.slug] ?? STILLS[STILLNAME.get(`${f.t}|${f.y ?? ''}`)];
-	return e ? 'https://a.ltrbxd.com/resized/' + e[1].replace('~', STILL_SIZES[size]) : '';
+	if (e) return 'https://a.ltrbxd.com/resized/' + e[1].replace('~', STILL_SIZES[size]);
+	const x = EXTRA[`${f.t}|${f.y ?? ''}`]; // else a TMDB backdrop, where one was found
+	return x?.b ? 'https://image.tmdb.org/t/p/' + (size === 'l' ? 'w1280' : 'w780') + x.b : '';
 };
 const img = (f, size, cls = '') => { const u = posterOf(f, size); return u ? `<img class="${cls}" src="${esc(u)}" alt="" loading="lazy" decoding="async">` : ''; };
 const card = (i, big) => { const f = film(i), p = img(f, big ? 'l' : 'm');
@@ -425,8 +431,10 @@ Promise.all([
 	fetch('recent.json').then((r) => r.json()).catch(() => null),
 	fetch('posters.json').then((r) => r.json()).catch(() => ({})),
 	fetch('stills.json').then((r) => r.json()).catch(() => ({})),
-	fetch('poster-picks.json').then((r) => r.json()).catch(() => ({}))
-]).then(([a, p, rec, ps, sts, chosen]) => {
+	fetch('poster-picks.json').then((r) => r.json()).catch(() => ({})),
+	fetch('tmdb-extra.json').then((r) => r.json()).catch(() => ({}))
+]).then(([a, p, rec, ps, sts, chosen, extra]) => {
+	EXTRA = extra ?? {};
 	A = a;
 	let mine = {}; try { mine = JSON.parse(localStorage.getItem('bm-film-posters')) ?? {}; } catch (e) {}
 	CHOSEN = { ...chosen, ...mine };
