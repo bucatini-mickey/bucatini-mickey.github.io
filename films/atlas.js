@@ -1,7 +1,7 @@
 /* Film Atlas: the public edition of the Library's film book. Data from atlas.json (made on Rosemary by the Library's
    tools/make-site-atlas.mjs), picks-by-mood.json (my 3.5★+ films and their feel, from the film atlas) and recent.json
    (the latest diary, refreshed daily by tools/letterboxd.py). Routes are the hash: #home #lists #shelf-N(-K) #list-ID
-   #tag-TAG #event-N #ask #diary #film-N. */
+   #tag-TAG #event-N #ask #diary #film-N #map(-…), the last drawn by map.js. */
 {
 const $ = (s) => document.querySelector(s);
 const main = $('#main');
@@ -84,7 +84,7 @@ const shelfOf = (li) => { for (const [si, s] of A.shelves.entries()) { const gs 
 function home() {
 	const recent = RECENT.slice(0, 6);
 	return `<h2>Four favourites</h2><div class="grid">${A.fav.map((i) => card(i, true)).join('')}</div>
-	<div class="bar2"><a class="btn pri" href="#ask">Ask me for a film</a><a class="btn" href="#lists">Browse the lists</a></div>
+	<div class="bar2"><a class="btn pri" href="#ask">Ask me for a film</a><a class="btn" href="#lists">Browse the lists</a><a class="btn" href="#map">Explore the map</a></div>
 	${recent.length ? `<h2>Recently</h2><ul class="rows">${recent.map((r) => { const i = A.at.get(`${r.t}|${r.y}`); const inner = `<span class="d">${day(r.w)}</span>${thumb(r)}<span class="t">${esc(r.t)}<i>${esc(r.y)}</i></span><span class="r">${stars(r.r)}</span>`; return `<li>${i != null ? `<a href="${fLink(i)}">${inner}</a>` : `<a href="${esc(r.link)}" rel="noopener">${inner}</a>`}</li>`; }).join('')}</ul>
 	<p class="seeall"><a href="#diary">The whole diary ›</a></p>` : ''}`;
 }
@@ -250,7 +250,7 @@ function filmPage(i) {
 	const ls = listsOf(i), m = [f.y, f.dir, f.rt && `${f.rt} min`, f.c].filter(Boolean);
 	const big = posterOf(f, 'l');
 	return `<div class="film${big ? ' has' : ''}"${big ? ` style="--bd:url('${esc(big)}')"` : ''}>${big ? `<img class="fp" src="${esc(big)}" alt="${esc(f.t)} poster">` : ''}<div class="fi"><h1>${esc(f.t)}</h1><p class="m">${esc(m.join(' · '))}</p>${f.r ? `<div class="st">${stars(f.r)}${f.liked ? ' <span style="color:#d0503f">♥</span>' : ''}</div>` : f.seen ? '' : '<p class="m">Not seen yet</p>'}
-	${f.tg?.length ? `<div class="tags">${f.tg.map(tagChip).join('')}</div>` : ''}<p><a class="lb" href="${esc(lbUrl(f))}" rel="noopener">On Letterboxd ↗</a></p></div></div>
+	${f.tg?.length ? `<div class="tags">${f.tg.map(tagChip).join('')}</div>` : ''}<p><a class="lb" href="${esc(lbUrl(f))}" rel="noopener">On Letterboxd ↗</a>${f.seen ? ` · <a class="lb" href="#map-film-${i}">On the map</a>` : ''}</p></div></div>
 	${(f.rv ?? []).map((r) => `<div class="review">${sanitize(r.x)}<br><small>${esc(day(r.d))} ${esc(r.d?.slice(0, 4) ?? '')}</small></div>`).join('')}
 	${ls.length ? `<h3>In ${ls.length} list${ls.length > 1 ? 's' : ''}</h3><div class="lists">${ls.map(listCard).join('')}</div>` : ''}`;
 }
@@ -371,11 +371,20 @@ main.addEventListener('input', (e) => {
 });
 
 // ---------------------------------------------------------------- routing
+// the map's script and data are fetched only when the map is first opened
+let mapScript;
+function openMap(arg) {
+	mapScript ??= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'map.js?v=20261225a'; s.onload = ok; s.onerror = () => { mapScript = null; no(); }; document.head.append(s); });
+	if (!window.FilmMap) main.innerHTML = '<p class="sub">Opening the map…</p>';
+	mapScript.then(() => { if (/^#map(-|$)/.test(location.hash) && decodeURIComponent(location.hash.slice(5)) === arg) window.FilmMap.open(main, arg, { A, recent: RECENT, esc, stars, fLink, lbUrl }); }, () => { main.innerHTML = '<p>The map could not be loaded. Reload the page to try again.</p>'; });
+}
 function route() {
 	const h = decodeURIComponent(location.hash.slice(1)) || 'home';
-	const tab = /^(lists|shelf|list|tag|tags|event|events)/.test(h) ? 'lists' : /^ask/.test(h) ? 'ask' : /^diary/.test(h) ? 'diary' : h.startsWith('film') ? '' : 'home';
+	const tab = /^(lists|shelf|list|tag|tags|event|events)/.test(h) ? 'lists' : /^ask/.test(h) ? 'ask' : /^diary/.test(h) ? 'diary' : /^map(-|$)/.test(h) ? 'map' : h.startsWith('film') ? '' : 'home';
 	document.querySelectorAll('nav.tabs a').forEach((a) => { if (a.getAttribute('href') === '#' + tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
 	let html; land = null;
+	document.body.classList.toggle('mapping', tab === 'map');
+	if (tab === 'map') { openMap(h.slice(4)); return; }
 	if (h === 'home') html = home();
 	else if (h === 'lists') html = listsHome();
 	else if (h.startsWith('shelf-')) { const [n, k] = h.slice(6).split('-').map(Number); html = lists(n || 0, k); }
@@ -421,6 +430,7 @@ function settle() {
 // a new page starts at its top (under the title), wherever the last one was scrolled to
 addEventListener('hashchange', () => {
 	route();
+	if (document.body.classList.contains('mapping')) return;
 	if (settle()) return;
 	const top = main.getBoundingClientRect().top; if (top < 0 || top > innerHeight * 0.6) scrollTo(0, scrollY + top - 64);
 });

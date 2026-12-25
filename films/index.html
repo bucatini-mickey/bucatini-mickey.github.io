@@ -321,6 +321,38 @@ nav.tabs a[aria-current=page]{border-image:linear-gradient(90deg,var(--sun),colo
   .fold>summary b,.flink b{font-size:22px}
   .fold .fold>summary{height:44px;top:50px}
 }
+
+/* ---- the map (map.js): an ink-wash chart, my films the red of the sun. The banner steps aside so the map is the first
+   thing on the page; its panel sits beside it on a laptop and below it on a phone. */
+:root{--gold:#96690f}:root[data-theme=dark]{--gold:#e0b84f}
+.mapping .hero,.mapping .reelctl,.mapping .meta{display:none}
+.mapping .head{margin-top:0}.mapping .wrap{max-width:1280px}
+.mapping .head h1{font-size:clamp(34px,5vw,48px)}
+.fmap{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:0 24px;margin-top:16px;scroll-margin-top:60px}
+.mbar{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:10px}
+.mbar .search{margin:0 0 10px;height:46px;padding:0 14px;color:var(--ink)}
+.mfind{position:relative}
+#mhits{position:absolute;z-index:5;left:0;right:0;top:50px;max-height:50vh;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:0 10px;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+#mhits[hidden]{display:none}
+.msea{position:relative;height:min(68vh,720px);border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.msea canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#mload{position:absolute;inset:0;display:grid;place-content:center;margin:0;padding:20px;text-align:center;font:italic 400 20px var(--f-t);color:var(--dim)}
+.mzoom{position:absolute;right:10px;top:10px;display:grid;gap:6px}
+.mzoom button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 82%,transparent);font-size:20px;line-height:1;cursor:pointer}
+#mkey{grid-column:1;display:flex;flex-wrap:wrap;gap:2px 16px;margin:8px 0 0;font-size:13px;color:var(--dim)}
+#mkey i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}#mkey .sp{width:4px;height:4px;border-radius:0;background:var(--ink);opacity:.6;vertical-align:middle}
+#mpanel{grid-column:2;grid-row:2;height:min(68vh,720px);overflow-y:auto;scrollbar-width:thin;padding-right:6px}
+.mhead{display:flex;align-items:baseline;gap:12px}.mhead h2{flex:1;margin:0;overflow-wrap:anywhere}.mhead a{color:var(--acc);font-size:14px;white-space:nowrap;padding:12px 0}
+#mpanel .bar2{margin:14px 0 4px;flex-wrap:wrap}#mpanel .btn{flex:0 1 auto;overflow-wrap:anywhere}
+#mpanel .rows small{display:block;color:var(--dim);font-size:13px;line-height:1.35}
+.mst{color:var(--sun);font-size:19px;margin:6px 0 0}
+.mnote{grid-column:1/-1;max-width:68ch;color:var(--dim);font-size:13px;margin:18px 0 0}
+@media (max-width:900px){
+  .fmap{display:block;margin-top:10px;scroll-margin-top:8px}.mapping .head{padding:10px 0 0}
+  .mbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.mbar .search{padding:0 10px}
+  #mhits{right:auto;width:calc(200% + 8px)}
+  .msea{height:52vh;height:52svh}#mpanel{height:auto;overflow:visible;margin-top:14px;padding:0}
+}
 </style>
 </head>
 <body>
@@ -348,11 +380,11 @@ nav.tabs a[aria-current=page]{border-image:linear-gradient(90deg,var(--sun),colo
     <h1>Film Atlas</h1>
     <p class="meta" id="meta">Loading the films…</p>
   </div>
-  <nav class="tabs" aria-label="Film Atlas"><a href="#home">Home</a><a href="#lists">Lists</a><a href="#ask">Ask</a><a href="#diary">Diary</a></nav>
+  <nav class="tabs" aria-label="Film Atlas"><a href="#home">Home</a><a href="#lists">Lists</a><a href="#map">Map</a><a href="#ask">Ask</a><a href="#diary">Diary</a></nav>
   <main id="main" aria-live="polite"></main>
-  <footer>From my Letterboxd, refreshed with each export. Film details from Wikidata. Banner backdrops from TMDB: this product uses the TMDB API but is not endorsed or certified by TMDB.</footer>
+  <footer>From my Letterboxd, refreshed with each export. Film details from Wikidata. Banner backdrops and the map’s film data from TMDB: this product uses the TMDB API but is not endorsed or certified by TMDB.</footer>
 </div>
-<script src="atlas.js?v=20261222b" defer></script>
+<script src="atlas.js?v=20261225a" defer></script>
 <script src="grove.js?v=20261222b" defer></script>
 <script src="../assets/bar.js" defer></script>
 </body>
