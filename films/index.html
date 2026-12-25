@@ -322,9 +322,9 @@ nav.tabs a[aria-current=page]{border-image:linear-gradient(90deg,var(--sun),colo
   .fold .fold>summary{height:44px;top:50px}
 }
 
-/* ---- the map (map.js): an ink-wash chart, my films the red of the sun. The banner steps aside so the map is the first
+/* ---- the map (map.js): a chart in the banner's evening colours, my films the red of the sun. The banner steps aside so the map is the first
    thing on the page; its panel sits beside it on a laptop and below it on a phone. */
-:root{--gold:#96690f}:root[data-theme=dark]{--gold:#e0b84f}
+:root{--mine:#a8231a;--lit:#2c6b38;--speck:#3d4f5c}:root[data-theme=dark]{--mine:#ff6a52;--lit:#a6dc98;--speck:#f2c9a0}
 .mapping .hero,.mapping .reelctl,.mapping .meta{display:none}
 .mapping .head{margin-top:0}.mapping .wrap{max-width:1280px}
 .mapping .head h1{font-size:clamp(34px,5vw,48px)}
@@ -340,7 +340,7 @@ nav.tabs a[aria-current=page]{border-image:linear-gradient(90deg,var(--sun),colo
 .mzoom{position:absolute;right:10px;top:10px;display:grid;gap:6px}
 .mzoom button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 82%,transparent);font-size:20px;line-height:1;cursor:pointer}
 #mkey{grid-column:1;display:flex;flex-wrap:wrap;gap:2px 16px;margin:8px 0 0;font-size:13px;color:var(--dim)}
-#mkey i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}#mkey .sp{width:4px;height:4px;border-radius:0;background:var(--ink);opacity:.6;vertical-align:middle}
+#mkey i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}#mkey .sp{width:4px;height:4px;border-radius:0;background:var(--speck);vertical-align:middle}
 #mpanel{grid-column:2;grid-row:2;height:min(68vh,720px);overflow-y:auto;scrollbar-width:thin;padding-right:6px}
 .mhead{display:flex;align-items:baseline;gap:12px}.mhead h2{flex:1;margin:0;overflow-wrap:anywhere}.mhead a{color:var(--acc);font-size:14px;white-space:nowrap;padding:12px 0}
 #mpanel .bar2{margin:14px 0 4px;flex-wrap:wrap}#mpanel .btn{flex:0 1 auto;overflow-wrap:anywhere}

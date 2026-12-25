@@ -1,4 +1,4 @@
-/* Film Atlas, the map: 29,000 films laid out so that like sits by like, mine marked with the red sun. Loaded by atlas.js
+/* Film Atlas, the map: 29,000 films laid out so that like sits by like, mine the red of the sun. Loaded by atlas.js
    the first time #map is opened. Data in films/map/: films.json rows are [title, year, x, y, region, minutes, TMDB id],
    most voted first; near.json the 12 closest to each; styles.json up to five styles each, two letters a style (which,
    how strongly); d/N.json, for film i with i % 60 = N, [directors, what it shares with each of the 12].
@@ -21,10 +21,11 @@ const load = () => loading ??= Promise.all(['films', 'map', 'near', 'styles'].ma
 	const c = m.regions.map(() => 0); f.forEach((r, i) => { if (seen[i]) c[r[R]]++; }); order = m.regions.map((_, i) => i).sort((a, b) => c[b] - c[a]);
 }).catch((e) => { loading = null; throw e; });
 
-// ---------------------------------------------------------------- drawing: washes of ink for the land, specks for films
+// ---------------------------------------------------------------- drawing: washes of dusk light for the land, specks for films
 const sx = (v) => (v - view.x) * view.k + W / 2, sy = (v) => (view.y - v) * view.k + H / 2, base = () => Math.min(W, H) / 2050;
 const colours = () => { const s = getComputedStyle(document.documentElement), v = (n) => s.getPropertyValue(n).trim(), dark = document.documentElement.dataset.theme === 'dark';
-	col = { bg: dark ? '#121416' : '#e6e6e2', wash: dark ? 'rgba(159,179,194,.065)' : 'rgba(61,79,92,.085)', shore: dark ? 'rgba(159,179,194,.22)' : 'rgba(61,79,92,.3)', ink: v('--ink'), dim: v('--dim'), sun: v('--sun'), gold: dark ? '#e0b84f' : '#96690f' }; };
+	// the evening of the Worm's Head banner: slate sea, land in the last peach light, my films the sun, a style in bamboo green
+	col = { bg: dark ? '#15262f' : '#b4c6cf', halo: dark ? '#15262f' : '#f4eadc', wash: dark ? 'rgba(242,190,150,.085)' : 'rgba(255,241,220,.5)', shore: dark ? 'rgba(242,201,160,.4)' : 'rgba(61,79,92,.45)', ink: v('--ink'), speck: v('--speck'), sun: v('--mine'), lit: v('--lit') }; };
 const draw = () => { raf ||= requestAnimationFrame(paint); };
 function resize() {
 	if (!cv?.isConnected) return;
@@ -39,15 +40,15 @@ function paint() {
 	g.setTransform(d, 0, 0, d, 0, 0);
 	const z = view.k / base(), r0 = Math.min(3.6, .5 + .4 * Math.sqrt(z)), hot = [], mine = [], inV = (i) => { const a = sx(films[i][PX]), b = sy(films[i][PY]); return a > -9 && b > -9 && a < W + 9 && b < H + 9; };
 	const dot = (i, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(sx(films[i][PX]), sy(films[i][PY]), r, 0, 7); g.fill(); };
-	g.fillStyle = col.ink; g.globalAlpha = fit ? .22 : .42;
+	g.fillStyle = col.speck; g.globalAlpha = fit ? .25 : .5;
 	for (let i = 0; i < films.length; i++) { if (!inV(i)) continue; if (fit?.[i] > .3) hot.push(i); else if (seen[i]) mine.push(i); else g.fillRect(sx(films[i][PX]) - r0, sy(films[i][PY]) - r0, r0 * 2, r0 * 2); }
 	for (const i of mine) { g.globalAlpha = fit ? .35 : .95; dot(i, r0 + .3 + seen[i] * .42, col.sun); }
-	for (const i of hot) { g.globalAlpha = .4 + .6 * fit[i]; dot(i, r0 + .4 + fit[i] * 1.8, seen[i] ? col.sun : col.gold); }
+	for (const i of hot) { g.globalAlpha = .4 + .6 * fit[i]; dot(i, r0 + .6 + fit[i] * 2, col.lit); if (seen[i]) { g.globalAlpha = 1; dot(i, r0 * .5 + .8, col.sun); } }
 	g.globalAlpha = 1; g.strokeStyle = g.fillStyle = col.ink;
 	if (route) { g.lineWidth = 2; g.beginPath(); route.forEach((i, j) => g[j ? 'lineTo' : 'moveTo'](sx(films[i][PX]), sy(films[i][PY]))); g.stroke(); route.forEach((i) => dot(i, 4.5, col.ink)); }
 	const boxes = [], put = (t, a, b, font, size, c, must) => { g.font = font; const w = g.measureText(t).width / 2 + 3; if (must) a = Math.max(w + 4, Math.min(W - w - 4, a)); const q = [a - w, b - size * .8, a + w, b + size * .35];
 		if (q[0] < 0 || q[2] > W || q[1] < 0 || q[3] > H || !must && boxes.some((o) => o[0] < q[2] && o[2] > q[0] && o[1] < q[3] && o[3] > q[1])) return 0;
-		boxes.push(q); g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = col.bg; g.strokeText(t, a, b); g.fillStyle = c; g.fillText(t, a, b); return 1; };
+		boxes.push(q); g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = col.halo; g.strokeText(t, a, b); g.fillStyle = c; g.fillText(t, a, b); return 1; };
 	const F = 'Alegreya, Georgia, serif';
 	if (sel >= 0) { const f = films[sel]; g.lineWidth = 2; g.strokeStyle = col.ink; g.beginPath(); g.arc(sx(f[PX]), sy(f[PY]), r0 + 7, 0, 7); g.stroke(); put(f[T], sx(f[PX]), sy(f[PY]) - r0 - 12, `600 19px ${F}`, 19, col.ink, 1); }
 	if (route) route.forEach((i) => put(films[i][T], sx(films[i][PX]), sy(films[i][PY]) - 9, `600 15px ${F}`, 15, col.ink));
@@ -91,7 +92,7 @@ const reg = (i) => M.regions[films[i][R]][0];
 const pick = (ok, n) => { const l = []; films.forEach((_, i) => { if (ok(i)) l.push(i); }); return l.sort((a, b) => fit ? fit[b] - fit[a] : seen[b] - seen[a] || a - b).slice(0, n); };
 function overview() {
 	const inV = (i) => { const a = sx(films[i][PX]), b = sy(films[i][PY]); return a > 0 && b > 0 && a < W && b < H; };
-	if (fit) { const l = pick((i) => fit[i] > .3 && inV(i), 30); return say(M.styles[style], 'The strongest examples in view, gold on the map.', l.length ? rows(l.map((i) => li(i, reg(i)))) : '<p>None in this part of the map. Zoom out to find some.</p>'); }
+	if (fit) { const l = pick((i) => fit[i] > .3 && inV(i), 30); return say(M.styles[style], 'The strongest examples in view, green on the map.', l.length ? rows(l.map((i) => li(i, reg(i)))) : '<p>None in this part of the map. Zoom out to find some.</p>'); }
 	const a = pick((i) => seen[i] >= .5 && inV(i), 8), b = []; for (let i = 0; i < films.length && b.length < 12; i++) if (!seen[i] && inV(i)) b.push(i);
 	say('In view', 'Move the map and these follow.', (a.length ? `<h3>My favourites here</h3>${rows(a.map((i) => li(i, reg(i))))}` : '') + (b.length ? `<h3>Well known, and I haven’t seen</h3>${rows(b.map((i) => li(i, reg(i))))}` : ''));
 }
@@ -125,7 +126,7 @@ function show(a) {
 	const s = (m = /^style-(\d+)$/.exec(a)) && M.styles[m[1]] ? +m[1] : a === '' ? -1 : style;
 	if (s !== style || m) { style = s; fit = s < 0 ? null : Float32Array.from(styles, (t) => { for (let i = 0; i < t.length; i += 2) if (B.indexOf(t[i]) === s) return B.indexOf(t[i + 1]) / 63; return 0; }); }
 	$('#mstyle').value = style < 0 ? '' : style;
-	$('#mkey').innerHTML = `<span><i style="background:var(--sun)"></i>Seen by me, larger the more I liked it</span>${fit ? '<span><i style="background:var(--gold)"></i>This style</span>' : '<span><i class="sp"></i>Not seen</span>'}`;
+	$('#mkey').innerHTML = `<span><i style="background:var(--mine)"></i>Seen by me, larger the more I liked it</span>${fit ? '<span><i style="background:var(--lit)"></i>This style</span>' : '<span><i class="sp"></i>Not seen</span>'}`;
 	if ((m = /^region-(\d+)$/.exec(a)) && M.regions[m[1]]) { const r = M.regions[m[1]]; region(+m[1]); fly(r[1], r[2], base() * 4.5); }
 	else if ((m = /^film-(\d+)$/.exec(a)) && at.includes(+m[1])) { sel = at.indexOf(+m[1]); }
 	else if ((m = /^(\d+)-(\d+)$/.exec(a)) && byId.has(+m[1]) && byId.has(+m[2])) {
