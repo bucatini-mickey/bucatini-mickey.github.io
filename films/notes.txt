@@ -1,0 +1,13 @@
+Your own words on directors and series, for the Film Atlas. This part at the top is never shown.
+
+Start each one with two equals signs and the name, then write underneath. Leave a blank line between paragraphs.
+A name with nothing written under it stays hidden, so you can leave half-ideas here.
+
+  A director: the name is enough. Their page already has every film of theirs you've seen.
+  A series: add a line saying which films, either   Films: Alien; Aliens; Alien³   or   List: the name of one of your lists
+
+*Stars* make italics, and [[Film Title]] links to that film's page.
+The first three written ones show on the Film page's home; all of them show under Directors.
+
+== Béla Tarr
+

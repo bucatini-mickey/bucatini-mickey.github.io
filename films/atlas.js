@@ -1,7 +1,8 @@
 /* Film Atlas: the public edition of the Library's film book. Data from atlas.json (made on Rosemary by the Library's
    tools/make-site-atlas.mjs), picks-by-mood.json (my 3.5★+ films and their feel, from the film atlas) and recent.json
    (the latest diary, refreshed daily by tools/letterboxd.py). Routes are the hash: #home #lists #shelf-N(-K) #list-ID
-   #tag-TAG #event-N #ask #diary #film-N #map(-…), the last drawn by map.js. */
+   #tag-TAG #event-N #ask #diary(-YYYY-MM) #year-YYYY
+   #directors #director-NAME #series-NAME #rated-N #decade-N #country-NAME #film-N #map(-…), the last drawn by map.js. */
 {
 const $ = (s) => document.querySelector(s);
 const main = $('#main');
@@ -89,6 +90,70 @@ const films = (n) => `${n} film${n === 1 ? '' : 's'}`;
 const bars = (l) => { const top = Math.max(1, ...l.map((x) => x[1])), at = l.findIndex((x) => x[1] === top);
 	return `<div class="cols">${l.map(([k, n, h, say], i) => `<a href="${h}" aria-label="${esc(say)}: ${films(n)}"${i === at ? ' class="top"' : ''}><span class="col"><b>${n}</b><i${n ? '' : ' class="none"'} style="--n:${n / top}"></i></span><small>${k}</small></a>`).join('')}</div>`; };
 const lines = (l) => `<div class="lines">${l.map(([k, n, h]) => `<a href="${h}"><span>${esc(k)}</span><i><u style="width:${n / l[0][1] * 100}%"></u></i><b>${n}</b></a>`).join('')}</div>`;
+const stat = (n, t) => `<div><dd>${n}</dd><dt>${t}</dt></div>`;
+const lastDay = () => A.diary.reduce((a, d) => d.d > a ? d.d : a, '');
+function year(yr) {
+	const Y = A.diary.filter((d) => d.d.startsWith(yr)), ids = Y.map((d) => d.f), r = Y.filter((d) => d.r).map((d) => d.r);
+	const hours = Math.floor(ids.reduce((a, i) => a + rt(film(i)), 0) / 60), part = ids.some((i) => !rt(film(i)));
+	const months = MONTHS.map((m, k) => { const q = `${yr}-${String(k + 1).padStart(2, '0')}`; return [m[0], Y.filter((d) => d.d.startsWith(q)).length, `#diary-${q}`, m]; });
+	return { Y, ids, months, stats: stat(Y.length, 'watched') + stat(`${hours}${part ? '+' : ''}`, 'hours') + stat(r.length ? (r.reduce((a, b) => a + b, 0) / r.length).toFixed(1) : '–', 'average rating') + stat(Y.filter((d) => d.re).length, 'rewatches') };
+}
+// the best of a run of diary entries: by my stars as they stand, then a like, then the earlier watch; each film once
+const best = (l) => { const got = new Set(); const now = (d) => film(d.f).r ?? d.r ?? 0; return l.filter(now).sort((a, b) => now(b) - now(a) || (film(b.f).liked ? 1 : 0) - (film(a.f).liked ? 1 : 0) || a.d.localeCompare(b.d)).filter((d) => !got.has(d.f) && got.add(d.f)); };
+const fan = (l) => `<span class="fan">${l.map((i) => posterOf(film(i), 'm')).filter(Boolean).slice(0, 5).map((u) => `<img src="${esc(u)}" alt="" loading="lazy" decoding="async">`).join('')}</span>`;
+const over = (yr) => new Date().getFullYear() > Number(yr) || new Date() >= new Date(Number(yr), 11, 31);
+const reviewCard = (yr) => `<a class="feat" href="#year-${yr}">${fan(best(year(yr).Y.filter((d) => !d.re)).map((d) => d.f))}<b>${yr} in review</b><small>${over(yr) ? 'My year in films' : 'The year so far'}: the best, the longest, the oldest ›</small></a>`;
+// a challenge counts only the films I tagged for it. The tags come with each full export, not the daily refresh, so the
+// card says how far they run while the month is still going
+function challenge() {
+	const e = A.events[0], was = A.events[1]; if (!e) return '';
+	const now = lastDay().startsWith(e.on), n = e.f.length;
+	return `<a class="feat" href="#event-0">${fan([...e.f].reverse())}<b>${esc(e.n)}</b><small>${now ? `This month’s challenge: ${films(n)} by ${day(A.built)}` : `Latest challenge, ${esc(e.when)}: ${films(n)}`}${now && was ? `. ${esc(was.n)} reached ${was.f.length}` : ''} ›</small></a>`;
+}
+// ---------------------------------------------------------------- a year in review: #year-2026
+function review(yr) {
+	const { Y, ids, stats, months } = year(yr); if (!Y.length) return '<p>No films in the diary for that year.</p>';
+	const fresh = Y.filter((d) => !d.re), all = best(fresh), five = all.filter((d) => film(d.f).r === 5), top = five.length >= 5 ? five : all.slice(0, 10), uniq = [...new Set(ids)], timed = uniq.filter((i) => rt(film(i))), aged = uniq.filter((i) => film(i).y);
+	const end = (l, k) => l.reduce((a, b) => k(film(b)) > k(film(a)) ? b : a, l[0]), time = (m) => m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`;
+	const days = new Map(); for (const d of Y) days.set(d.d, (days.get(d.d) ?? 0) + 1); const [bd, bn] = [...days].sort((a, b) => b[1] - a[1])[0];
+	const fact = (t, i, v) => i == null ? '' : `<a href="${fLink(i)}">${img(film(i), 's', 'pp')}<span><small>${t}</small><b>${esc(film(i).t)}</b><small>${v}</small></span></a>`;
+	const dirs = tally(ids, dirOf).slice(0, 7), years = [...new Set(A.diary.map((d) => d.d.slice(0, 4)))].sort().reverse(), mon = months.map((m, k) => [m[3], best(fresh.filter((d) => Number(d.d.slice(5, 7)) === k + 1))[0]]).filter((x) => x[1]);
+	const line = [...Y].map((d, k) => [d, k]).sort((a, b) => a[0].d.localeCompare(b[0].d) || b[1] - a[1]).map((x) => x[0]);
+	return `<p class="crumbs"><a href="#home">Home</a><span>›</span></p><h2>${yr} in review</h2>${over(yr) ? '' : '<p class="sub">So far. It fills in until the year ends.</p>'}<dl class="stats wide">${stats}</dl>${bars(months)}
+	<h2>${five.length >= 5 ? 'Five stars, first time' : 'The best, new to me'}</h2><div class="grid ten">${top.map((d) => card(d.f)).join('')}</div>
+	<h2>A film for each month</h2><div class="grid ten">${mon.map(([m, d]) => `<div class="mon"><small>${m}</small>${card(d.f)}</div>`).join('')}</div>
+	<h2>Ends of the scale</h2><div class="facts">${fact('Longest', timed.length ? end(timed, rt) : null, timed.length ? time(rt(film(end(timed, rt)))) : '')}${fact('Shortest', timed.length ? end(timed, (f) => -rt(f)) : null, timed.length ? time(rt(film(end(timed, (f) => -rt(f))))) : '')}${fact('Oldest', end(aged, (f) => -f.y), film(end(aged, (f) => -f.y)).y)}${fact('First of the year', line[0].f, day(line[0].d))}${fact(over(yr) ? 'Last of the year' : 'Latest', line[line.length - 1].f, day(line[line.length - 1].d))}<a href="#diary-${bd.slice(0, 7)}"><span><small>Busiest day</small><b>${day(bd)}</b><small>${films(bn)}</small></span></a></div>
+	<div class="dash"><section><h2>Most watched directors</h2>${lines(dirs.map(([d, n]) => [d, n, dLink(d)]))}</section><section><h2>Where they’re from</h2>${lines(tally(uniq, from).slice(0, 7).map(([c, n]) => [c, n, `#country-${encodeURIComponent(c)}`]))}</section></div>
+	<p class="step">${years.map((y) => y === yr ? `<b>${y}</b>` : `<a href="#year-${y}">${y}</a>`).join('')}</p>`;
+}
+// ---------------------------------------------------------------- directors, and what I have written about them or a series
+// films/notes.txt holds the writing: "== Name", then text; a series also says which films ("Films: A; B" or "List: its-id").
+// A name with no text under it is not shown.
+let NOTES = [];
+const dLink = (n) => `#director-${encodeURIComponent(n)}`;
+const namesOf = (f) => dirOf(f).split(/, | \/ | & /).filter(Boolean);
+const byDirector = (n) => seenAll().filter((i) => namesOf(film(i)).some((x) => plain(x) === plain(n)));
+function readNotes(t) {
+	return t.replace(/\r/g, '').split(/^== */m).slice(1).map((b) => { const [n, ...rest] = b.split('\n'); let fs = null;
+		const body = rest.filter((l) => { const m = /^(films|list): *(.+)$/i.exec(l); if (!m) return true;
+			if (m[1].toLowerCase() === 'list') fs = A.lists.find((l) => l.id === m[2].trim() || plain(l.n) === plain(m[2]))?.f ?? [];
+			else fs = m[2].split(';').map((t) => A.F.findIndex((f) => plain(f.t) === plain(t))).filter((i) => i >= 0); return false; }).join('\n').trim();
+		return { n: n.trim(), body, fs }; }).filter((x) => x.n && x.body);
+}
+const noteHtml = (t) => esc(t).replace(/\[\[(.+?)\]\]/g, (_, n) => { const i = A.F.findIndex((f) => plain(esc(f.t)) === plain(n)); return i < 0 ? n : `<a href="${fLink(i)}">${n}</a>`; }).replace(/\*([^*\n]+)\*/g, '<i>$1</i>').split(/\n\s*\n/).map((p) => `<p>${p.replace(/\n/g, '<br>')}</p>`).join('');
+const noteFilms = (x) => x.fs ?? byDirector(x.n), noteLink = (x) => x.fs ? `#series-${encodeURIComponent(x.n)}` : dLink(x.n);
+const noteCards = (n) => NOTES.length ? `<h2>In my words</h2><div class="dash cards">${NOTES.slice(0, n).map((x) => { const p = x.body.replace(/\[\[|\]\]|\*/g, ''); return `<a class="feat" href="${noteLink(x)}">${fan(noteFilms(x))}<b>${esc(x.n)}</b><small class="say">${esc(p.length > 190 ? p.slice(0, 190).replace(/\s+\S*$/, '') + '…' : p)}</small></a>`; }).join('')}</div>` : '';
+function person(n, series) {
+	const x = NOTES.find((x) => plain(x.n) === plain(n) && !!x.fs === series), l = series ? x?.fs ?? [] : byDirector(n), name = x?.n ?? l.flatMap((i) => namesOf(film(i))).find((d) => plain(d) === plain(n)) ?? n;
+	const r = l.map((i) => film(i).r).filter(Boolean), s = l.filter((i) => film(i).seen).length;
+	return `<p class="crumbs"><a href="#directors">Directors</a><span>›</span></p><h2>${esc(name)}</h2><p class="sub">${films(s)} seen${r.length ? `, ${(r.reduce((a, b) => a + b, 0) / r.length).toFixed(1)} average` : ''}</p>${x ? `<div class="note">${noteHtml(x.body)}</div>` : ''}
+	<div class="grid ten">${(series ? l : l.sort((a, b) => (film(b).r ?? 0) - (film(a).r ?? 0) || film(a).y - film(b).y)).map((i) => card(i)).join('')}</div>`;
+}
+function directors() {
+	const m = new Map(); for (const i of seenAll()) for (const d of namesOf(film(i))) { if (!m.has(d)) m.set(d, []); m.get(d).push(i); }
+	const avg = (l) => { const r = l.map((i) => film(i).r).filter(Boolean); return r.length ? (r.reduce((a, b) => a + b, 0) / r.length).toFixed(1) : ''; };
+	return `${noteCards(99)}<h2>Directors</h2><p class="sub">Everyone I’ve seen three or more films by, with my average.</p><ul class="rows">${[...m].filter((x) => x[1].length > 2).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])).map(([d, l]) => `<li><a href="${dLink(d)}"><span class="t">${esc(d)}<i>${films(l.length)}</i></span><span class="gold">${avg(l) && avg(l) + '★'}</span></a></li>`).join('')}</ul>`;
+}
 let loved = -1;
 function one() {
 	const l = seenAll().filter((i) => A.F[i].r >= 4.5 && i !== loved); if (!l.length) return '';
@@ -97,22 +162,21 @@ function one() {
 }
 function home() {
 	const all = seenAll(), rated = all.filter((i) => A.F[i].r), mean = (l) => (l.reduce((a, b) => a + b, 0) / (l.length || 1)).toFixed(1);
-	const yr = A.diary.reduce((a, d) => d.d > a ? d.d : a, '').slice(0, 4), Y = A.diary.filter((d) => d.d.startsWith(yr)), ids = Y.map((d) => d.f);
-	const hours = Math.floor(ids.reduce((a, i) => a + rt(film(i)), 0) / 60), part = ids.some((i) => !rt(film(i))), re = Y.filter((d) => d.re).length;
-	const months = MONTHS.map((m, k) => { const q = `${yr}-${String(k + 1).padStart(2, '0')}`; return [m[0], Y.filter((d) => d.d.startsWith(q)).length, `#diary-${q}`, m]; });
+	const yr = lastDay().slice(0, 4), { Y, ids, stats, months } = year(yr);
 	const rate = Array.from({ length: 10 }, (_, k) => (k + 1) / 2).map((v) => [v % 1 ? (v > 1 ? Math.floor(v) : '') + '½' : v, rated.filter((i) => A.F[i].r === v).length, `#rated-${v}`, v === .5 ? 'Half a star' : `${v} star${v === 1 ? '' : 's'}`]);
 	const dec = tally(all, (f) => f.y && Math.floor(f.y / 10) * 10), first = Math.min(...dec.map((d) => d[0])), last = Math.max(...dec.map((d) => d[0]));
 	const decs = []; for (let d = first; d <= last; d += 10) decs.push([d, dec.find((x) => x[0] === d)?.[1] ?? 0, `#decade-${d}`, `${d}s`]);
-	const dirs = tally(ids, dirOf).slice(0, 3), stat = (n, t) => `<div><dd>${n}</dd><dt>${t}</dt></div>`;
+	const dirs = tally(ids, dirOf).slice(0, 3);
 	const latest = [...A.diary].map((d, k) => [d, k]).sort((a, b) => b[0].d.localeCompare(a[0].d) || a[1] - b[1]).slice(0, 8).map((x) => x[0]);
 	return `<h2 class="first">Four favourites</h2><div class="grid favs">${A.fav.map((i) => card(i, true)).join('')}</div>
-	<div class="dash"><section><h2>${yr} in film</h2><dl class="stats">${stat(Y.length, 'watched')}${stat(`${hours}${part ? '+' : ''}`, 'hours')}${stat(mean(Y.filter((d) => d.r).map((d) => d.r)), 'average rating')}${stat(re, 'rewatches')}</dl>
-	${bars(months)}${dirs.length ? `<p class="cap2">Most watched: ${dirs.map(([d, n]) => `${esc(d)} (${n})`).join(', ')}</p>` : ''}</section>
+	<div class="dash"><section><h2>${yr} in film</h2><dl class="stats">${stats}</dl>
+	${bars(months)}${dirs.length ? `<p class="cap2">Most watched: ${dirs.map(([d, n]) => `<a href="${dLink(d)}">${esc(d)}</a> (${n})`).join(', ')}. <a href="#directors">All directors ›</a></p>` : ''}</section>
 	<section><h2>Every rating</h2><dl class="stats">${stat(rated.length, 'rated')}${stat(mean(rated.map((i) => A.F[i].r)), 'average')}${stat(rate[9][1], 'with five stars')}</dl>${bars(rate)}<p class="cap2">Stars, half to five. Tap a bar for its films.</p></section></div>
+	<div class="dash cards">${reviewCard(yr)}${challenge()}</div>
 	<h2>Recently</h2><div class="reel">${latest.map((d) => { const f = film(d.f), p = img(f, 'm'); return `<a href="${fLink(d.f)}">${p ? `<span class="poster">${p}</span>` : `<span class="card"><b>${esc(f.t)}</b></span>`}<b>${esc(f.t)}</b><small>${day(d.d)} <span class="gold">${stars(d.r)}</span></small></a>`; }).join('')}</div>
 	<p class="seeall"><a href="#diary">The whole diary ›</a></p>
 	<div class="dash"><section><h2>When they were made</h2>${bars(decs)}</section><section><h2>Where they’re from</h2>${lines(tally(all, from).slice(0, 7).map(([c, n]) => [c, n, `#country-${encodeURIComponent(c)}`]))}</section></div>
-	<h2>One I love</h2><div class="one"><div id="one">${one()}</div><p><button class="btn small" id="again" type="button">Another</button> <a class="btn small" href="#ask">Ask me for a film</a></p></div>`;
+	${noteCards(3)}<h2>One I love</h2><div class="one"><div id="one">${one()}</div><p><button class="btn small" id="again" type="button">Another</button> <a class="btn small" href="#ask">Ask me for a film</a></p></div>`;
 }
 main.addEventListener('click', (e) => { if (e.target.closest('#again')) $('#one').innerHTML = one(); });
 // the films behind one bar
@@ -140,7 +204,7 @@ function tree(cur, sub) {
 		const gs = groupsOf(s);
 		if (gs.length < 2) return `<li class="leaf">${leaf(`#shelf-${n}`, s.t, shelfCount(s), cur === n)}</li>`;
 		return `<li><details data-k="s${n}"${cur === n || isOpen('s' + n) ? ' open' : ''}><summary>${esc(s.t)}${cnt(shelfCount(s))}</summary><ul>${gs.map((g, k) => `<li>${leaf(`#shelf-${n}-${k}`, g.t, g.l.length, cur === n && sub === k)}</li>`).join('')}</ul></details></li>`;
-	}).join('')}<li class="leaf">${leaf('#events', 'Challenges', A.events.length, cur === 'events')}</li><li class="leaf">${leaf('#tags', 'Tags', '', cur === 'tags')}</li></ul></nav>`;
+	}).join('')}<li class="leaf">${leaf('#events', 'Challenges', A.events.length, cur === 'events')}</li><li class="leaf">${leaf('#directors', 'Directors', '', false)}</li><li class="leaf">${leaf('#tags', 'Tags', '', cur === 'tags')}</li></ul></nav>`;
 }
 const beside = (cur, sub, head, body) => `${searchBox}<div class="lwrap">${tree(cur, sub)}<div id="res">${head}${body}</div></div>`;
 const ltitle = (over, t, n) => `<p class="ltitle">${over ? `<span>${esc(over)}</span>` : ''}<b>${esc(t)}</b>${n !== '' ? `<i>${n}</i>` : ''}</p>`;
@@ -150,7 +214,7 @@ function folds() {
 	return `${searchBox}<div id="res" class="folds">${A.shelves.map((s, n) => {
 		const gs = groupsOf(s);
 		return sec(`s${n}`, s.t, shelfCount(s), gs.length > 1 ? gs.map((g, k) => sec(`s${n}g${k}`, g.t, g.l.length, cards(g.l))).join('') : cards(gs[0].l));
-	}).join('')}${sec('ev', 'Challenges', A.events.length, `<div class="lists">${eventCards()}</div>`)}<a class="flink" href="#tags"><b>Tags</b><i>›</i></a></div>`;
+	}).join('')}${sec('ev', 'Challenges', A.events.length, `<div class="lists">${eventCards()}</div>`)}<a class="flink" href="#directors"><b>Directors</b><i>›</i></a><a class="flink" href="#tags"><b>Tags</b><i>›</i></a></div>`;
 }
 const strip = (fs) => { const ps = fs.map((i) => posterOf(film(i), 's')).filter(Boolean).slice(0, 5); return ps.length ? `<span class="strip">${ps.map((u) => `<img src="${esc(u)}" alt="" loading="lazy" decoding="async">`).join('')}</span>` : ''; };
 // director rankings: the director's photo from Wikipedia in place of the first film's still. The director is the one
@@ -268,17 +332,37 @@ function event(n) {
 	return `<p class="crumbs"><a href="#events">Challenges and events</a></p><h2 style="margin-top:8px">${esc(e.n)}</h2><p class="sub">${esc(e.when ? e.when + ' · ' : '')}${e.f.length} films</p>
 	<ul class="rows">${watched.filter((d) => !seen.has(d.f) && seen.add(d.f)).map((d) => row(d.f, null, `<span class="d">${day(d.d)}</span>`)).join('')}</ul>`;
 }
-function diary() {
+// a month of posters laid out as a calendar, or the whole diary as a list; the choice is remembered. A day opens to its films.
+let look = 'calendar'; try { look = localStorage.getItem('bm-film-diary') || look; } catch (e) {}
+function diary(q) {
 	const by = new Map();
 	for (const d of A.diary) { const k = d.d.slice(0, 7); if (!by.has(k)) by.set(k, []); by.get(k).push(d); }
-	return [...by].sort((a, b) => b[0].localeCompare(a[0])).map(([k, ds]) => `<div class="month" id="m-${k}">${MONTHS[Number(k.slice(5)) - 1]} ${k.slice(0, 4)}</div><ul class="rows">${ds.sort((a, b) => b.d.localeCompare(a.d)).map((d) => row(d.f, null, `<span class="d">${day(d.d)}</span>`)).join('')}</ul>`).join('');
+	const keys = [...by.keys()].sort(), name = (k) => `${MONTHS[Number(k.slice(5)) - 1]} ${k.slice(0, 4)}`;
+	const seg = `<div class="seg" role="group" aria-label="How to show the diary">${['calendar', 'list'].map((v) => `<button type="button" data-look="${v}" aria-pressed="${look === v}">${v === 'list' ? 'List' : 'Calendar'}</button>`).join('')}</div>`;
+	if (look === 'list') { if (q) land = `#m-${q}`; return `<div class="dhead">${seg}</div>` + keys.reverse().map((k) => `<div class="month" id="m-${k}">${name(k)}</div><ul class="rows">${by.get(k).sort((a, b) => b.d.localeCompare(a.d)).map((d) => row(d.f, null, `<span class="d">${day(d.d)}</span>`)).join('')}</ul>`).join(''); }
+	const k = /^\d{4}-(0[1-9]|1[0-2])$/.test(q) ? q : keys[keys.length - 1], [y, m] = k.split('-').map(Number), n = new Date(y, m, 0).getDate(), pad = (new Date(y, m - 1, 1).getDay() + 6) % 7, mine = by.get(k) ?? [];
+	const prev = keys.filter((x) => x < k).pop(), next = keys.find((x) => x > k), go = (x, t, l) => x ? `<a href="#diary-${x}" aria-label="${l}, ${name(x)}">${t}</a>` : `<span aria-hidden="true">${t}</span>`;
+	const cell = (d) => { const l = mine.filter((e) => Number(e.d.slice(8)) === d).sort((a, b) => (b.r ?? 0) - (a.r ?? 0)), wd = `style="grid-column:${(pad + d - 1) % 7 + 1}"`; if (!l.length) return `<div class="day" ${wd}><small>${d}</small></div>`;
+		const f = film(l[0].f), p = img(f, 'm'); return `<button type="button" class="day on" ${wd} data-day="${d}" aria-expanded="false" aria-label="${d} ${MONTHS[m - 1]}: ${esc(l.map((e) => film(e.f).t).join(', '))}">${p || `<span class="noposter">${esc(f.t)}</span>`}<small>${d}</small>${l.length > 1 ? `<em>${l.length}</em>` : ''}<b><span>${esc(f.t)}</span></b></button>`; };
+	return `<div class="dhead"><p class="mnav">${go(prev, '‹', 'Earlier')}<b>${name(k)}</b>${go(next, '›', 'Later')}</p>${seg}</div><p class="sub">${films(mine.length)}. Tap a day for its films.</p>
+	<div class="cal" data-month="${k}">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => `<span class="wd">${d}</span>`).join('')}${Array.from({ length: n }, (_, i) => cell(i + 1)).join('')}</div>`;
 }
+main.addEventListener('click', (e) => {
+	const v = e.target.closest('[data-look]'), b = e.target.closest('[data-day]');
+	if (v) { look = v.dataset.look; try { localStorage.setItem('bm-film-diary', look); } catch (e) {} route(); if (look === 'list') settle(); return; }
+	if (!b) return;
+	const cal = b.parentElement, was = b.getAttribute('aria-expanded') === 'true';
+	cal.querySelector('.open')?.remove(); cal.querySelectorAll('[aria-expanded=true]').forEach((x) => x.setAttribute('aria-expanded', 'false')); if (was) return;
+	const d = Number(b.dataset.day), col = parseInt(b.style.gridColumn), days = [...cal.querySelectorAll('.day')], last = days[Math.min(days.length, d + 7 - col) - 1];
+	b.setAttribute('aria-expanded', 'true');
+	last.insertAdjacentHTML('afterend', `<ul class="rows open">${A.diary.filter((x) => x.d === `${cal.dataset.month}-${String(d).padStart(2, '0')}`).map((x) => `<li><a href="${fLink(x.f)}">${thumb(film(x.f))}<span class="t">${esc(film(x.f).t)}<i>${esc(film(x.f).y ?? '')}${x.re ? ', rewatch' : ''}</i></span><span class="gold">${stars(x.r)}</span></a></li>`).join('')}</ul>`);
+});
 function filmPage(i) {
 	const f = film(i);
 	if (!f) return '';
-	const ls = listsOf(i), m = [f.y, f.dir, f.rt && `${f.rt} min`, f.c].filter(Boolean);
+	const ls = listsOf(i), m = [f.y, namesOf(f).map((d) => `<a href="${dLink(d)}">${esc(d)}</a>`).join(', '), rt(f) && `${rt(f)} min`, esc(f.c || from(f))].filter(Boolean);
 	const big = posterOf(f, 'l');
-	return `<div class="film${big ? ' has' : ''}"${big ? ` style="--bd:url('${esc(big)}')"` : ''}>${big ? `<img class="fp" src="${esc(big)}" alt="${esc(f.t)} poster">` : ''}<div class="fi"><h1>${esc(f.t)}</h1><p class="m">${esc(m.join(' · '))}</p>${f.r ? `<div class="st">${stars(f.r)}${f.liked ? ' <span style="color:#d0503f">♥</span>' : ''}</div>` : f.seen ? '' : '<p class="m">Not seen yet</p>'}
+	return `<div class="film${big ? ' has' : ''}"${big ? ` style="--bd:url('${esc(big)}')"` : ''}>${big ? `<img class="fp" src="${esc(big)}" alt="${esc(f.t)} poster">` : ''}<div class="fi"><h1>${esc(f.t)}</h1><p class="m">${m.join(' · ')}</p>${f.r ? `<div class="st">${stars(f.r)}${f.liked ? ' <span style="color:#d0503f">♥</span>' : ''}</div>` : f.seen ? '' : '<p class="m">Not seen yet</p>'}
 	${f.tg?.length ? `<div class="tags">${f.tg.map(tagChip).join('')}</div>` : ''}<p><a class="lb" href="${esc(lbUrl(f))}" rel="noopener">On Letterboxd ↗</a>${f.seen ? ` · <a class="lb" href="#map-film-${i}">On the map</a>` : ''}</p></div></div>
 	${(f.rv ?? []).map((r) => `<div class="review">${sanitize(r.x)}<br><small>${esc(day(r.d))} ${esc(r.d?.slice(0, 4) ?? '')}</small></div>`).join('')}
 	${ls.length ? `<h3>In ${ls.length} list${ls.length > 1 ? 's' : ''}</h3><div class="lists">${ls.map(listCard).join('')}</div>` : ''}`;
@@ -423,7 +507,11 @@ function route() {
 	else if (h === 'events') html = events();
 	else if (h.startsWith('event-')) html = event(Number(h.slice(6)));
 	else if (h === 'ask') html = ask();
-	else if (/^diary(-|$)/.test(h)) { html = diary(); if (h[5]) land = `#m-${h.slice(6)}`; }
+	else if (/^diary(-|$)/.test(h)) html = diary(h.slice(6));
+	else if (h.startsWith('year-')) html = review(h.slice(5));
+	else if (h === 'directors') html = directors();
+	else if (h.startsWith('director-')) html = person(h.slice(9), false);
+	else if (h.startsWith('series-')) html = person(h.slice(7), true);
 	else if (h.startsWith('rated-')) { const v = Number(h.slice(6)); html = group(v === .5 ? 'Half a star' : `${v} star${v === 1 ? '' : 's'}`, seenAll().filter((i) => A.F[i].r === v)); }
 	else if (h.startsWith('decade-')) { const v = Number(h.slice(7)); html = group(`${v}s`, seenAll().filter((i) => Math.floor(A.F[i].y / 10) * 10 === v)); }
 	else if (h.startsWith('country-')) html = group(h.slice(8), seenAll().filter((i) => from(A.F[i]) === h.slice(8)));
@@ -488,8 +576,9 @@ Promise.all([
 	fetch('stills.json').then((r) => r.json()).catch(() => ({})),
 	fetch('poster-picks.json').then((r) => r.json()).catch(() => ({})),
 	fetch('tmdb-extra.json').then((r) => r.json()).catch(() => ({})),
-	fetch('facts.json').then((r) => r.json()).catch(() => ({}))
-]).then(([a, p, rec, ps, sts, chosen, extra, facts]) => {
+	fetch('facts.json').then((r) => r.json()).catch(() => ({})),
+	fetch('notes.txt').then((r) => r.ok ? r.text() : '').catch(() => '')
+]).then(([a, p, rec, ps, sts, chosen, extra, facts, notes]) => {
 	EXTRA = extra ?? {};
 	A = a;
 	let mine = {}; try { mine = JSON.parse(localStorage.getItem('bm-film-posters')) ?? {}; } catch (e) {}
@@ -499,6 +588,7 @@ Promise.all([
 	A.at = new Map(A.F.map((f, i) => [`${f.t}|${f.y ?? ''}`, i]));
 	latest(rec?.films ?? []);
 	for (const f of A.F) f.fx = facts?.[`${f.t}|${f.y ?? ''}`]; // [minutes, director, country], for the films the export has no details of
+	NOTES = readNotes(notes);
 	if (p) { const c = Object.fromEntries(p.cols.map((k, i) => [k, i])); ASK = p.F.map((x) => { const i = A.at.get(`${x[c.t]}|${x[c.y]}`); return { t: x[c.t], y: x[c.y], rt: x[c.rt], r: x[c.r], liked: x[c.liked], dir: x[c.dir], c: x[c.c], g: x[c.g] ?? [], mv: x[c.mv] ?? [], surreal: x[c.surreal], dark: x[c.dark], hard: x[c.hard], tg: i != null ? A.F[i].tg : undefined }; }); }
 	$('#meta').innerHTML = `<span>${seenAll().length} films</span><span>${A.counts.lists} lists</span><a href="https://letterboxd.com/${esc(A.user.toLowerCase())}/" rel="noopener">${esc(A.user)} on Letterboxd ↗</a>`;
 	route(); settle();

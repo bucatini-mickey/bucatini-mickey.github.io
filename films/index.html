@@ -392,6 +392,44 @@ nav.tabs a[aria-current=page]{border-image:linear-gradient(90deg,var(--sun),colo
   .reel{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -16px;padding:0 16px;scroll-padding:16px;gap:10px}
   .reel a{flex:0 0 92px;scroll-snap-align:start}.reel>a>b{font-size:15px}
 }
+
+/* ---- cards that lead somewhere (the year, a challenge, my writing), the year's page, and the diary as a calendar */
+.feat{display:grid;gap:8px;align-content:start;padding:18px 20px;border:1px solid var(--line);border-radius:10px;background:var(--surface);text-decoration:none}
+.feat:hover{border-color:var(--gold)}
+.feat b{font:500 26px/1.1 var(--f-t);margin-top:4px}.feat small{color:var(--dim);font-size:14px;line-height:1.45}.feat .say{font:400 17px/1.45 var(--f-t);color:var(--ink)}
+
+.fan{display:flex;height:96px}.fan img{height:96px;width:64px;object-fit:cover;border-radius:4px;margin-right:-14px;box-shadow:3px 0 10px rgba(0,0,0,.45)}
+.dash.cards{gap:16px;margin-top:28px}h2+.dash.cards{margin-top:12px}
+.cap2 a{color:inherit}.film .m a{color:inherit}
+.stats.wide{gap:12px 48px;margin:18px 0}.stats.wide dd{font-size:44px}
+.grid.ten{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+.mon small{display:block;color:var(--dim);font-size:13px;margin-bottom:6px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 24px}
+.facts a{display:flex;gap:12px;align-items:center;text-decoration:none}.facts .pp{width:48px;flex:none;border-radius:4px}
+.facts b{display:block;font:500 20px/1.15 var(--f-t)}.facts small{color:var(--dim);font-size:13px}
+.note{max-width:62ch;font:400 20px/1.5 var(--f-t);margin:16px 0 26px}.note p{margin:0 0 .8em}.note a{color:var(--acc)}
+.dhead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 16px;margin-top:22px}.dhead .seg{margin:0}
+.mnav{display:flex;align-items:center;gap:6px;margin:0}.mnav b{font:500 28px/1.1 var(--f-t);min-width:7.2em;text-align:center}
+.mnav a,.mnav span{width:44px;height:44px;display:grid;place-items:center;font-size:28px;line-height:1;text-decoration:none;border-radius:50%}.mnav span{opacity:.25}.mnav a:hover{background:var(--surface)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:14px}
+.wd{font-size:12px;color:var(--dim);text-align:center}
+.day{position:relative;aspect-ratio:2/3;border-radius:5px;background:color-mix(in srgb,var(--surface) 60%,transparent);border:0;padding:0;overflow:hidden;display:block;width:100%;text-align:left}
+.day>small{position:absolute;left:0;top:0;padding:3px 7px;font-size:12px;line-height:1.3;color:var(--dim)}
+.day.on{cursor:pointer;background:var(--cloth)}.day.on>small,.day em{background:rgba(10,14,18,.82);color:#f3f1ea;border-radius:0 0 5px 0}
+.day em{position:absolute;right:0;top:0;padding:3px 7px;font:600 12px/1.3 var(--f-ui);border-radius:0 0 0 5px;color:#ffd98a}
+.day img{width:100%;height:100%;object-fit:cover;display:block}
+.day>b{position:absolute;inset:auto 0 0;padding:26px 8px 7px;font:500 15px/1.12 var(--f-t);color:#f3f1ea;background:linear-gradient(transparent,rgba(5,8,10,.92))}
+.noposter{position:absolute;inset:26px 6px auto;font:500 13px/1.15 var(--f-t);color:#ecebe7;overflow-wrap:anywhere}
+.day[aria-expanded=true]{outline:2px solid var(--gold);outline-offset:2px}
+.cal .open{grid-column:1/-1;margin:2px 0 8px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:0 12px}.cal .open li:last-child{border:0}
+.day>b span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+@media (max-width:700px){
+  .dash.cards{gap:10px;margin-top:22px}.feat{padding:14px 16px}.fan,.fan img{height:84px}.fan img{width:56px}.feat b{font-size:23px}
+  .stats.wide{gap:10px}.stats.wide dd{font-size:30px}.grid.ten{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px}
+  .facts{grid-template-columns:minmax(0,1fr);gap:14px}
+  .grid.ten .poster .cap{display:flex;padding:22px 7px 6px}.grid.ten .poster .cap b{font-size:14px}.grid.ten .poster .cap .st{font-size:10px}
+  .cal{gap:4px;margin:12px -8px 0}.day>b{display:none}.day>small,.day em{padding:1px 5px;font-size:11px}.noposter{font-size:10px;inset:20px 3px auto}.mnav b{font-size:23px}
+}
 </style>
 </head>
 <body>
@@ -423,7 +461,7 @@ nav.tabs a[aria-current=page]{border-image:linear-gradient(90deg,var(--sun),colo
   <main id="main" aria-live="polite"></main>
   <footer>From my Letterboxd, with the diary refreshed daily. Film details from Wikidata and TMDB. Banner backdrops and the map’s film data from TMDB: this product uses the TMDB API but is not endorsed or certified by TMDB.</footer>
 </div>
-<script src="atlas.js?v=20261228a" defer></script>
+<script src="atlas.js?v=20261228b" defer></script>
 <script src="grove.js?v=20261222b" defer></script>
 <script src="../assets/bar.js" defer></script>
 </body>
