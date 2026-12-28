@@ -36,14 +36,22 @@ def main():
             'rev': review,
         })
     out = os.path.join(root, 'films', 'recent.json')
-    new = json.dumps({'user': USER, 'films': items}, ensure_ascii=False, separators=(',', ':'))
     old = open(out, encoding='utf-8').read() if os.path.exists(out) else ''
+    items += older(json.loads(old).get('films', []) if old else [], items)
+    new = json.dumps({'user': USER, 'films': items}, ensure_ascii=False, separators=(',', ':'))
     if new != old:
         open(out, 'w', encoding='utf-8').write(new)
         print(len(items), 'films written to films/recent.json')
     else:
         print('no change')
     keep_posters(root, items)
+
+def older(before, items):
+    # the feed drops films after a while; those from before its oldest entry are kept (the newest 400), so the Film
+    # page's counts have no gap between the last full export and today
+    if not items: return before
+    have, first = {(f['slug'], f['w']) for f in items}, min(f['w'] for f in items)
+    return [f for f in before if f['w'] <= first and (f['slug'], f['w']) not in have][:max(0, 400 - len(items))]
 
 def keep_posters(root, items):
     # every film that comes through the feed leaves its poster in films/posters.json (slug: ["Title|Year", path]),

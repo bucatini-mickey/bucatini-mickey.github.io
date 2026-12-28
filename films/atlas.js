@@ -9,7 +9,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const stars = (r) => r ? '★'.repeat(Math.floor(r)) + (r % 1 ? '½' : '') : '';
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const day = (d) => { const [y, m, dd] = (d || '').split('-').map(Number); return y ? `${dd} ${MONTHS[m - 1].slice(0, 3)}` : ''; };
-let A, ASK, RECENT = [], POSTERS = {}, CHOSEN = {};
+let A, ASK, POSTERS = {}, CHOSEN = {};
 
 // ---------------------------------------------------------------- theme switch in the site bar
 const mode = $('#mode');
@@ -79,15 +79,44 @@ const listsOf = (() => { let m; return (i) => { if (!m) { m = new Map(); A.lists
 const shelfOf = (li) => { for (const [si, s] of A.shelves.entries()) { const gs = groupsOf(s); for (const [gi, g] of gs.entries()) if (g.l.includes(li)) return [si, s, gs.length > 1 ? gi : -1, g]; } return [-1, null, -1, null]; };
 
 // ---------------------------------------------------------------- pages
-// Home stays short: the four favourites, the two ways in, and the latest watches. The shelves, challenges and tags
-// live on the Lists tab.
-function home() {
-	const recent = RECENT.slice(0, 6);
-	return `<h2>Four favourites</h2><div class="grid">${A.fav.map((i) => card(i, true)).join('')}</div>
-	<div class="bar2"><a class="btn pri" href="#ask">Ask me for a film</a><a class="btn" href="#lists">Browse the lists</a><a class="btn" href="#map">Explore the map</a></div>
-	${recent.length ? `<h2>Recently</h2><ul class="rows">${recent.map((r) => { const i = A.at.get(`${r.t}|${r.y}`); const inner = `<span class="d">${day(r.w)}</span>${thumb(r)}<span class="t">${esc(r.t)}<i>${esc(r.y)}</i></span><span class="r">${stars(r.r)}</span>`; return `<li>${i != null ? `<a href="${fLink(i)}">${inner}</a>` : `<a href="${esc(r.link)}" rel="noopener">${inner}</a>`}</li>`; }).join('')}</ul>
-	<p class="seeall"><a href="#diary">The whole diary ›</a></p>` : ''}`;
+// Home, top to bottom: the four favourites, the year in numbers, every rating I have given, the latest watches, where and
+// when the films come from, and one I love to watch next. Every bar opens the films it counts.
+const seenAll = () => A.F.map((f, i) => i).filter((i) => A.F[i].seen);
+const rt = (f) => f.rt || f.fx?.[0] || 0, dirOf = (f) => f.dir || f.fx?.[1] || '', from = (f) => f.fx?.[2] || f.c?.split(' / ')[0] || '';
+const tally = (l, k) => { const m = new Map(); for (const i of l) { const v = k(A.F[i]); if (v) m.set(v, (m.get(v) ?? 0) + 1); } return [...m].sort((a, b) => b[1] - a[1]); };
+const films = (n) => `${n} film${n === 1 ? '' : 's'}`;
+// upright bars: [label under it, count, link, spoken name]; the tallest wears its number, the rest show theirs when pointed at
+const bars = (l) => { const top = Math.max(1, ...l.map((x) => x[1])), at = l.findIndex((x) => x[1] === top);
+	return `<div class="cols">${l.map(([k, n, h, say], i) => `<a href="${h}" aria-label="${esc(say)}: ${films(n)}"${i === at ? ' class="top"' : ''}><span class="col"><b>${n}</b><i${n ? '' : ' class="none"'} style="--n:${n / top}"></i></span><small>${k}</small></a>`).join('')}</div>`; };
+const lines = (l) => `<div class="lines">${l.map(([k, n, h]) => `<a href="${h}"><span>${esc(k)}</span><i><u style="width:${n / l[0][1] * 100}%"></u></i><b>${n}</b></a>`).join('')}</div>`;
+let loved = -1;
+function one() {
+	const l = seenAll().filter((i) => A.F[i].r >= 4.5 && i !== loved); if (!l.length) return '';
+	loved = l[Math.floor(Math.random() * l.length)]; const f = film(loved), p = posterOf(f, 'm');
+	return `<a class="onep" href="${fLink(loved)}">${p ? `<img class="pp" src="${esc(p)}" alt="" loading="lazy" decoding="async">` : ''}<span><b>${esc(f.t)}</b><small>${esc([f.y, dirOf(f), rt(f) && rt(f) + ' min'].filter(Boolean).join(' · '))}</small><span class="gold">${stars(f.r)}</span></span></a>`;
 }
+function home() {
+	const all = seenAll(), rated = all.filter((i) => A.F[i].r), mean = (l) => (l.reduce((a, b) => a + b, 0) / (l.length || 1)).toFixed(1);
+	const yr = A.diary.reduce((a, d) => d.d > a ? d.d : a, '').slice(0, 4), Y = A.diary.filter((d) => d.d.startsWith(yr)), ids = Y.map((d) => d.f);
+	const hours = Math.floor(ids.reduce((a, i) => a + rt(film(i)), 0) / 60), part = ids.some((i) => !rt(film(i))), re = Y.filter((d) => d.re).length;
+	const months = MONTHS.map((m, k) => { const q = `${yr}-${String(k + 1).padStart(2, '0')}`; return [m[0], Y.filter((d) => d.d.startsWith(q)).length, `#diary-${q}`, m]; });
+	const rate = Array.from({ length: 10 }, (_, k) => (k + 1) / 2).map((v) => [v % 1 ? (v > 1 ? Math.floor(v) : '') + '½' : v, rated.filter((i) => A.F[i].r === v).length, `#rated-${v}`, v === .5 ? 'Half a star' : `${v} star${v === 1 ? '' : 's'}`]);
+	const dec = tally(all, (f) => f.y && Math.floor(f.y / 10) * 10), first = Math.min(...dec.map((d) => d[0])), last = Math.max(...dec.map((d) => d[0]));
+	const decs = []; for (let d = first; d <= last; d += 10) decs.push([d, dec.find((x) => x[0] === d)?.[1] ?? 0, `#decade-${d}`, `${d}s`]);
+	const dirs = tally(ids, dirOf).slice(0, 3), stat = (n, t) => `<div><dd>${n}</dd><dt>${t}</dt></div>`;
+	const latest = [...A.diary].map((d, k) => [d, k]).sort((a, b) => b[0].d.localeCompare(a[0].d) || a[1] - b[1]).slice(0, 8).map((x) => x[0]);
+	return `<h2 class="first">Four favourites</h2><div class="grid favs">${A.fav.map((i) => card(i, true)).join('')}</div>
+	<div class="dash"><section><h2>${yr} in film</h2><dl class="stats">${stat(Y.length, 'watched')}${stat(`${hours}${part ? '+' : ''}`, 'hours')}${stat(mean(Y.filter((d) => d.r).map((d) => d.r)), 'average rating')}${stat(re, 'rewatches')}</dl>
+	${bars(months)}${dirs.length ? `<p class="cap2">Most watched: ${dirs.map(([d, n]) => `${esc(d)} (${n})`).join(', ')}</p>` : ''}</section>
+	<section><h2>Every rating</h2><dl class="stats">${stat(rated.length, 'rated')}${stat(mean(rated.map((i) => A.F[i].r)), 'average')}${stat(rate[9][1], 'with five stars')}</dl>${bars(rate)}<p class="cap2">Stars, half to five. Tap a bar for its films.</p></section></div>
+	<h2>Recently</h2><div class="reel">${latest.map((d) => { const f = film(d.f), p = img(f, 'm'); return `<a href="${fLink(d.f)}">${p ? `<span class="poster">${p}</span>` : `<span class="card"><b>${esc(f.t)}</b></span>`}<b>${esc(f.t)}</b><small>${day(d.d)} <span class="gold">${stars(d.r)}</span></small></a>`; }).join('')}</div>
+	<p class="seeall"><a href="#diary">The whole diary ›</a></p>
+	<div class="dash"><section><h2>When they were made</h2>${bars(decs)}</section><section><h2>Where they’re from</h2>${lines(tally(all, from).slice(0, 7).map(([c, n]) => [c, n, `#country-${encodeURIComponent(c)}`]))}</section></div>
+	<h2>One I love</h2><div class="one"><div id="one">${one()}</div><p><button class="btn small" id="again" type="button">Another</button> <a class="btn small" href="#ask">Ask me for a film</a></p></div>`;
+}
+main.addEventListener('click', (e) => { if (e.target.closest('#again')) $('#one').innerHTML = one(); });
+// the films behind one bar
+function group(t, l, sub = '') { return `<p class="crumbs"><a href="#home">Home</a><span>›</span></p><h2>${esc(t)}</h2><p class="sub">${films(l.length)}${sub}</p><ul class="rows">${l.sort((a, b) => (A.F[b].r ?? 0) - (A.F[a].r ?? 0) || A.F[a].t.localeCompare(A.F[b].t)).map((i) => row(i)).join('')}</ul>`; }
 
 // ---------------------------------------------------------------- the lists
 // On a laptop: a fold-out tree of the shelves and their groups beside the open group's lists. On a phone: one page of
@@ -242,7 +271,7 @@ function event(n) {
 function diary() {
 	const by = new Map();
 	for (const d of A.diary) { const k = d.d.slice(0, 7); if (!by.has(k)) by.set(k, []); by.get(k).push(d); }
-	return [...by].sort((a, b) => b[0].localeCompare(a[0])).map(([k, ds]) => `<div class="month">${MONTHS[Number(k.slice(5)) - 1]} ${k.slice(0, 4)}</div><ul class="rows">${ds.sort((a, b) => b.d.localeCompare(a.d)).map((d) => row(d.f, null, `<span class="d">${day(d.d)}</span>`)).join('')}</ul>`).join('');
+	return [...by].sort((a, b) => b[0].localeCompare(a[0])).map(([k, ds]) => `<div class="month" id="m-${k}">${MONTHS[Number(k.slice(5)) - 1]} ${k.slice(0, 4)}</div><ul class="rows">${ds.sort((a, b) => b.d.localeCompare(a.d)).map((d) => row(d.f, null, `<span class="d">${day(d.d)}</span>`)).join('')}</ul>`).join('');
 }
 function filmPage(i) {
 	const f = film(i);
@@ -374,9 +403,9 @@ main.addEventListener('input', (e) => {
 // the map's script and data are fetched only when the map is first opened
 let mapScript;
 function openMap(arg) {
-	mapScript ??= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'map.js?v=20261225a'; s.onload = ok; s.onerror = () => { mapScript = null; no(); }; document.head.append(s); });
+	mapScript ??= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'map.js?v=20261228a'; s.onload = ok; s.onerror = () => { mapScript = null; no(); }; document.head.append(s); });
 	if (!window.FilmMap) main.innerHTML = '<p class="sub">Opening the map…</p>';
-	mapScript.then(() => { if (/^#map(-|$)/.test(location.hash) && decodeURIComponent(location.hash.slice(5)) === arg) window.FilmMap.open(main, arg, { A, recent: RECENT, esc, stars, fLink, lbUrl }); }, () => { main.innerHTML = '<p>The map could not be loaded. Reload the page to try again.</p>'; });
+	mapScript.then(() => { if (/^#map(-|$)/.test(location.hash) && decodeURIComponent(location.hash.slice(5)) === arg) window.FilmMap.open(main, arg, { A, esc, stars, fLink, lbUrl }); }, () => { main.innerHTML = '<p>The map could not be loaded. Reload the page to try again.</p>'; });
 }
 function route() {
 	const h = decodeURIComponent(location.hash.slice(1)) || 'home';
@@ -394,7 +423,10 @@ function route() {
 	else if (h === 'events') html = events();
 	else if (h.startsWith('event-')) html = event(Number(h.slice(6)));
 	else if (h === 'ask') html = ask();
-	else if (h === 'diary') html = diary();
+	else if (/^diary(-|$)/.test(h)) { html = diary(); if (h[5]) land = `#m-${h.slice(6)}`; }
+	else if (h.startsWith('rated-')) { const v = Number(h.slice(6)); html = group(v === .5 ? 'Half a star' : `${v} star${v === 1 ? '' : 's'}`, seenAll().filter((i) => A.F[i].r === v)); }
+	else if (h.startsWith('decade-')) { const v = Number(h.slice(7)); html = group(`${v}s`, seenAll().filter((i) => Math.floor(A.F[i].y / 10) * 10 === v)); }
+	else if (h.startsWith('country-')) html = group(h.slice(8), seenAll().filter((i) => from(A.F[i]) === h.slice(8)));
 	else if (h.startsWith('film-')) html = filmPage(Number(h.slice(5)));
 	else html = home();
 	main.innerHTML = html;
@@ -424,7 +456,7 @@ function settle() {
 	if (!el) return false;
 	const y = el.getBoundingClientRect().top, off = PHONE.matches ? 8 : ($('nav.tabs')?.offsetHeight ?? 49) + 12;
 	if (el.matches('a.list')) { if (y < off || y > innerHeight - 160) scrollBy(0, y - innerHeight / 3); }
-	else if (el.matches('.fold') || y < off || y > innerHeight * 0.6) scrollBy(0, y - off);
+	else if (el.matches('.fold,.month') || y < off || y > innerHeight * 0.6) scrollBy(0, y - off);
 	return true;
 }
 // a new page starts at its top (under the title), wherever the last one was scrolled to
@@ -435,6 +467,19 @@ addEventListener('hashchange', () => {
 	const top = main.getBoundingClientRect().top; if (top < 0 || top > innerHeight * 0.6) scrollTo(0, scrollY + top - 64);
 });
 
+// the diary since the last full export (recent.json) joins the atlas: new films, new ratings, new diary entries
+function latest(l) {
+	const slug = new Map(A.F.map((f, i) => [f.lb, i])), have = new Set(A.diary.map((d) => `${d.d}|${d.f}`)), add = [];
+	for (const x of [...l].reverse()) {
+		const y = Number(x.y) || x.y; let i = slug.get(x.slug) ?? A.at.get(`${x.t}|${y}`);
+		if (i == null) { i = A.F.push({ t: x.t, y, u: x.link, lb: x.slug }) - 1; slug.set(x.slug, i); A.at.set(`${x.t}|${y}`, i); }
+		const f = A.F[i], news = !have.has(`${x.w}|${i}`); f.seen = 1; if (!news) continue;
+		if (x.r) f.r = x.r; if (x.like) f.liked = true;
+		if (x.rev) f.rv = [{ d: x.w, x: esc(x.rev) }, ...(f.rv ?? [])];
+		have.add(`${x.w}|${i}`); add.unshift({ d: x.w, f: i, r: x.r ?? undefined, re: x.re || undefined });
+	}
+	A.diary = [...add, ...A.diary];
+}
 Promise.all([
 	fetch('atlas.json').then((r) => r.json()),
 	fetch('picks-by-mood.json').then((r) => r.json()).catch(() => null),
@@ -442,8 +487,9 @@ Promise.all([
 	fetch('posters.json').then((r) => r.json()).catch(() => ({})),
 	fetch('stills.json').then((r) => r.json()).catch(() => ({})),
 	fetch('poster-picks.json').then((r) => r.json()).catch(() => ({})),
-	fetch('tmdb-extra.json').then((r) => r.json()).catch(() => ({}))
-]).then(([a, p, rec, ps, sts, chosen, extra]) => {
+	fetch('tmdb-extra.json').then((r) => r.json()).catch(() => ({})),
+	fetch('facts.json').then((r) => r.json()).catch(() => ({}))
+]).then(([a, p, rec, ps, sts, chosen, extra, facts]) => {
 	EXTRA = extra ?? {};
 	A = a;
 	let mine = {}; try { mine = JSON.parse(localStorage.getItem('bm-film-posters')) ?? {}; } catch (e) {}
@@ -451,9 +497,10 @@ Promise.all([
 	POSTERS = ps ?? {};
 	STILLS = sts ?? {};
 	A.at = new Map(A.F.map((f, i) => [`${f.t}|${f.y ?? ''}`, i]));
+	latest(rec?.films ?? []);
+	for (const f of A.F) f.fx = facts?.[`${f.t}|${f.y ?? ''}`]; // [minutes, director, country], for the films the export has no details of
 	if (p) { const c = Object.fromEntries(p.cols.map((k, i) => [k, i])); ASK = p.F.map((x) => { const i = A.at.get(`${x[c.t]}|${x[c.y]}`); return { t: x[c.t], y: x[c.y], rt: x[c.rt], r: x[c.r], liked: x[c.liked], dir: x[c.dir], c: x[c.c], g: x[c.g] ?? [], mv: x[c.mv] ?? [], surreal: x[c.surreal], dark: x[c.dark], hard: x[c.hard], tg: i != null ? A.F[i].tg : undefined }; }); }
-	RECENT = (rec?.films ?? []).map((f) => ({ ...f, y: Number(f.y) || f.y }));
-	$('#meta').innerHTML = `<span>${A.counts.films} films</span><span>${A.counts.year} in ${new Date().getFullYear()}</span><span>${A.counts.lists} lists</span><a href="https://letterboxd.com/${esc(A.user.toLowerCase())}/" rel="noopener">${esc(A.user)} on Letterboxd ↗</a>`;
+	$('#meta').innerHTML = `<span>${seenAll().length} films</span><span>${A.counts.lists} lists</span><a href="https://letterboxd.com/${esc(A.user.toLowerCase())}/" rel="noopener">${esc(A.user)} on Letterboxd ↗</a>`;
 	route(); settle();
 }).catch(() => { $('#meta').textContent = 'The films could not be loaded.'; });
 }

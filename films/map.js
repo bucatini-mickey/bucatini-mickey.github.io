@@ -2,7 +2,7 @@
    the first time #map is opened. Data in films/map/: films.json rows are [title, year, x, y, region, minutes, TMDB id],
    most voted first; near.json the 12 closest to each; styles.json up to five styles each, two letters a style (which,
    how strongly); d/N.json, for film i with i % 60 = N, [directors, what it shares with each of the 12].
-   What I have seen and my stars come from atlas.json and recent.json, so the map holds nothing personal of its own.
+   What I have seen and my stars come from atlas.js, so the map holds nothing personal of its own.
    Routes: #map, #map-ID a film, #map-ID-ID the films between two, #map-film-N by its atlas number, #map-region-N,
    #map-style-N. */
 window.FilmMap = (() => {
@@ -16,16 +16,25 @@ const get = (u) => fetch('map/' + u).then((r) => { if (!r.ok) throw Error(u); re
 const load = () => loading ??= Promise.all(['films', 'map', 'near', 'styles'].map((f) => get(f + '.json'))).then(([f, m, n, s]) => {
 	films = f; M = m; near = n; styles = s; land = m.land.map((p) => new Path2D(p)); byId = new Map(f.map((r, i) => [r[ID], i]));
 	at = f.map((r) => x.A.at.get(`${r[T]}|${r[Y]}`) ?? -1);
-	const rec = new Map(x.recent.map((r) => [`${r.t}|${r.y}`, r.r || .1])); // the diary since the last export
-	seen = f.map((r, i) => (at[i] >= 0 && x.A.F[at[i]].seen ? x.A.F[at[i]].r || .1 : 0) || rec.get(`${r[T]}|${r[Y]}`) || 0); // my stars; .1 is seen but not rated
+	seen = f.map((r, i) => at[i] >= 0 && x.A.F[at[i]].seen ? x.A.F[at[i]].r || .1 : 0); // my stars; .1 is seen but not rated
 	const c = m.regions.map(() => 0); f.forEach((r, i) => { if (seen[i]) c[r[R]]++; }); order = m.regions.map((_, i) => i).sort((a, b) => c[b] - c[a]);
 }).catch((e) => { loading = null; throw e; });
 
 // ---------------------------------------------------------------- drawing: washes of dusk light for the land, specks for films
 const sx = (v) => (v - view.x) * view.k + W / 2, sy = (v) => (view.y - v) * view.k + H / 2, base = () => Math.min(W, H) / 2050;
 const colours = () => { const s = getComputedStyle(document.documentElement), v = (n) => s.getPropertyValue(n).trim(), dark = document.documentElement.dataset.theme === 'dark';
-	// the evening of the Worm's Head banner: slate sea, land in the last peach light, my films the sun, a style in bamboo green
-	col = { bg: dark ? '#15262f' : '#b4c6cf', halo: dark ? '#15262f' : '#f4eadc', wash: dark ? 'rgba(242,190,150,.085)' : 'rgba(255,241,220,.5)', shore: dark ? 'rgba(242,201,160,.4)' : 'rgba(61,79,92,.45)', ink: v('--ink'), speck: v('--speck'), sun: v('--mine'), lit: v('--lit') }; };
+	// a chart by night (or by day): the five kinds of film each have a hue, on the specks and in the land under them; what
+	// I have seen shines white, or is inked dark by day; a lit style is gold on a greyed map
+	col = dark ? { sea: '#0f1c2b', deep: '#0b1622', shelf: 'rgba(110,165,200,.075)', grid: 'rgba(150,190,215,.07)', land: '#1a2632', tint: .27, shore: 'rgba(190,215,230,.5)', ink: '#f3f1ea', soft: '#c3ccd2', halo: '#101b28', mine: '#fff6dc', lit: '#ffd257', grey: '#8d9aa5', fam: ['#8f70f0', '#1fae8f', '#d9a02a', '#e48ab8', '#5aa9ea'] }
+		: { sea: '#8fb1c1', deep: '#7fa4b6', shelf: 'rgba(255,255,255,.2)', grid: 'rgba(40,80,105,.09)', land: '#f6efe0', tint: .26, shore: 'rgba(40,65,85,.6)', ink: '#17222c', soft: '#37444f', halo: '#fbf6ea', mine: '#17222c', lit: '#a14b00', grey: '#8d959b', fam: ['#5b36b8', '#0a8a78', '#a87400', '#c24f8c', '#2f7fd0'] };
+	if (films) dye(); };
+// the land's colour: every film lays a soft drop of its kind's hue, once, on a small canvas that is then stretched
+let tint;
+function dye() {
+	const n = 560, R0 = 1130, c = tint ??= Object.assign(document.createElement('canvas'), { width: n, height: n }), t = c.getContext('2d'), r = 20;
+	const drop = col.fam.map((h) => { const d = Object.assign(document.createElement('canvas'), { width: r * 2, height: r * 2 }), q = d.getContext('2d'), a = q.createRadialGradient(r, r, 0, r, r, r); a.addColorStop(0, h + '30'); a.addColorStop(1, h + '00'); q.fillStyle = a; q.fillRect(0, 0, r * 2, r * 2); return d; });
+	t.clearRect(0, 0, n, n); for (let k = 0; k < films.length; k++) { const f = films[k * 7919 % films.length]; t.drawImage(drop[M.family[f[R]]], (f[PX] + R0) / (2 * R0) * n - r, (R0 - f[PY]) / (2 * R0) * n - r); }
+}
 const draw = () => { raf ||= requestAnimationFrame(paint); };
 function resize() {
 	if (!cv?.isConnected) return;
@@ -34,27 +43,32 @@ function resize() {
 }
 function paint() {
 	raf = 0; if (!films || !W || !cv.isConnected) return;
-	const d = cv.width / W; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = col.bg; g.fillRect(0, 0, cv.width, cv.height);
-	g.setTransform(d * view.k, 0, 0, -d * view.k, d * (W / 2 - view.x * view.k), d * (H / 2 + view.y * view.k));
-	land.forEach((p, i) => { g.fillStyle = col.wash; g.fill(p, 'evenodd'); if (!i) { g.strokeStyle = col.shore; g.lineWidth = 1 / view.k; g.stroke(p); } });
-	g.setTransform(d, 0, 0, d, 0, 0);
-	const z = view.k / base(), r0 = Math.min(3.6, .5 + .4 * Math.sqrt(z)), hot = [], mine = [], inV = (i) => { const a = sx(films[i][PX]), b = sy(films[i][PY]); return a > -9 && b > -9 && a < W + 9 && b < H + 9; };
+	const d = cv.width / W, z = view.k / base(); g.setTransform(d, 0, 0, d, 0, 0);
+	const sea = g.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.max(W, H) * .7); sea.addColorStop(0, col.sea); sea.addColorStop(1, col.deep); g.fillStyle = sea; g.fillRect(0, 0, W, H);
+	g.strokeStyle = col.grid; g.lineWidth = 1; g.beginPath(); for (let v = -2000; v <= 2000; v += z < 4 ? 250 : 125) { g.moveTo(sx(v), 0); g.lineTo(sx(v), H); g.moveTo(0, sy(v)); g.lineTo(W, sy(v)); } g.stroke();
+	g.save(); g.transform(view.k, 0, 0, -view.k, W / 2 - view.x * view.k, H / 2 + view.y * view.k); g.lineJoin = 'round'; g.strokeStyle = col.shelf;
+	for (const w of [44, 28, 13]) { g.lineWidth = w / view.k * Math.min(1.6, Math.sqrt(z)); g.stroke(land[0]); }
+	g.fillStyle = col.land; g.fill(land[0], 'evenodd'); g.save(); g.clip(land[0], 'evenodd'); g.scale(1, -1); g.globalAlpha = fit ? col.tint * .25 : col.tint; g.imageSmoothingQuality = 'high'; g.drawImage(tint, -1130, -1130, 2260, 2260); g.restore();
+	g.strokeStyle = col.grid; g.lineWidth = 1 / view.k; for (const p of land.slice(1)) g.stroke(p);
+	g.strokeStyle = col.shore; g.lineWidth = 1.2 / view.k; g.stroke(land[0]); g.restore();
+	const r0 = Math.min(3.8, .55 + .4 * Math.sqrt(z)), hot = [], mine = [], specks = col.fam.map(() => []), inV = (i) => { const a = sx(films[i][PX]), b = sy(films[i][PY]); return a > -9 && b > -9 && a < W + 9 && b < H + 9; };
 	const dot = (i, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(sx(films[i][PX]), sy(films[i][PY]), r, 0, 7); g.fill(); };
-	g.fillStyle = col.speck; g.globalAlpha = fit ? .25 : .5;
-	for (let i = 0; i < films.length; i++) { if (!inV(i)) continue; if (fit?.[i] > .3) hot.push(i); else if (seen[i]) mine.push(i); else g.fillRect(sx(films[i][PX]) - r0, sy(films[i][PY]) - r0, r0 * 2, r0 * 2); }
-	for (const i of mine) { g.globalAlpha = fit ? .35 : .95; dot(i, r0 + .3 + seen[i] * .42, col.sun); }
-	for (const i of hot) { g.globalAlpha = .4 + .6 * fit[i]; dot(i, r0 + .6 + fit[i] * 2, col.lit); if (seen[i]) { g.globalAlpha = 1; dot(i, r0 * .5 + .8, col.sun); } }
+	for (let i = 0; i < films.length; i++) { if (!inV(i)) continue; if (fit?.[i] > .3) hot.push(i); else if (seen[i]) mine.push(i); else specks[M.family[films[i][R]]].push(i); }
+	g.globalAlpha = fit ? .28 : .72;
+	specks.forEach((l, k) => { g.fillStyle = fit ? col.grey : col.fam[k]; for (const i of l) g.fillRect(sx(films[i][PX]) - r0, sy(films[i][PY]) - r0, r0 * 2, r0 * 2); });
+	for (const i of mine) { const r = r0 + .2 + seen[i] * .36; g.globalAlpha = fit ? .3 : .55; dot(i, r + 1.1, col.halo); g.globalAlpha = fit ? .45 : 1; dot(i, r, col.mine); }
+	for (const i of hot) { const r = r0 + .8 + fit[i] * 2; g.globalAlpha = .5; dot(i, r + 1.2, col.halo); g.globalAlpha = .5 + .5 * fit[i]; dot(i, r, col.lit); if (seen[i]) { g.globalAlpha = 1; dot(i, r * .45, col.halo); } }
 	g.globalAlpha = 1; g.strokeStyle = g.fillStyle = col.ink;
-	if (route) { g.lineWidth = 2; g.beginPath(); route.forEach((i, j) => g[j ? 'lineTo' : 'moveTo'](sx(films[i][PX]), sy(films[i][PY]))); g.stroke(); route.forEach((i) => dot(i, 4.5, col.ink)); }
+	if (route) { const way = () => { g.beginPath(); route.forEach((i, j) => g[j ? 'lineTo' : 'moveTo'](sx(films[i][PX]), sy(films[i][PY]))); g.stroke(); }; g.lineJoin = 'round'; g.strokeStyle = col.halo; g.lineWidth = 6; way(); g.strokeStyle = col.ink; g.lineWidth = 2.2; way(); route.forEach((i) => { dot(i, 6.5, col.halo); dot(i, 4.5, col.ink); }); }
 	const boxes = [], put = (t, a, b, font, size, c, must) => { g.font = font; const w = g.measureText(t).width / 2 + 3; if (must) a = Math.max(w + 4, Math.min(W - w - 4, a)); const q = [a - w, b - size * .8, a + w, b + size * .35];
 		if (q[0] < 0 || q[2] > W || q[1] < 0 || q[3] > H || !must && boxes.some((o) => o[0] < q[2] && o[2] > q[0] && o[1] < q[3] && o[3] > q[1])) return 0;
 		boxes.push(q); g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = col.halo; g.strokeText(t, a, b); g.fillStyle = c; g.fillText(t, a, b); return 1; };
 	const F = 'Alegreya, Georgia, serif';
 	if (sel >= 0) { const f = films[sel]; g.lineWidth = 2; g.strokeStyle = col.ink; g.beginPath(); g.arc(sx(f[PX]), sy(f[PY]), r0 + 7, 0, 7); g.stroke(); put(f[T], sx(f[PX]), sy(f[PY]) - r0 - 12, `600 19px ${F}`, 19, col.ink, 1); }
 	if (route) route.forEach((i) => put(films[i][T], sx(films[i][PX]), sy(films[i][PY]) - 9, `600 15px ${F}`, 15, col.ink));
-	if (z < 7) for (const r of order) { const a = M.regions[r], s = z < 1.6 ? 16 : 20; put(a[0], sx(a[1]), sy(a[2]), `italic 500 ${s}px ${F}`, s, col.ink); }
+	if (z < 7) { let left = Math.max(9, W / 34 * z * z); for (const r of order) { if (left <= 0) break; const a = M.regions[r], s = z < 1.6 ? 17 : 21; left -= put(a[0], sx(a[1]), sy(a[2]), `italic 600 ${s}px ${F}`, s, col.ink); } }
 	if (z > 2.6) { const max = z < 5 ? 14 : z < 12 ? 26 : 44; let n = 0;
-		const lab = (l) => { for (const i of l) { if (n >= max) return; n += put(films[i][T], sx(films[i][PX]), sy(films[i][PY]) - r0 - 6, `400 14px ${F}`, 14, seen[i] ? col.sun : col.ink); } };
+		const lab = (l) => { for (const i of l) { if (n >= max) return; n += put(films[i][T], sx(films[i][PX]), sy(films[i][PY]) - r0 - 6, `${seen[i] ? 600 : 400} 14px ${F}`, 14, seen[i] ? col.ink : col.soft); } };
 		lab(fit ? hot.sort((a, b) => fit[b] - fit[a]).slice(0, 150) : mine.slice(0, 40));
 		if (n < max) { const v = []; for (let i = 0; i < films.length && v.length < 220; i++) if (inV(i)) v.push(i); lab(v); } }
 }
@@ -92,7 +106,7 @@ const reg = (i) => M.regions[films[i][R]][0];
 const pick = (ok, n) => { const l = []; films.forEach((_, i) => { if (ok(i)) l.push(i); }); return l.sort((a, b) => fit ? fit[b] - fit[a] : seen[b] - seen[a] || a - b).slice(0, n); };
 function overview() {
 	const inV = (i) => { const a = sx(films[i][PX]), b = sy(films[i][PY]); return a > 0 && b > 0 && a < W && b < H; };
-	if (fit) { const l = pick((i) => fit[i] > .3 && inV(i), 30); return say(M.styles[style], 'The strongest examples in view, green on the map.', l.length ? rows(l.map((i) => li(i, reg(i)))) : '<p>None in this part of the map. Zoom out to find some.</p>'); }
+	if (fit) { const l = pick((i) => fit[i] > .3 && inV(i), 30); return say(M.styles[style], 'The strongest examples in view, gold on the map.', l.length ? rows(l.map((i) => li(i, reg(i)))) : '<p>None in this part of the map. Zoom out to find some.</p>'); }
 	const a = pick((i) => seen[i] >= .5 && inV(i), 8), b = []; for (let i = 0; i < films.length && b.length < 12; i++) if (!seen[i] && inV(i)) b.push(i);
 	say('In view', 'Move the map and these follow.', (a.length ? `<h3>My favourites here</h3>${rows(a.map((i) => li(i, reg(i))))}` : '') + (b.length ? `<h3>Well known, and I haven’t seen</h3>${rows(b.map((i) => li(i, reg(i))))}` : ''));
 }
@@ -121,12 +135,13 @@ function between(a, b) {
 		for (const [j, c] of adj[i]) { const n = d + c + (j > 15000 ? 6 : 0); if (n < (D.get(j) ?? 1e9)) { D.set(j, n); prev.set(j, i); (q[n] ??= []).push(j); } } }
 	return null;
 }
+show.key = () => $('#mkey')?.querySelectorAll('i').forEach((e, k) => { if (k && !fit) e.style.background = col.fam[k - 1]; });
 function show(a) {
 	arg = a; sel = -1; route = null; let m;
 	const s = (m = /^style-(\d+)$/.exec(a)) && M.styles[m[1]] ? +m[1] : a === '' ? -1 : style;
 	if (s !== style || m) { style = s; fit = s < 0 ? null : Float32Array.from(styles, (t) => { for (let i = 0; i < t.length; i += 2) if (B.indexOf(t[i]) === s) return B.indexOf(t[i + 1]) / 63; return 0; }); }
 	$('#mstyle').value = style < 0 ? '' : style;
-	$('#mkey').innerHTML = `<span><i style="background:var(--mine)"></i>Seen by me, larger the more I liked it</span>${fit ? '<span><i style="background:var(--lit)"></i>This style</span>' : '<span><i class="sp"></i>Not seen</span>'}`;
+	$('#mkey').innerHTML = '<span><i style="background:var(--mine);box-shadow:0 0 0 1px var(--dim)"></i>Seen by me, larger the more I liked it</span>' + (fit ? '<span><i style="background:var(--lit)"></i>This style</span>' : M.families.map((f, k) => `<span><i style="background:${col.fam[k]}"></i>${esc(f)}</span>`).join(''));
 	if ((m = /^region-(\d+)$/.exec(a)) && M.regions[m[1]]) { const r = M.regions[m[1]]; region(+m[1]); fly(r[1], r[2], base() * 4.5); }
 	else if ((m = /^film-(\d+)$/.exec(a)) && at.includes(+m[1])) { sel = at.indexOf(+m[1]); }
 	else if ((m = /^(\d+)-(\d+)$/.exec(a)) && byId.has(+m[1]) && byId.has(+m[2])) {
@@ -168,6 +183,6 @@ async function open(main, a, lent) {
 	show(arg);
 	for (const f of ['500 16px', 'italic 500 16px']) document.fonts?.load(`${f} Alegreya`).then(draw, () => {});
 }
-new MutationObserver(() => { if (cv?.isConnected) { colours(); draw(); } }).observe(document.documentElement, { attributeFilter: ['data-theme'] });
+new MutationObserver(() => { if (cv?.isConnected) { colours(); if (films && M) show.key?.(); draw(); } }).observe(document.documentElement, { attributeFilter: ['data-theme'] });
 return { open };
 })();
