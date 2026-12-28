@@ -290,7 +290,6 @@ nav.tabs a[aria-current=page]{border-image:linear-gradient(90deg,var(--sun),colo
    across; challenges a row you swipe; every list a slim row, its still a small frame at the left. */
 @media (max-width:700px){
   .hero .stage{height:62vw;max-height:300px}
-  .reelctl{top:64px}
   .hero figcaption{padding:0 16px;font-size:11px;bottom:2px}
   .head{margin-top:-58px}
   .grove .far,.grove .mid,.grove .near{width:130px}
@@ -326,7 +325,7 @@ nav.tabs a[aria-current=page]{border-image:linear-gradient(90deg,var(--sun),colo
    thing on the page; its panel sits beside it on a laptop and below it on a phone. */
 :root{--mine:#17222c;--lit:#a14b00}:root[data-theme=dark]{--mine:#fff6dc;--lit:#ffd257}
 .fmap .r,.mst{color:var(--gold)!important}.fmap .btn.pri{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.mapping .hero,.mapping .reelctl,.mapping .meta{display:none}
+.mapping .hero,.mapping .hrow{display:none}
 .mapping .head{margin-top:0}.mapping .wrap{max-width:1280px}
 .mapping .head h1{font-size:clamp(34px,5vw,48px)}
 .fmap{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:0 24px;margin-top:16px;scroll-margin-top:60px}
@@ -370,7 +369,7 @@ nav.tabs a[aria-current=page]{border-image:linear-gradient(90deg,var(--sun),colo
 .cols{display:flex;margin-top:auto}
 .cols a{flex:1;text-decoration:none;text-align:center;color:var(--dim)}
 .cols .col{height:132px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;border-bottom:1px solid var(--line)}
-.cols .col i{display:block;flex:none;height:calc((100% - 22px)*var(--n));min-height:2px;width:min(24px,72%);background:var(--gold);border-radius:4px 4px 0 0;opacity:.82}
+.cols .col i{order:0;display:block;flex:none;height:calc((100% - 22px)*var(--n));min-height:2px;width:min(24px,72%);background:var(--gold);border-radius:4px 4px 0 0;opacity:.82}
 .cols b{font:500 13px/1.5 var(--f-ui);color:var(--ink);opacity:0}
 .cols .top b,.cols a:hover b,.cols a:focus-visible b{opacity:1}.cols:hover a:not(:hover) b{opacity:0}
 .cols a:hover i,.cols a:focus-visible i,.lines a:hover u{opacity:1}
@@ -386,7 +385,7 @@ nav.tabs a[aria-current=page]{border-image:linear-gradient(90deg,var(--sun),colo
 .onep{display:flex;gap:16px;align-items:center;text-decoration:none}.onep .pp{width:84px;border-radius:5px}
 .onep b{display:block;font:500 28px/1.1 var(--f-t)}.onep small{display:block;color:var(--dim);font-size:14px;margin:5px 0}
 @media (max-width:700px){
-  .head .meta{padding-right:84px}.grid.favs{gap:6px}.dash{grid-template-columns:minmax(0,1fr);margin-top:0}
+.grid.favs{gap:6px}.dash{grid-template-columns:minmax(0,1fr);margin-top:0}
   .stats{justify-content:space-between;gap:10px;margin-bottom:12px}.stats dd{font-size:28px}.stats dt{font-size:12px}
   .cols .col{height:104px}.lines a{min-height:34px}
   .reel{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -16px;padding:0 16px;scroll-padding:16px;gap:10px}
@@ -430,6 +429,37 @@ nav.tabs a[aria-current=page]{border-image:linear-gradient(90deg,var(--sun),colo
   .grid.ten .poster .cap{display:flex;padding:22px 7px 6px}.grid.ten .poster .cap b{font-size:14px}.grid.ten .poster .cap .st{font-size:10px}
   .cal{gap:4px;margin:12px -8px 0}.day>b{display:none}.day>small,.day em{padding:1px 5px;font-size:11px}.noposter{font-size:10px;inset:20px 3px auto}.mnav b{font-size:23px}
 }
+
+/* ---- tidying: one row under the title, a slim banner away from Home, one gold for every star, quieter charts */
+.hrow{display:flex;align-items:center;gap:10px 16px;margin-top:10px}.hrow .meta{margin:0}
+.lbx{display:inline-flex;align-items:center;gap:9px;height:34px;padding:0 14px 0 11px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 80%,transparent);font-weight:500;font-size:14px;text-decoration:none}
+.lbx:hover{border-color:var(--gold)}
+.reelctl{position:relative;top:auto;right:auto;margin-left:auto;align-items:center}
+.reelctl button{width:34px;height:34px}.reelctl #b-next,.reelctl #b-prev{font:400 22px/1 var(--f-ui);padding-bottom:2px}
+.reelctl button:hover,.reelctl button[aria-expanded=true]{border-color:var(--gold)}
+#credit{top:42px;z-index:3}.head{z-index:5}
+.inner .hero .stage{height:clamp(150px,22vw,250px)}.inner .reelctl{display:none}
+.inner .head{margin-top:calc(-1 * clamp(64px,9vw,112px))}.inner .head h1{font-size:clamp(34px,5vw,48px)}
+.rows .r,.mst,.film .st,.poster .cap .st,.card .st{color:var(--gold)}.film .st,.poster .cap .st,.card .st{color:#e0b84f}
+main .sub+.rows,main .sub+.grid{margin-top:14px}main>h2+.sub{margin:-2px 0 0}
+.ask h2::after{display:none}.ask .meter i{background:var(--gold)}
+.answers button:hover,.answers button:focus-visible{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,var(--surface))}
+.tree summary{align-items:baseline;gap:12px}.tree summary .sub{margin:0 0 0 auto;font:400 13px var(--f-ui)}
+.more{display:contents}.more>summary{list-style:none;cursor:pointer;font-size:13px;padding:4px 10px;color:inherit;opacity:.75}.more>summary::-webkit-details-marker{display:none}.more[open]>summary{display:none}.more>.tags{margin:0;width:100%}
+/* charts: bars lit from the top like the banner's evening, fading to the ground; the tallest at full strength */
+.cols .col{height:140px;border-bottom-color:color-mix(in srgb,var(--gold) 35%,var(--line))}
+.cols .col i{width:calc(100% - 4px);max-width:34px;border-radius:3px 3px 0 0;background:linear-gradient(180deg,var(--gold),color-mix(in srgb,var(--gold) 22%,transparent));opacity:.62;transition:opacity .15s}
+.cols .top i,.cols a:hover i,.cols a:focus-visible i{opacity:1}
+.cols b{font:500 17px/1.3 var(--f-t);font-variant-numeric:lining-nums}
+.lines i{height:6px}.lines u{border-radius:3px;background:linear-gradient(90deg,color-mix(in srgb,var(--gold) 30%,transparent),var(--gold));opacity:.75}
+.dhead .sub{margin:0 0 0 auto}
+@media (max-width:700px){
+  .hrow{gap:10px}.meta .wide{display:none}.lbx{padding:0 12px 0 9px;font-size:13px}.reelctl{gap:4px}
+  .inner .hero .stage{height:34vw}.inner .head{margin-top:-52px;padding-top:12px}.inner .head h1{font-size:32px}.inner .hrow{display:none}
+  .cols .col{height:112px}
+  .dhead .mnav{width:100%;justify-content:space-between}.dhead .sub{margin:0}.dhead{gap:4px 16px}
+}
+@media (prefers-reduced-motion:reduce){.cols .col i{transition:none}}
 </style>
 </head>
 <body>
@@ -453,16 +483,17 @@ nav.tabs a[aria-current=page]{border-image:linear-gradient(90deg,var(--sun),colo
 <div class="hero"><figure><div class="stage" id="banner" data-paint="banners/wormshead-paint.webp" role="img" aria-label="A still from one of my favourite films"></div></figure></div>
 <div class="wrap">
   <div class="head">
-    <div class="reelctl"><button id="b-info" type="button" aria-label="What film is this?" aria-expanded="false" aria-controls="credit">i</button><button id="b-next" type="button" aria-label="Next picture">›</button><p id="credit" hidden></p></div>
     <h1>Film Atlas</h1>
-    <p class="meta" id="meta">Loading the films…</p>
+    <div class="hrow"><p class="meta" id="meta">Loading the films…</p>
+      <a class="lbx" href="https://letterboxd.com/bucatini_mickey/" rel="noopener" aria-label="Bucatini Mickey on Letterboxd"><svg viewBox="0 0 30 12" width="30" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5.6" fill="#ff8000"/><circle cx="15" cy="6" r="5.6" fill="#00e054"/><circle cx="24" cy="6" r="5.6" fill="#40bcf4"/></svg>Letterboxd</a>
+      <div class="reelctl"><button id="b-prev" type="button" aria-label="Previous picture">‹</button><button id="b-info" type="button" aria-label="What film is this?" aria-expanded="false" aria-controls="credit">i</button><button id="b-next" type="button" aria-label="Next picture">›</button><p id="credit" hidden></p></div></div>
   </div>
   <nav class="tabs" aria-label="Film Atlas"><a href="#home">Home</a><a href="#lists">Lists</a><a href="#map">Map</a><a href="#ask">Ask</a><a href="#diary">Diary</a></nav>
   <main id="main" aria-live="polite"></main>
   <footer>From my Letterboxd, with the diary refreshed daily. Film details from Wikidata and TMDB. Banner backdrops and the map’s film data from TMDB: this product uses the TMDB API but is not endorsed or certified by TMDB.</footer>
 </div>
-<script src="atlas.js?v=20261228b" defer></script>
-<script src="grove.js?v=20261222b" defer></script>
+<script src="atlas.js?v=20261228c" defer></script>
+<script src="grove.js?v=20261228c" defer></script>
 <script src="../assets/bar.js" defer></script>
 </body>
 </html>

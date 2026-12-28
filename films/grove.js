@@ -3,11 +3,11 @@
 // page itself moves at full speed. Still for anyone who asks their system for less motion.
 // The banner: a slow slide show of the backdrops I picked (films/banner-picks.json), starting somewhere new each visit.
 // Each picture drifts a little while it holds; the next comes in by a gate slip, as if the projector skipped a frame.
-// Beside the picture, a small i says what it is and a › moves on. A trial set on banners.html shows alone when coming
+// Beside the picture, a small i says what it is, and ‹ and › move back and on (back, the frame slips down instead of up). A trial set on banners.html shows alone when coming
 // straight from there.
 // Still pictures, plain fades and no turning for anyone who asks for less motion; the painting only if nothing loads.
 (() => {
-	const stage = document.getElementById('banner'), credit = document.getElementById('credit'), info = document.getElementById('b-info'), skip = document.getElementById('b-next');
+	const stage = document.getElementById('banner'), credit = document.getElementById('credit'), info = document.getElementById('b-info'), skip = document.getElementById('b-next'), prev = document.getElementById('b-prev');
 	if (!stage) return;
 	const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, HOLD = 11000;
 	// phones get the 780-wide picture, which comes in a third of the time; wide screens the 1280
@@ -18,10 +18,10 @@
 		credit.innerHTML = b.paint ? "Worm's Head · Rhossili, Gower" : `<b>${b.t}</b>${b.y ? ' · ' + b.y : ''}${b.k ? ` · <a href="https://letterboxd.com/film/${b.k}/" rel="noopener">Letterboxd ↗</a>` : ''}<br><small>Backdrop from TMDB</small>`;
 	};
 	// each picture comes in by a gate slip: the frame slides up as if the projector skipped, settles, and shivers once
-	const slide = (b, kind) => {
+	const slide = (b, kind, dir) => {
 		const el = document.createElement('div'), pic = document.createElement('div');
 		el.className = 'slide' + (kind ? ' k-' + kind : '');
-		if (kind) el.style.transform = 'translateY(104%)';
+		if (kind) el.style.transform = `translateY(${104 * dir}%)`;
 		pic.className = 'pic' + (calm ? '' : ' drift');
 		pic.style.setProperty('--dx', (Math.random() < .5 ? -1 : 1) * (1 + Math.random() * 1.5) + '%');
 		pic.innerHTML = `<i style="background-image:url('${url(b)}')"></i>`;
@@ -33,39 +33,40 @@
 	// frame is pushed up and out in lock step, a dark frame line between them; the light flickers and blurs while the
 	// film moves, and a burst of grain goes over it.
 	const R = (a, b) => a + Math.random() * (b - a), sign = () => (Math.random() < .5 ? -1 : 1);
-	const slip = (el, old) => {
+	const slip = (el, old, dir) => {
 		const mood = Math.random(), dur = mood < .2 ? R(520, 700) : mood > .85 ? R(1500, 1900) : R(850, 1250);
 		const over = mood < .2 ? R(.3, .9) : R(.8, 2.8), shivers = 1 + Math.floor(Math.random() * 3), sway = R(.08, .3) * sign();
 		const run = mood > .85 ? .55 : R(.42, .6); // the share of the time the frame spends running before it locks
-		const ys = [[0, 104, 0], [run, -over, 0]];
-		for (let i = 1; i <= shivers; i++) ys.push([run + (1 - run) * i / (shivers + 1), (i % 2 ? 1 : -1) * over * Math.pow(.42, i), sway * (i % 2 ? 1 : -1) / i]);
+		const ys = [[0, 104 * dir, 0], [run, -over * dir, 0]];
+		for (let i = 1; i <= shivers; i++) ys.push([run + (1 - run) * i / (shivers + 1), (i % 2 ? dir : -dir) * over * Math.pow(.42, i), sway * (i % 2 ? 1 : -1) / i]);
 		ys.push([1, 0, 0]);
 		const flick = (t) => t < run ? `brightness(${R(1.03, 1.15).toFixed(2)}) blur(${t < run * .8 ? R(.5, 1.2).toFixed(1) : .2}px)` : t < run + .12 ? `brightness(${R(.95, 1.05).toFixed(2)}) blur(0px)` : 'brightness(1) blur(0px)';
 		const frames = (dy) => ys.map(([t, y, x]) => ({ offset: t, transform: `translate(${x.toFixed(2)}%,${(y + dy).toFixed(2)}%)`, filter: flick(t), easing: t === 0 ? 'cubic-bezier(.62,0,.3,1)' : 'ease-in-out' }));
 		el.animate(frames(0), { duration: dur, fill: 'both' });
-		old.forEach((o) => o.animate(frames(-104).slice(0, 2).concat({ offset: 1, transform: 'translate(0,-104%)', filter: 'none' }), { duration: dur, fill: 'both' }));
+		old.forEach((o) => o.animate(frames(-104 * dir).slice(0, 2).concat({ offset: 1, transform: `translate(0,${-104 * dir}%)`, filter: 'none' }), { duration: dur, fill: 'both' }));
 		stage.classList.remove('cut'); void stage.offsetWidth; stage.classList.add('cut'); setTimeout(() => stage.classList.remove('cut'), 1400);
 		return dur + 120;
 	};
 	const load = (b) => new Promise((ok, no) => { const im = new Image(); im.onload = ok; im.onerror = no; im.src = url(b); setTimeout(ok, 6000); });
 	const ahead = (b) => { if (b && !b.src) new Image().src = url(b); };
-	const show = async (b, first) => {
+	const show = async (b, first, dir = 1) => {
 		if (busy) return; busy = true;
-		try { await load(b); } catch (e) { busy = false; if (first) return show({ src: stage.dataset.paint, paint: 1 }, true); list.splice(list.indexOf(b), 1); return next(); }
-		const old = [...stage.querySelectorAll('.slide')], kind = first || calm ? '' : 'slip', el = slide(b, kind);
+		try { await load(b); } catch (e) { busy = false; if (first) return show({ src: stage.dataset.paint, paint: 1 }, true); list.splice(list.indexOf(b), 1); if (dir > 0) at--; return step(dir); }
+		const old = [...stage.querySelectorAll('.slide')], kind = first || calm ? '' : 'slip', el = slide(b, kind, dir);
 		stage.append(el); say(b);
 		let took = 1500;
 		if (!kind) { el.classList.add('fade'); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('open'))); }
-		else took = slip(el, old);
+		else took = slip(el, old, dir);
 		setTimeout(() => { old.forEach((o) => o.remove()); busy = false; }, took);
 		clearTimeout(timer); if (list.length > 1) { timer = setTimeout(next, HOLD); ahead(list[(at + 1) % list.length]); }
 	};
-	const next = () => { if (!list.length) return; at = (at + 1) % list.length; show(list[at]); };
-	skip?.addEventListener('click', () => { clearTimeout(timer); next(); });
+	const step = (dir) => { if (!list.length) return; at = (at + dir + list.length) % list.length; show(list[at], false, dir); }, next = () => step(1);
+	// a tap while a frame is still moving is let go, so the show never loses its place or its timer
+	for (const [b, dir] of [[skip, 1], [prev, -1]]) b?.addEventListener('click', () => { if (busy) return; clearTimeout(timer); step(dir); });
 	info?.addEventListener('click', () => { const open = credit.hidden; credit.hidden = !open; info.setAttribute('aria-expanded', open); });
 	document.addEventListener('visibilitychange', () => { clearTimeout(timer); if (!document.hidden && list.length > 1) timer = setTimeout(next, HOLD); });
 	let trial = null; try { const k = localStorage.getItem('bm-film-banner'); if (k?.startsWith('tmdb:') && document.referrer.includes('/films/banners')) trial = JSON.parse(k.slice(5)); } catch (e) {}
-	if (trial) { list = [trial]; skip && (skip.hidden = true); return show(trial, true); }
+	if (trial) { list = [trial]; for (const b of [skip, prev]) if (b) b.hidden = true; return show(trial, true); }
 	fetch('banner-picks.json').then((r) => r.json()).then((P) => {
 		list = Object.entries(P).flatMap(([k, f]) => f.b.map((p) => ({ k, p, t: f.t, y: f.y })));
 		for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
