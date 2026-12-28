@@ -130,6 +130,7 @@ function review(yr) {
 // films/notes.txt holds the writing: "== Name", then text; a series also says which films ("Films: A; B" or "List: its-id").
 // A name with no text under it is not shown.
 let NOTES = [];
+const plain = (t) => t.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, ''); // for matching names however they are typed
 const dLink = (n) => `#director-${encodeURIComponent(n)}`;
 const namesOf = (f) => dirOf(f).split(/, | \/ | & /).filter(Boolean);
 const byDirector = (n) => seenAll().filter((i) => namesOf(film(i)).some((x) => plain(x) === plain(n)));
