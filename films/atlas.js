@@ -80,8 +80,8 @@ const listsOf = (() => { let m; return (i) => { if (!m) { m = new Map(); A.lists
 const shelfOf = (li) => { for (const [si, s] of A.shelves.entries()) { const gs = groupsOf(s); for (const [gi, g] of gs.entries()) if (g.l.includes(li)) return [si, s, gs.length > 1 ? gi : -1, g]; } return [-1, null, -1, null]; };
 
 // ---------------------------------------------------------------- pages
-// Home, top to bottom: the four favourites, the year in numbers, every rating I have given, the latest watches, where and
-// when the films come from, and one I love to watch next. Every bar opens the films it counts.
+// Home, top to bottom: the four favourites, the year in numbers, every rating I have given, the latest watches,
+// and one I love to watch next. When and where the films come from is in the year's review. Every bar opens the films it counts.
 const seenAll = () => A.F.map((f, i) => i).filter((i) => A.F[i].seen);
 const rt = (f) => f.rt || f.fx?.[0] || 0, dirOf = (f) => f.dir || f.fx?.[1] || '', from = (f) => f.fx?.[2] || f.c?.split(' / ')[0] || '';
 const tally = (l, k) => { const m = new Map(); for (const i of l) { const v = k(A.F[i]); if (v) m.set(v, (m.get(v) ?? 0) + 1); } return [...m].sort((a, b) => b[1] - a[1]); };
@@ -102,7 +102,7 @@ function year(yr) {
 const best = (l) => { const got = new Set(); const now = (d) => film(d.f).r ?? d.r ?? 0; return l.filter(now).sort((a, b) => now(b) - now(a) || (film(b.f).liked ? 1 : 0) - (film(a.f).liked ? 1 : 0) || a.d.localeCompare(b.d)).filter((d) => !got.has(d.f) && got.add(d.f)); };
 const fan = (l) => `<span class="fan">${l.map((i) => posterOf(film(i), 'm')).filter(Boolean).slice(0, 5).map((u) => `<img src="${esc(u)}" alt="" loading="lazy" decoding="async">`).join('')}</span>`;
 const over = (yr) => new Date().getFullYear() > Number(yr) || new Date() >= new Date(Number(yr), 11, 31);
-const reviewCard = (yr) => `<a class="feat" href="#year-${yr}">${fan(best(year(yr).Y.filter((d) => !d.re)).map((d) => d.f))}<b>${yr} in review</b><small>${over(yr) ? 'My year in films' : 'The year so far'}: the best, the longest, the oldest ›</small></a>`;
+const reviewCard = (yr) => `<a class="feat" href="#year-${yr}">${fan(best(year(yr).Y.filter((d) => !d.re)).map((d) => d.f))}<b>${yr} in review</b><small>${over(yr) ? 'My year in films' : 'The year so far'}: the best, the longest, when and where ›</small></a>`;
 // a challenge counts only the films I tagged for it. The tags come with each full export, not the daily refresh, so the
 // card says how far they run while the month is still going
 function challenge() {
@@ -110,6 +110,16 @@ function challenge() {
 	const now = lastDay().startsWith(e.on), n = e.f.length;
 	return `<a class="feat" href="#event-0">${fan([...e.f].reverse())}<b>${esc(e.n)}</b><small>${now ? `This month’s challenge: ${films(n)} by ${day(A.built)}` : `Latest challenge, ${esc(e.when)}: ${films(n)}`}${now && was ? `. ${esc(was.n)} reached ${was.f.length}` : ''} ›</small></a>`;
 }
+// when films were made and where, for one year's watching or for everything (yr '')
+const inYear = (yr) => yr ? [...new Set(A.diary.filter((d) => d.d.startsWith(yr)).map((d) => d.f))] : seenAll();
+const decade = (f) => f.y && Math.floor(f.y / 10) * 10;
+function origins(yr) {
+	const l = inYear(yr), q = yr ? yr + '-' : '', dec = tally(l, decade), first = Math.min(...dec.map((d) => d[0])), last = Math.max(...dec.map((d) => d[0])), decs = [];
+	for (let d = first; d <= last; d += 10) decs.push([(d - first) % 20 ? '' : d, dec.find((x) => x[0] === d)?.[1] ?? 0, `#decade-${q}${d}`, `${d}s`]);
+	return `<div class="dash"><section><h2>When they were made</h2>${bars(decs)}</section><section><h2>Where they’re from</h2>${lines(tally(l, from).slice(0, 7).map(([c, n]) => [c, n, `#country-${q}${encodeURIComponent(c)}`]))}</section></div>`;
+}
+const span = (yr, on) => `<div class="seg" role="group" aria-label="Which films to count">${[[yr, yr], ['', 'All films']].map(([v, t]) => `<button type="button" data-span="${v}" data-yr="${yr}" aria-pressed="${v === on}">${t}</button>`).join('')}</div>`;
+main.addEventListener('click', (e) => { const b = e.target.closest('[data-span]'); if (!b) return; const v = b.dataset.span; $('#origins').innerHTML = span(b.dataset.yr, v) + origins(v); $('#origins [aria-pressed=true]').focus({ preventScroll: true }); });
 // ---------------------------------------------------------------- a year in review: #year-2026
 function review(yr) {
 	const { Y, ids, stats, months } = year(yr); if (!Y.length) return '<p>No films in the diary for that year.</p>';
@@ -123,7 +133,8 @@ function review(yr) {
 	<h2>${five.length >= 5 ? 'Five stars, first time' : 'The best, new to me'}</h2><div class="grid ten">${top.map((d) => card(d.f)).join('')}</div>
 	<h2>A film for each month</h2><div class="grid ten">${mon.map(([m, d]) => `<div class="mon"><small>${m}</small>${card(d.f)}</div>`).join('')}</div>
 	<h2>Ends of the scale</h2><div class="facts">${fact('Longest', timed.length ? end(timed, rt) : null, timed.length ? time(rt(film(end(timed, rt)))) : '')}${fact('Shortest', timed.length ? end(timed, (f) => -rt(f)) : null, timed.length ? time(rt(film(end(timed, (f) => -rt(f))))) : '')}${fact('Oldest', end(aged, (f) => -f.y), film(end(aged, (f) => -f.y)).y)}${fact('First of the year', line[0].f, day(line[0].d))}${fact(over(yr) ? 'Last of the year' : 'Latest', line[line.length - 1].f, day(line[line.length - 1].d))}<a href="#diary-${bd.slice(0, 7)}"><span><small>Busiest day</small><b>${day(bd)}</b><small>${films(bn)}</small></span></a></div>
-	<div class="dash"><section><h2>Most watched directors</h2>${lines(dirs.map(([d, n]) => [d, n, dLink(d)]))}</section><section><h2>Where they’re from</h2>${lines(tally(uniq, from).slice(0, 7).map(([c, n]) => [c, n, `#country-${encodeURIComponent(c)}`]))}</section></div>
+	<h2>Most watched directors</h2>${lines(dirs.map(([d, n]) => [d, n, dLink(d)]))}
+	<div id="origins">${span(yr, yr)}${origins(yr)}</div>
 	<p class="step">${years.map((y) => y === yr ? `<b>${y}</b>` : `<a href="#year-${y}">${y}</a>`).join('')}</p>`;
 }
 // ---------------------------------------------------------------- directors, and what I have written about them or a series
@@ -165,8 +176,6 @@ function home() {
 	const all = seenAll(), rated = all.filter((i) => A.F[i].r), mean = (l) => (l.reduce((a, b) => a + b, 0) / (l.length || 1)).toFixed(1);
 	const yr = lastDay().slice(0, 4), { Y, ids, stats, months } = year(yr);
 	const rate = Array.from({ length: 10 }, (_, k) => (k + 1) / 2).map((v) => [v % 1 ? '' : v, rated.filter((i) => A.F[i].r === v).length, `#rated-${v}`, v === .5 ? 'Half a star' : `${v} star${v === 1 ? '' : 's'}`]);
-	const dec = tally(all, (f) => f.y && Math.floor(f.y / 10) * 10), first = Math.min(...dec.map((d) => d[0])), last = Math.max(...dec.map((d) => d[0]));
-	const decs = []; for (let d = first; d <= last; d += 10) decs.push([(d - first) % 20 ? '' : d, dec.find((x) => x[0] === d)?.[1] ?? 0, `#decade-${d}`, `${d}s`]);
 	const dirs = tally(ids, dirOf).slice(0, 3);
 	const latest = [...A.diary].map((d, k) => [d, k]).sort((a, b) => b[0].d.localeCompare(a[0].d) || a[1] - b[1]).slice(0, 8).map((x) => x[0]);
 	return `<h2 class="first">Four favourites</h2><div class="grid favs">${A.fav.map((i) => card(i, true)).join('')}</div>
@@ -176,12 +185,11 @@ function home() {
 	<div class="dash cards">${reviewCard(yr)}${challenge()}</div>
 	<h2>Recently</h2><div class="reel">${latest.map((d) => { const f = film(d.f), p = img(f, 'm'); return `<a href="${fLink(d.f)}">${p ? `<span class="poster">${p}</span>` : `<span class="card"><b>${esc(f.t)}</b></span>`}<b>${esc(f.t)}</b><small>${day(d.d)} <span class="gold">${stars(d.r)}</span></small></a>`; }).join('')}</div>
 	<p class="seeall"><a href="#diary">The whole diary ›</a></p>
-	<div class="dash"><section><h2>When they were made</h2>${bars(decs)}</section><section><h2>Where they’re from</h2>${lines(tally(all, from).slice(0, 7).map(([c, n]) => [c, n, `#country-${encodeURIComponent(c)}`]))}</section></div>
 	${noteCards(3)}<h2>One I love</h2><div class="one"><div id="one">${one()}</div><p><button class="btn small" id="again" type="button">Another</button> <a class="btn small" href="#ask">Ask me for a film</a></p></div>`;
 }
 main.addEventListener('click', (e) => { if (e.target.closest('#again')) $('#one').innerHTML = one(); });
 // the films behind one bar
-function group(t, l, sub = '') { return `<p class="crumbs"><a href="#home">Home</a><span>›</span></p><h2>${esc(t)}</h2><p class="sub">${films(l.length)}${sub}</p><ul class="rows">${l.sort((a, b) => (A.F[b].r ?? 0) - (A.F[a].r ?? 0) || A.F[a].t.localeCompare(A.F[b].t)).map((i) => row(i)).join('')}</ul>`; }
+function group(t, l, sub = '', yr) { return `<p class="crumbs">${yr ? `<a href="#year-${yr}">${yr} in review</a>` : '<a href="#home">Home</a>'}<span>›</span></p><h2>${esc(t)}</h2><p class="sub">${films(l.length)}${sub}</p><ul class="rows">${l.sort((a, b) => (A.F[b].r ?? 0) - (A.F[a].r ?? 0) || A.F[a].t.localeCompare(A.F[b].t)).map((i) => row(i)).join('')}</ul>`; }
 
 // ---------------------------------------------------------------- the lists
 // On a laptop: a fold-out tree of the shelves and their groups beside the open group's lists. On a phone: one page of
@@ -519,8 +527,10 @@ function route() {
 	else if (h.startsWith('director-')) html = person(h.slice(9), false);
 	else if (h.startsWith('series-')) html = person(h.slice(7), true);
 	else if (h.startsWith('rated-')) { const v = Number(h.slice(6)); html = group(v === .5 ? 'Half a star' : `${v} star${v === 1 ? '' : 's'}`, seenAll().filter((i) => A.F[i].r === v)); }
-	else if (h.startsWith('decade-')) { const v = Number(h.slice(7)); html = group(`${v}s`, seenAll().filter((i) => Math.floor(A.F[i].y / 10) * 10 === v)); }
-	else if (h.startsWith('country-')) html = group(h.slice(8), seenAll().filter((i) => from(A.F[i]) === h.slice(8)));
+	else if (/^(decade|country)-/.test(h)) { // of one year's watching (#decade-2026-1960, #country-2026-Japan) or of everything
+		const [, kind, yr, v] = /^(decade|country)-(?:(\d{4})-)?(.+)$/.exec(h), dec = kind === 'decade';
+		html = group((dec ? `${v}s` : v) + (yr ? `, watched in ${yr}` : ''), inYear(yr ?? '').filter((i) => dec ? decade(film(i)) === Number(v) : from(film(i)) === v), '', yr);
+	}
 	else if (h.startsWith('film-')) html = filmPage(Number(h.slice(5)));
 	else html = home();
 	main.innerHTML = html;
