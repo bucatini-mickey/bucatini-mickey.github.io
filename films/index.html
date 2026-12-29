@@ -182,7 +182,8 @@ footer{color:var(--dim);font-size:13px;padding:30px 0}
 @media (max-width:700px){.film.has{grid-template-columns:96px minmax(0,1fr);gap:16px}.film.has h1{font-size:30px}}
 
 /* posters big enough to see take the inked look (not the small row and strip thumbnails, where lines would only muddy them) */
-.poster img,.fp,.pp{filter:url(#ink)}
+/* the inked outlines are a fixed width, so they only suit big posters; small ones are shown as they are */
+@media (min-width:701px){.favs .poster img,.fp{filter:url(#ink)}}
 /* a list with its first film's still: the still across the top of the card, and of the list's page */
 .list.has{padding:0;overflow:hidden}
 .list.has .still{display:block;width:100%;aspect-ratio:16/7;object-fit:cover;border-bottom:1px solid var(--line)}
@@ -461,6 +462,10 @@ main .sub+.rows,main .sub+.grid{margin-top:14px}main>h2+.sub{margin:-2px 0 0}
 }
 @media (prefers-reduced-motion:reduce){.cols .col i{transition:none}}
 #origins{margin-top:34px}#origins .seg{margin:0}#origins .dash{margin-top:0}
+.one{align-items:flex-end}#one{flex:1 1 460px;display:flex;gap:18px 34px;align-items:center;flex-wrap:wrap}.onep .pp{width:104px}
+.watch{margin:0;display:grid;gap:5px;font-size:14.5px;line-height:1.4;max-width:46ch}.watch div{display:grid;grid-template-columns:96px 1fr;gap:12px}.watch dt{color:var(--dim)}.watch dd{margin:0}
+#one .watch{flex:1 1 300px}.fi .watch{margin:12px 0 14px}
+@media (max-width:700px){#one{flex-basis:100%}.watch div{grid-template-columns:88px 1fr}}
 </style>
 </head>
 <body>
@@ -493,7 +498,7 @@ main .sub+.rows,main .sub+.grid{margin-top:14px}main>h2+.sub{margin:-2px 0 0}
   <main id="main" aria-live="polite"></main>
   <footer>From my Letterboxd, with the diary refreshed daily. Film details from Wikidata and TMDB. Banner backdrops and the map’s film data from TMDB: this product uses the TMDB API but is not endorsed or certified by TMDB.</footer>
 </div>
-<script src="atlas.js?v=20261228d" defer></script>
+<script src="atlas.js?v=20261229a" defer></script>
 <script src="grove.js?v=20261228c" defer></script>
 <script src="../assets/bar.js" defer></script>
 </body>
