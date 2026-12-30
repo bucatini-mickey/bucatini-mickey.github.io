@@ -437,7 +437,7 @@ nav.tabs a[aria-current=page]{border-image:linear-gradient(90deg,var(--sun),colo
 .reelctl button:hover,.reelctl button[aria-expanded=true]{border-color:var(--gold)}
 #credit{top:42px;z-index:3}.head{z-index:5}
 /* the slim banner is mostly fade: a taller picture that thins slowly to nothing behind the title */
-.inner .hero{-webkit-mask-image:none;mask-image:none}
+.hero{pointer-events:none}.inner .hero{z-index:-1;-webkit-mask-image:none;mask-image:none}
 .inner .hero .stage{height:clamp(215px,27vw,340px);--foot:linear-gradient(180deg,transparent,#000 14%,#000 36%,rgba(0,0,0,.8) 46%,rgba(0,0,0,.5) 58%,rgba(0,0,0,.22) 71%,rgba(0,0,0,.06) 83%,transparent 92%);-webkit-mask-image:var(--foot);mask-image:var(--foot)}
 @media (min-width:1000px){.inner .hero .stage{--side:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);-webkit-mask-image:var(--foot),var(--side);mask-image:var(--foot),var(--side)}}
 .inner .reelctl{display:none}
