@@ -260,7 +260,7 @@ nav.tabs a[aria-current=page]{border-image:linear-gradient(90deg,var(--sun),colo
 .stage .slide i{position:absolute;inset:0;background:center/cover no-repeat;filter:saturate(.88) sepia(.05) contrast(1.03)}
 .stage .slide.fade{opacity:0;transition:opacity 1.2s ease}.stage .slide.fade.open{opacity:1}
 .stage .slide .pic{position:absolute;inset:0}
-.stage .slide .drift{animation:drift 14s linear both}
+.stage .slide .drift{animation:drift 14s linear both;will-change:transform}
 @keyframes drift{from{transform:scale(1.09) translateX(var(--dx))}to{transform:scale(1.02) translateX(0)}}
 /* gate slip (grove.js moves it): a dark frame line runs between the old frame and the new */
 .stage .slide.k-slip::before{content:'';position:absolute;left:0;right:0;top:-4%;height:4%;background:#0b0b0b;box-shadow:0 0 6px #000}
@@ -269,9 +269,6 @@ nav.tabs a[aria-current=page]{border-image:linear-gradient(90deg,var(--sun),colo
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .stage.cut::after{animation:grain 1.3s steps(7) both}
 @keyframes grain{0%{opacity:0;transform:translate(0,0)}15%{opacity:.22;transform:translate(-4%,2%)}35%{transform:translate(3%,-3%)}55%{opacity:.14;transform:translate(-2%,4%)}80%{transform:translate(4%,1%)}100%{opacity:0;transform:translate(0,0)}}
-/* while a picture holds, the faintest gate weave and flicker, as a projected print never sits quite still */
-@media (prefers-reduced-motion:no-preference){.stage .slide i{animation:weave 3.1s steps(1) infinite}}
-@keyframes weave{0%{transform:translate(0,0)}17%{transform:translate(.08%,-.12%);filter:saturate(.88) sepia(.05) contrast(1.03) brightness(.985)}33%{transform:translate(-.06%,.05%)}52%{transform:translate(.04%,.14%);filter:saturate(.88) sepia(.05) contrast(1.03) brightness(1.01)}71%{transform:translate(-.1%,-.04%)}88%{transform:translate(.05%,.08%);filter:saturate(.88) sepia(.05) contrast(1.03)}}
 /* beside the picture, not on it: i for what film it is, › for the next */
 .head{position:relative}
 .reelctl{position:absolute;right:0;top:calc(clamp(70px,13vw,160px) + 6px);display:flex;gap:6px;align-items:flex-start;z-index:2}
@@ -439,8 +436,12 @@ nav.tabs a[aria-current=page]{border-image:linear-gradient(90deg,var(--sun),colo
 .reelctl button{width:34px;height:34px}.reelctl #b-next,.reelctl #b-prev{font:400 22px/1 var(--f-ui);padding-bottom:2px}
 .reelctl button:hover,.reelctl button[aria-expanded=true]{border-color:var(--gold)}
 #credit{top:42px;z-index:3}.head{z-index:5}
-.inner .hero .stage{height:clamp(150px,22vw,250px)}.inner .reelctl{display:none}
-.inner .head{margin-top:calc(-1 * clamp(64px,9vw,112px))}.inner .head h1{font-size:clamp(34px,5vw,48px)}
+/* the slim banner is mostly fade: a taller picture that thins slowly to nothing behind the title */
+.inner .hero{-webkit-mask-image:none;mask-image:none}
+.inner .hero .stage{height:clamp(215px,27vw,340px);--foot:linear-gradient(180deg,transparent,#000 14%,#000 36%,rgba(0,0,0,.8) 46%,rgba(0,0,0,.5) 58%,rgba(0,0,0,.22) 71%,rgba(0,0,0,.06) 83%,transparent 92%);-webkit-mask-image:var(--foot);mask-image:var(--foot)}
+@media (min-width:1000px){.inner .hero .stage{--side:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);-webkit-mask-image:var(--foot),var(--side);mask-image:var(--foot),var(--side)}}
+.inner .reelctl{display:none}
+.inner .head{margin-top:calc(-1 * clamp(115px,14vw,185px))}.inner .head h1{font-size:clamp(34px,5vw,48px)}.inner .head :is(h1,.meta){text-shadow:0 0 4px var(--bg),0 0 14px var(--bg),0 0 26px var(--bg)}
 .rows .r,.mst,.film .st,.poster .cap .st,.card .st{color:var(--gold)}.film .st,.poster .cap .st,.card .st{color:#e0b84f}
 main .sub+.rows,main .sub+.grid{margin-top:14px}main>h2+.sub{margin:-2px 0 0}
 .ask h2::after{display:none}.ask .meter i{background:var(--gold)}
@@ -456,7 +457,7 @@ main .sub+.rows,main .sub+.grid{margin-top:14px}main>h2+.sub{margin:-2px 0 0}
 .dhead .sub{margin:0 0 0 auto}
 @media (max-width:700px){
   .hrow{gap:10px}.meta .wide{display:none}.lbx{padding:0 12px 0 9px;font-size:13px}.reelctl{gap:4px}
-  .inner .hero .stage{height:34vw}.inner .head{margin-top:-52px;padding-top:12px}.inner .head h1{font-size:32px}.inner .hrow{display:none}
+  .inner .hero .stage{height:50vw}.inner .head{margin-top:-98px;padding-top:12px}.inner .head h1{font-size:32px}.inner .hrow{display:none}
   .cols .col{height:112px}
   .dhead .mnav{width:100%;justify-content:space-between}.dhead .sub{margin:0}.dhead{gap:4px 16px}
 }
