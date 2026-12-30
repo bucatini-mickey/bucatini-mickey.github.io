@@ -1,0 +1,41 @@
+# Puts banner picks on the site. films/banners.html opens an issue titled "Banner picks" with the changes in it; this
+# applies them (tools/apply_picks.py) and closes the issue. Only the owner's own issues count; anyone else's are left alone.
+name: Banner picks
+on:
+  issues:
+    types: [opened]
+  workflow_dispatch:
+    inputs:
+      picks:
+        description: 'Changes, as banners.html writes them (empty: check only)'
+        default: ''
+permissions:
+  contents: write
+  issues: write
+jobs:
+  apply:
+    if: github.event_name == 'workflow_dispatch' || (github.event.issue.user.login == github.repository_owner && startsWith(github.event.issue.title, 'Banner picks'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Apply
+        env:
+          PICKS: ${{ github.event.issue.body || inputs.picks }}
+        run: |
+          python3 tools/apply_picks.py | tee /tmp/said
+          if ! git diff --quiet films/banner-picks.json films/poster-picks.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add films/banner-picks.json films/poster-picks.json
+            git commit -m "Film: banner picks"
+            git pull --rebase origin main
+            git push
+          fi
+      - name: Close the issue
+        if: github.event_name == 'issues'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          N: ${{ github.event.issue.number }}
+        run: gh issue close "$N" --repo "$GITHUB_REPOSITORY" --comment "$(cat /tmp/said) On the site in a minute or two."

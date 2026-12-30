@@ -15,7 +15,7 @@
 	const url = (b) => b.src ?? 'https://image.tmdb.org/t/p/' + SIZE + b.p;
 	let list = [], at = 0, timer = 0, busy = false;
 	const say = (b) => {
-		credit.innerHTML = b.paint ? "Worm's Head · Rhossili, Gower" : `<b>${b.t}</b>${b.y ? ' · ' + b.y : ''}${b.k ? ` · <a href="https://letterboxd.com/film/${b.k}/" rel="noopener">Letterboxd ↗</a>` : ''}<br><small>Backdrop from TMDB</small>`;
+		credit.innerHTML = b.paint ? "Worm's Head · Rhossili, Gower" : `<b>${b.t}</b>${b.y ? ' · ' + b.y : ''}${b.k ? ` · <a href="https://letterboxd.com/${b.id ? "tmdb/" + b.id : "film/" + b.k}/" rel="noopener">Letterboxd ↗</a>` : ''}<br><small>Backdrop from TMDB</small>`;
 	};
 	// each picture comes in by a gate slip: the frame slides up as if the projector skipped, settles, and shivers once
 	const slide = (b, kind, dir) => {
@@ -68,7 +68,7 @@
 	let trial = null; try { const k = localStorage.getItem('bm-film-banner'); if (k?.startsWith('tmdb:') && document.referrer.includes('/films/banners')) trial = JSON.parse(k.slice(5)); } catch (e) {}
 	if (trial) { list = [trial]; for (const b of [skip, prev]) if (b) b.hidden = true; return show(trial, true); }
 	fetch('banner-picks.json').then((r) => r.json()).then((P) => {
-		list = Object.entries(P).flatMap(([k, f]) => f.b.map((p) => ({ k, p, t: f.t, y: f.y })));
+		list = Object.entries(P).flatMap(([k, f]) => f.b.map((p) => ({ k, p, t: f.t, y: f.y, id: f.id })));
 		for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
 		// no film twice in a row, where it can be helped
 		for (let i = 1; i < list.length; i++) if (list[i].k === list[i - 1].k) { const j = list.findIndex((x, n) => n > i && x.k !== list[i - 1].k); if (j > 0) [list[i], list[j]] = [list[j], list[i]]; }

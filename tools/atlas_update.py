@@ -2,6 +2,8 @@
 #
 #   python3 tools/atlas_update.py path/to/letterboxd-export.zip [--add list-id,list-id] [--dry]
 #
+# Then run tools/tmdb_backdrops.py, so films/banners.html opens on the films that are new.
+#
 # Films seen, ratings, likes, reviews, tags, the diary, events and every list already on the site. Films keep their place
 # in the file and new ones go on the end, because the lists, the diary and links point at them by number.
 # Two things are never published by themselves:
@@ -134,6 +136,7 @@ def main(src, add=(), dry=False):
         hub = os.path.join(ROOT, '..', 'index.html'); h = open(hub, encoding='utf-8').read()
         open(hub, 'w', encoding='utf-8').write(re.sub(r'<span class="kick">\d+ films</span>', f'<span class="kick">{len(seen)} films</span>', h))
         print('posters added', n)
+        print('next: python3 tools/tmdb_backdrops.py, then films/banners.html to choose banners for the new films')
 
 if __name__ == '__main__':
     a = sys.argv[1:]; add = a[a.index('--add') + 1].split(',') if '--add' in a else []
