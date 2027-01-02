@@ -8,7 +8,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>LetterBlogd · Bucatini Mickey</title>
 <meta name="description" content="Bucatini Mickey's films from Letterboxd: favourites, lists, tags, challenges, the diary, and a few questions that pick a film from the ones I love.">
-<script>try{document.documentElement.dataset.theme=localStorage.getItem('bm-theme-film')||'dark'}catch(e){}</script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('bm-theme-film')||'dark'}catch(e){}
+if(new URLSearchParams(location.search).get('from')==='library')document.documentElement.dataset.own=''</script>
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Alegreya:ital,wght@0,400..600;1,400..500&family=Inter:wght@400;500;600&display=swap">
@@ -467,6 +468,23 @@ main .sub+.rows,main .sub+.grid{margin-top:14px}main>h2+.sub{margin:-2px 0 0}
 .watch{margin:0;display:grid;gap:5px;font-size:14.5px;line-height:1.4;max-width:46ch}.watch div{display:grid;grid-template-columns:96px 1fr;gap:12px}.watch dt{color:var(--dim)}.watch dd{margin:0}
 #one .watch{flex:1 1 300px}.fi .watch{margin:12px 0 14px}
 @media (max-width:700px){#one{flex-basis:100%}.watch div{grid-template-columns:88px 1fr}}
+/* my own copy, opened from the Library (mine.js) */
+.own{display:none!important}:root[data-own] .own{display:inline!important}
+.ownsay{margin:18px 0 0;padding:12px 16px;border:1px solid var(--line);border-radius:8px;color:var(--dim);font-size:14px}
+.meta a.wide{text-decoration:none}
+.askhead{display:flex;gap:8px;margin-top:22px}
+.askhead a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);text-decoration:none;color:var(--dim);font-size:15px}
+.askhead a[aria-current]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.moods .list span{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.stand{color:var(--dim);font-size:13px;white-space:nowrap}.stand.hi{color:var(--gold)}
+.sieve{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:22px}
+.drawn{max-width:520px;margin-top:20px;padding:16px;border:1px solid var(--gold);border-radius:8px;background:var(--surface)}.drawn .pick>span:last-child{min-width:0}.drawn>p{margin:12px 0 0}
+.ticks{display:flex;flex-wrap:wrap;gap:8px}.ticks label{cursor:pointer}.ticks input{position:absolute;opacity:0}
+.ticks span{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);color:var(--dim);font-size:15px}
+.ticks :checked+span{background:var(--ink);border-color:var(--ink);color:var(--bg)}.ticks :focus-visible+span{outline:2px solid var(--acc);outline-offset:2px}
+.btn:disabled{opacity:.45;cursor:default}
+.stage .slide i.drew{filter:none;image-rendering:pixelated}
+@media (max-width:700px){.rows .stand{display:block;flex-basis:100%;order:9;margin:-8px 0 0 52px}.rows a:has(.stand){flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -485,7 +503,7 @@ main .sub+.rows,main .sub+.grid{margin-top:14px}main>h2+.sub{margin:-2px 0 0}
 </filter></svg>
 <header class="bar"><div class="bar-in">
   <nav class="sites" aria-label="Sites"><a class="me away" href="https://jsonsummers.github.io/" title="Jason Summers"><span>J</span><span class="x"><span>ason </span></span><span>S</span><span class="x"><span>ummers</span></span></a><a class="bm here" href="../" aria-current="true" title="Bucatini Mickey"><span>B</span><span class="x"><span>ucatini </span></span><span>M</span><span class="x"><span>ickey</span></span></a></nav>
-  <nav class="pages" aria-label="Pages"><a href="../game-dev/">Games</a><a href="../films/" aria-current="page">Film</a><button class="mode" id="mode" type="button" aria-label="Switch light or dark">Light</button></nav>
+  <nav class="pages" aria-label="Pages"><a class="own" href="../biblioteca/">Library</a><a href="../game-dev/">Games</a><a href="../films/" aria-current="page">Film</a><button class="mode" id="mode" type="button" aria-label="Switch light or dark">Light</button></nav>
 </div></header>
 <div class="hero"><figure><div class="stage" id="banner" data-paint="banners/wormshead-paint.webp" role="img" aria-label="A still from one of my favourite films"></div></figure></div>
 <div class="wrap">
@@ -499,8 +517,8 @@ main .sub+.rows,main .sub+.grid{margin-top:14px}main>h2+.sub{margin:-2px 0 0}
   <main id="main" aria-live="polite"></main>
   <footer>From my Letterboxd, with the diary refreshed daily. Film details from Wikidata and TMDB. Banner backdrops and the map’s film data from TMDB: this product uses the TMDB API but is not endorsed or certified by TMDB.</footer>
 </div>
-<script src="atlas.js?v=20261229a" defer></script>
-<script src="grove.js?v=20261230a" defer></script>
+<script src="atlas.js?v=20270102a" defer></script>
+<script src="grove.js?v=20270102a" defer></script>
 <script src="../assets/bar.js" defer></script>
 </body>
 </html>

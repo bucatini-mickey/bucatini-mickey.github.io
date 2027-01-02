@@ -2,7 +2,8 @@
    tools/make-site-atlas.mjs), picks-by-mood.json (my 3.5★+ films and their feel, from the film atlas) and recent.json
    (the latest diary, refreshed daily by tools/letterboxd.py). Routes are the hash: #home #lists #shelf-N(-K) #list-ID
    #tag-TAG #event-N #ask #diary(-YYYY-MM) #year-YYYY
-   #directors #director-NAME #series-NAME #rated-N #decade-N #country-NAME #film-N #map(-…), the last drawn by map.js. */
+   #directors #director-NAME #series-NAME #rated-N #decade-N #country-NAME #film-N #map(-…), the last drawn by map.js.
+   Opened from the Library (?from=library) it is my own copy: mine.js adds what the Library keeps on this device. */
 {
 const $ = (s) => document.querySelector(s);
 const main = $('#main');
@@ -11,6 +12,8 @@ const stars = (r) => r ? '★'.repeat(Math.floor(r)) + (r % 1 ? '½' : '') : '';
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const day = (d) => { const [y, m, dd] = (d || '').split('-').map(Number); return y ? `${dd} ${MONTHS[m - 1].slice(0, 3)}` : ''; };
 let A, ASK, POSTERS = {}, CHOSEN = {};
+const OWN = document.documentElement.dataset.own !== undefined; // opened from the Library
+let MINE = null; // mine.js, once it has found the Library's films on this device
 
 // ---------------------------------------------------------------- theme switch in the site bar
 const mode = $('#mode');
@@ -57,8 +60,8 @@ const card = (i, big) => { const f = film(i), p = img(f, big ? 'l' : 'm');
 		: `<a class="card${big ? ' big' : ''}" href="${fLink(i)}"><b>${esc(f.t)}</b><small>${esc(f.y ?? '')}${f.r ? ` <span class="st">${stars(f.r)}</span>` : ''}</small></a>`; };
 const thumb = (f) => `<span class="th">${img(f, 's')}</span>`;
 const row = (i, n, extra = '') => { const f = film(i); return `<li><a href="${fLink(i)}">${n != null ? `<span class="n">${n}</span>` : ''}${thumb(f)}<span class="t">${esc(f.t)}<i>${esc(f.y ?? '')}</i></span>${extra}<span class="r">${stars(f.r)}</span></a></li>`; };
-const TAGNAMES = { genre: 'Genre', culture: 'Culture', tone: 'Tone', feat: 'Features', style: 'Style', label: 'Label', format: 'Format', story: 'Story', opinion: 'Opinion', event: 'Events', challenge: 'Challenges' };
-const tagLabel = (t) => { const p = t.split(':'); return (p.length > 1 ? p.slice(1).join(' › ') : t).replace(/-/g, ' '); };
+const TAGNAMES = { genre: 'Genre', culture: 'Culture', tone: 'Tone', feat: 'Features', style: 'Style', label: 'Label', format: 'Format', story: 'Story', opinion: 'Opinion', event: 'Events', challenge: 'Challenges', ...(OWN && { with: 'Watched with', state: 'State', venue: 'Venue', platform: 'Platform', screen: 'Screen', recom: 'Recommendations', proj: 'Projects', tv: 'Television' }) };
+const tagLabel = (t) => { const p = t.split(':'); if (p[0] === 'with' && p[1]) return 'with ' + p.slice(1).join(' ').replace(/-/g, ' '); return (p.length > 1 ? p.slice(1).join(' › ') : t).replace(/-/g, ' '); };
 // a challenge or event tag links to its page, under its own name (Discember, not 2026 › 12 › theme › discember)
 const tagChip = (t) => { const n = A.events.findIndex((e) => e.tag === t || e.also === t); return n >= 0 ? `<a href="#event-${n}">${esc(A.events[n].n)}</a>` : /^(event|challenge):/.test(t) ? '' : `<a href="#tag-${encodeURIComponent(t)}">${esc(tagLabel(t))}</a>`; };
 function sanitize(html) {
@@ -226,7 +229,7 @@ function tree(cur, sub) {
 		const gs = groupsOf(s);
 		if (gs.length < 2) return `<li class="leaf">${leaf(`#shelf-${n}`, s.t, shelfCount(s), cur === n)}</li>`;
 		return `<li><details data-k="s${n}"${cur === n || isOpen('s' + n) ? ' open' : ''}><summary>${esc(s.t)}${cnt(shelfCount(s))}</summary><ul>${gs.map((g, k) => `<li>${leaf(`#shelf-${n}-${k}`, g.t, g.l.length, cur === n && sub === k)}</li>`).join('')}</ul></details></li>`;
-	}).join('')}<li class="leaf">${leaf('#events', 'Challenges', A.events.length, cur === 'events')}</li><li class="leaf">${leaf('#directors', 'Directors', '', false)}</li><li class="leaf">${leaf('#tags', 'Tags', '', cur === 'tags')}</li></ul></nav>`;
+	}).join('')}<li class="leaf">${leaf('#events', 'Challenges', A.events.length, cur === 'events')}</li>${MINE ? `<li class="leaf">${leaf('#watchlist', 'Watchlist', MINE.count(), false)}</li>` : ''}<li class="leaf">${leaf('#directors', 'Directors', '', false)}</li><li class="leaf">${leaf('#tags', 'Tags', '', cur === 'tags')}</li></ul></nav>`;
 }
 const beside = (cur, sub, head, body) => `${searchBox}<div class="lwrap">${tree(cur, sub)}<div id="res">${head}${body}</div></div>`;
 const ltitle = (over, t, n) => `<p class="ltitle">${over ? `<span>${esc(over)}</span>` : ''}<b>${esc(t)}</b>${n !== '' ? `<i>${n}</i>` : ''}</p>`;
@@ -236,7 +239,7 @@ function folds() {
 	return `${searchBox}<div id="res" class="folds">${A.shelves.map((s, n) => {
 		const gs = groupsOf(s);
 		return sec(`s${n}`, s.t, shelfCount(s), gs.length > 1 ? gs.map((g, k) => sec(`s${n}g${k}`, g.t, g.l.length, cards(g.l))).join('') : cards(gs[0].l));
-	}).join('')}${sec('ev', 'Challenges', A.events.length, `<div class="lists">${eventCards()}</div>`)}<a class="flink" href="#directors"><b>Directors</b><i>›</i></a><a class="flink" href="#tags"><b>Tags</b><i>›</i></a></div>`;
+	}).join('')}${sec('ev', 'Challenges', A.events.length, `<div class="lists">${eventCards()}</div>`)}${MINE ? `<a class="flink" href="#watchlist"><b>Watchlist</b><i>›</i></a>` : ''}<a class="flink" href="#directors"><b>Directors</b><i>›</i></a><a class="flink" href="#tags"><b>Tags</b><i>›</i></a></div>`;
 }
 const strip = (fs) => { const ps = fs.map((i) => img(film(i), 's')).filter(Boolean).slice(0, 5); return ps.length ? `<span class="strip">${ps.join('')}</span>` : ''; };
 // director rankings: the director's photo from Wikipedia in place of the first film's still. The director is the one
@@ -302,7 +305,7 @@ function search(q) {
 	const k = q.toLowerCase().trim();
 	if (!k) return '';
 	const ls = A.lists.map((l, i) => i).filter((i) => A.lists[i].n.toLowerCase().includes(k)).slice(0, 30);
-	const fs = A.F.map((f, i) => i).filter((i) => A.F[i].seen && A.F[i].t.toLowerCase().includes(k)).slice(0, 30);
+	const fs = A.F.map((f, i) => i).filter((i) => (A.F[i].seen || MINE) && A.F[i].t.toLowerCase().includes(k)).slice(0, 30);
 	const tags = [...new Set(A.F.flatMap((f) => f.tg ?? []))].filter((t) => tagLabel(t).toLowerCase().includes(k)).slice(0, 30);
 	if (!ls.length && !fs.length && !tags.length) return `<p class="sub">Nothing called “${esc(q)}”.</p>`;
 	return `${ls.length ? `<h3>Lists</h3><div class="lists">${ls.map(listCard).join('')}</div>` : ''}${fs.length ? `<h3>Films</h3><ul class="rows">${fs.map((i) => row(i)).join('')}</ul>` : ''}${tags.length ? `<h3>Tags</h3><div class="tags">${tags.map(tagChip).join('')}</div>` : ''}`;
@@ -331,8 +334,8 @@ function tags() {
 	for (const f of A.F) for (const t of f.tg ?? []) if (!/^(event|challenge):/.test(t)) count.set(t, (count.get(t) ?? 0) + 1);
 	const groups = new Map();
 	for (const [t, n] of count) { const g = t.includes(':') ? t.split(':')[0] : 'other'; if (!groups.has(g)) groups.set(g, []); groups.get(g).push([t, n]); }
-	const orderG = ['genre', 'tone', 'culture', 'feat', 'style', 'story', 'label', 'format', 'opinion', 'other'];
-	const html = `<div class="tree">${[...groups].sort((a, b) => orderG.indexOf(a[0]) - orderG.indexOf(b[0])).map(([g, ts]) => `<details><summary>${esc(TAGNAMES[g] ?? 'Other')} <span class="sub">${ts.length}</span></summary><div class="tags">${ts.sort((a, b) => b[1] - a[1]).map(([t, n]) => `<a href="#tag-${encodeURIComponent(t)}">${esc(tagLabel(t))} <i style="font-style:normal">${n}</i></a>`).join('')}</div></details>`).join('')}</div>`;
+	const at = (g) => { const n = orderG.indexOf(g); return n < 0 ? 99 : n; }, orderG = ['genre', 'tone', 'culture', 'feat', 'style', 'story', 'label', 'format', 'opinion', 'with', 'state', 'venue', 'platform', 'screen', 'recom', 'proj', 'tv', 'other'];
+	const html = `<div class="tree">${[...groups].sort((a, b) => at(a[0]) - at(b[0])).map(([g, ts]) => `<details><summary>${esc(TAGNAMES[g] ?? 'Other')} <span class="sub">${ts.length}</span></summary><div class="tags">${ts.sort((a, b) => b[1] - a[1]).map(([t, n]) => `<a href="#tag-${encodeURIComponent(t)}">${esc(tagLabel(t))} <i style="font-style:normal">${n}</i></a>`).join('')}</div></details>`).join('')}</div>`;
 	return PHONE.matches ? `<p class="crumbs"><a href="#lists">Lists</a></p><h2 style="margin-top:8px">Tags</h2>${html}` : beside('tags', -1, ltitle('', 'Tags', ''), html);
 }
 function tag(t) {
@@ -389,7 +392,7 @@ function filmPage(i) {
 	const ls = listsOf(i), m = [f.y, namesOf(f).map((d) => `<a href="${dLink(d)}">${esc(d)}</a>`).join(', '), rt(f) && `${rt(f)} min`, esc(f.c || from(f))].filter(Boolean);
 	const big = posterOf(f, 'l');
 	return `<div class="film${big ? ' has' : ''}"${big ? ` style="--bd:url('${esc(big)}')"` : ''}>${big ? `<img class="fp" src="${esc(big)}" alt="${esc(f.t)} poster">` : ''}<div class="fi"><h1>${esc(f.t)}</h1><p class="m">${m.join(' · ')}</p>${f.r ? `<div class="st">${stars(f.r)}${f.liked ? ' <span style="color:#d0503f">♥</span>' : ''}</div>` : f.seen ? '' : '<p class="m">Not seen yet</p>'}
-	${watch(f)}${chips(f)}<p><a class="lb" href="${esc(lbUrl(f))}" rel="noopener">On Letterboxd ↗</a>${f.seen ? ` · <a class="lb" href="#map-film-${i}">On the map</a>` : ''}</p></div></div>
+	${watch(f)}${chips(f)}${MINE ? MINE.onFilm(i) : ''}<p><a class="lb" href="${esc(lbUrl(f))}" rel="noopener">On Letterboxd ↗</a>${f.seen ? ` · <a class="lb" href="#map-film-${i}">On the map</a>` : ''}</p></div></div>
 	${(f.rv ?? []).map((r) => `<div class="review">${sanitize(r.x)}<br><small>${esc(day(r.d))} ${esc(r.d?.slice(0, 4) ?? '')}</small></div>`).join('')}
 	${ls.length ? `<h3>In ${ls.length} list${ls.length > 1 ? 's' : ''}</h3><div class="lists">${ls.map(listCard).join('')}</div>` : ''}`;
 }
@@ -480,6 +483,7 @@ function ask() {
 	<div class="bar2"><button class="btn pri small" data-a="show">Show me the films</button>${S.asked.length ? '<button class="btn small" data-a="back">Back a question</button><button class="btn small" data-a="again">Start again</button>' : ''}</div>
 	${S.path.length ? `<p class="left">So far: ${esc(S.path.join(' · '))}</p>` : ''}</div>`;
 }
+const askPage = () => (MINE ? MINE.switcher('ask-loved') : '') + ask();
 function results() {
 	S.done = true;
 	const ranked = [...S.pool].sort((a, b) => b.w - a.w), page = ranked.slice(S.more * 5, S.more * 5 + 5);
@@ -500,7 +504,7 @@ main.addEventListener('click', (e) => {
 	else if (a === 'unshow') { S.done = false; S.more = 0; }
 	else if (a === 'again') askReset();
 	else if (a === 'back') { const log = S.log.slice(0, -1); askReset(); log.forEach(([q, x]) => answer(q, x)); }
-	main.innerHTML = ask();
+	main.innerHTML = askPage();
 });
 main.addEventListener('input', (e) => {
 	if (e.target.id !== 'q') return;
@@ -519,13 +523,15 @@ function openMap(arg) {
 }
 function route() {
 	const h = decodeURIComponent(location.hash.slice(1)) || 'home';
-	const tab = /^(lists|shelf|list|tag|tags|event|events|director|series)/.test(h) ? 'lists' : /^ask/.test(h) ? 'ask' : /^diary/.test(h) ? 'diary' : /^map(-|$)/.test(h) ? 'map' : h.startsWith('film') ? '' : 'home';
+	const tab = /^(lists|shelf|list|tag|tags|event|events|director|series|watchlist)/.test(h) ? 'lists' : /^(ask|mood-|blend)/.test(h) ? 'ask' : /^diary/.test(h) ? 'diary' : /^map(-|$)/.test(h) ? 'map' : h.startsWith('film') ? '' : 'home';
 	document.querySelectorAll('nav.tabs a').forEach((a) => { if (a.getAttribute('href') === '#' + tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
 	let html; land = null;
 	document.body.classList.toggle('mapping', tab === 'map');
 	document.body.classList.toggle('inner', h !== 'home' && tab !== 'map'); // a slimmer banner away from Home
 	if (tab === 'map') { openMap(h.slice(4)); return; }
-	if (h === 'home') html = home();
+	const own = MINE?.page(h);
+	if (own) html = own;
+	else if (h === 'home') html = home();
 	else if (h === 'lists') html = listsHome();
 	else if (h.startsWith('shelf-')) { const [n, k] = h.slice(6).split('-').map(Number); html = lists(n || 0, k); }
 	else if (h.startsWith('list-')) html = list(h.slice(5));
@@ -533,7 +539,7 @@ function route() {
 	else if (h.startsWith('tag-')) html = tag(h.slice(4));
 	else if (h === 'events') html = events();
 	else if (h.startsWith('event-')) html = event(Number(h.slice(6)));
-	else if (h === 'ask') html = ask();
+	else if (h === 'ask' || h === 'ask-loved') html = askPage();
 	else if (/^diary(-|$)/.test(h)) html = diary(h.slice(6));
 	else if (h.startsWith('year-')) html = review(h.slice(5));
 	else if (h === 'directors') html = directors();
@@ -621,6 +627,12 @@ Promise.all([
 	NOTES = readNotes(notes); WATCH = readWatch(heads);
 	if (p) { const c = Object.fromEntries(p.cols.map((k, i) => [k, i])); ASK = p.F.map((x) => { const i = A.at.get(`${x[c.t]}|${x[c.y]}`); return { t: x[c.t], y: x[c.y], rt: x[c.rt], r: x[c.r], liked: x[c.liked], dir: x[c.dir], c: x[c.c], g: x[c.g] ?? [], mv: x[c.mv] ?? [], surreal: x[c.surreal], dark: x[c.dark], hard: x[c.hard], tg: i != null ? A.F[i].tg : undefined }; }); }
 	$('#meta').innerHTML = `<span>${seenAll().length} films</span><span class="wide">${A.counts.lists} lists</span>`;
-	route(); settle();
+	if (!OWN) { route(); settle(); return; }
+	return new Promise((ok) => { const s = document.createElement('script'); s.src = 'mine.js?v=20270102a'; s.onload = s.onerror = ok; document.head.append(s); })
+		.then(() => window.FilmMine?.join({ A, esc, row, img, film, fLink, lbUrl, route })).then((ok) => {
+			if (ok) { MINE = window.FilmMine; $('#meta').innerHTML = `<span>${seenAll().length} films</span><span class="wide">${A.lists.length} lists</span><a class="wide" href="#watchlist">${MINE.count()} to watch</a>`; }
+			route(); settle();
+			if (!ok) main.insertAdjacentHTML('beforebegin', `<p class="ownsay">${esc(window.FilmMine?.said() || 'Your own films could not be loaded, so this is the public page. Reload to try again.')}</p>`);
+		});
 }).catch(() => { $('#meta').textContent = 'The films could not be loaded.'; });
 }

@@ -5,6 +5,8 @@
 // Each picture drifts a little while it holds; the next comes in by a gate slip, as if the projector skipped a frame.
 // Beside the picture, a small i says what it is, and ‹ and › move back and on (back, the frame slips down instead of up). A trial set on banners.html shows alone when coming
 // straight from there.
+// Opened from the Library, every fourth picture is one of my own drawings (films/banners/mine/, made from the Library's
+// film book by its tools/make-scenes.mjs), one of them first.
 // Still pictures, plain fades and no turning for anyone who asks for less motion; the painting only if nothing loads.
 (() => {
 	const stage = document.getElementById('banner'), credit = document.getElementById('credit'), info = document.getElementById('b-info'), skip = document.getElementById('b-next'), prev = document.getElementById('b-prev');
@@ -15,7 +17,7 @@
 	const url = (b) => b.src ?? 'https://image.tmdb.org/t/p/' + SIZE + b.p;
 	let list = [], at = 0, timer = 0, busy = false;
 	const say = (b) => {
-		credit.innerHTML = b.paint ? "Worm's Head · Rhossili, Gower" : `<b>${b.t}</b>${b.y ? ' · ' + b.y : ''}${b.k ? ` · <a href="https://letterboxd.com/${b.id ? "tmdb/" + b.id : "film/" + b.k}/" rel="noopener">Letterboxd ↗</a>` : ''}<br><small>Backdrop from TMDB</small>`;
+		credit.innerHTML = b.mine ? `<b>${b.t}</b><br><small>My own drawing, after ${b.by}</small>` : b.paint ? "Worm's Head · Rhossili, Gower" : `<b>${b.t}</b>${b.y ? ' · ' + b.y : ''}${b.k ? ` · <a href="https://letterboxd.com/${b.id ? "tmdb/" + b.id : "film/" + b.k}/" rel="noopener">Letterboxd ↗</a>` : ''}<br><small>Backdrop from TMDB</small>`;
 	};
 	// each picture comes in by a gate slip: the frame slides up as if the projector skipped, settles, and shivers once
 	const slide = (b, kind, dir) => {
@@ -24,7 +26,7 @@
 		if (kind) el.style.transform = `translateY(${104 * dir}%)`;
 		pic.className = 'pic' + (calm ? '' : ' drift');
 		pic.style.setProperty('--dx', (Math.random() < .5 ? -1 : 1) * (1 + Math.random() * 1.5) + '%');
-		pic.innerHTML = `<i style="background-image:url('${url(b)}')"></i>`;
+		pic.innerHTML = `<i${b.mine ? ' class="drew"' : ''} style="background-image:url('${url(b)}')"></i>`;
 		el.append(pic);
 		return el;
 	};
@@ -72,6 +74,11 @@
 		for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
 		// no film twice in a row, where it can be helped
 		for (let i = 1; i < list.length; i++) if (list[i].k === list[i - 1].k) { const j = list.findIndex((x, n) => n > i && x.k !== list[i - 1].k); if (j > 0) [list[i], list[j]] = [list[j], list[i]]; }
+		if (document.documentElement.dataset.own !== undefined) {
+			const own = [['kuroneko', 'Kuroneko', 'Kaneto Shindō, 1968'], ['faust', 'Faust', 'Jan Švankmajer, 1994']].map(([f, t, by]) => ({ mine: 1, k: 'mine-' + f, src: `banners/mine/${f}.webp`, t, by }));
+			const from = Math.floor(Math.random() * own.length), n = Math.ceil(list.length / 3);
+			for (let i = 0; i < n; i++) list.splice(i * 4, 0, own[(from + i) % own.length]);
+		}
 		show(list[0], true);
 	}).catch(() => show({ src: stage.dataset.paint, paint: 1 }, true));
 })();
